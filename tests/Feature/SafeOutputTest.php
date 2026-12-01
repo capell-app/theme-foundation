@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Capell\Core\Models\Page;
 use Capell\Core\Models\Translation;
+use Capell\FoundationTheme\Actions\ResolveFoundationThemeTokensAction;
 use Capell\FoundationTheme\Actions\ResolveHeroHeadingLevelAction;
 use Capell\FoundationTheme\View\Components\Actions;
 use Capell\Frontend\Actions\Performance\RecordExtensionRenderContributionAction;
@@ -219,6 +220,10 @@ test('public blade keeps data loading out of templates', function (): void {
 
 test('prepared public chrome renders without database reads', function (): void {
     $site = preparePublicChrome();
+    // A page request prepares the theme tokens once, when its frontend context resolves
+    // (FoundationThemeServiceProvider), before any view renders. Only a render without
+    // them, such as a Livewire update, reads the saved settings itself.
+    resolve(FrontendContextReader::class)->setFrontendData('foundation.theme.tokens', ResolveFoundationThemeTokensAction::run());
     DB::enableQueryLog();
     try {
         foreach (['header.index', 'footer.index', 'footer.site-info'] as $name) {

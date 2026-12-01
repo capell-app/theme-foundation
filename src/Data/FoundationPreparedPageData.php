@@ -9,7 +9,7 @@ use Capell\Frontend\Contracts\FrontendContextReader;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
-/** Only the two explicitly prepared results cross the event snapshot boundary. */
+/** Only the explicitly prepared results cross the event snapshot boundary. */
 final readonly class FoundationPreparedPageData
 {
     /**
@@ -22,6 +22,7 @@ final readonly class FoundationPreparedPageData
         public ?Page $contactPage,
         public bool $ancestorsPrepared,
         public ?Collection $ancestors,
+        public ?FoundationThemeTokensData $themeTokens = null,
     ) {}
 
     public static function fromContext(FrontendContextReader $context): ?self
@@ -33,6 +34,7 @@ final readonly class FoundationPreparedPageData
         }
 
         $contact = $data['foundation.footer.contact_page'] ?? null;
+        $themeTokens = $data['foundation.theme.tokens'] ?? null;
         $ancestors = $data['foundation.page.ancestors'] ?? null;
         if ($contact !== null && ! $contact instanceof Page) {
             return null;
@@ -60,6 +62,7 @@ final readonly class FoundationPreparedPageData
             contactPage: $contact,
             ancestorsPrepared: array_key_exists('foundation.page.ancestors', $data),
             ancestors: $preparedAncestors,
+            themeTokens: $themeTokens instanceof FoundationThemeTokensData ? $themeTokens : null,
         );
     }
 
@@ -75,6 +78,11 @@ final readonly class FoundationPreparedPageData
 
         if ($this->ancestorsPrepared) {
             $context->setFrontendData('foundation.page.ancestors', $this->ancestors);
+        }
+
+        // The layout head and footer read the request context, so settings-derived tokens must cross too.
+        if ($this->themeTokens instanceof FoundationThemeTokensData) {
+            $context->setFrontendData('foundation.theme.tokens', $this->themeTokens);
         }
     }
 

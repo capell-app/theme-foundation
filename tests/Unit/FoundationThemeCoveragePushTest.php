@@ -194,25 +194,34 @@ it('generates tailwind assets from installed vendor assets and validates configu
 });
 
 it('runs foundation tailwind command report generate and package-change listener paths', function (): void {
-    $targetPath = storage_path('framework/testing/capell-theme-foundation-command/frontend.css');
+    $directory = storage_path('framework/testing/capell-theme-foundation-command-' . bin2hex(random_bytes(8)));
+    $targetPath = $directory . '/frontend.css';
+    config([
+        'capell-theme-foundation.tailwind.output_css' => $targetPath,
+        'capell-theme-foundation.tailwind.theme_css_output_directory' => $directory . '/themes',
+    ]);
 
-    $this->artisan(GenerateTailwindAssetsCommand::class, ['--report' => true])
-        ->assertSuccessful()
-        ->expectsOutputToContain('Tailwind assets report:');
+    try {
+        $this->artisan(GenerateTailwindAssetsCommand::class, ['--report' => true])
+            ->assertSuccessful()
+            ->expectsOutputToContain('Tailwind assets report:');
 
-    $this->artisan(GenerateTailwindAssetsCommand::class, ['--output-path' => $targetPath])
-        ->assertSuccessful()
-        ->expectsOutputToContain('Generated Tailwind assets at');
+        $this->artisan(GenerateTailwindAssetsCommand::class, ['--output-path' => $targetPath])
+            ->assertSuccessful()
+            ->expectsOutputToContain('Generated Tailwind assets at');
 
-    $package = new PackageData(
-        name: FoundationThemeServiceProvider::$packageName,
-        type: PackageTypeEnum::Theme,
-        serviceProviderClass: FoundationThemeServiceProvider::class,
-        path: __DIR__,
-    );
-    $listener = resolve(RunTailwindAssetsOnPackageChange::class);
-    $listener->handleInstalled(new PackageInstalled($package));
-    $listener->handleUninstalled(new PackageUninstalled($package));
+        $package = new PackageData(
+            name: FoundationThemeServiceProvider::$packageName,
+            type: PackageTypeEnum::Theme,
+            serviceProviderClass: FoundationThemeServiceProvider::class,
+            path: __DIR__,
+        );
+        $listener = resolve(RunTailwindAssetsOnPackageChange::class);
+        $listener->handleInstalled(new PackageInstalled($package));
+        $listener->handleUninstalled(new PackageUninstalled($package));
+    } finally {
+        new Filesystem()->deleteDirectory($directory);
+    }
 });
 
 it('builds banner image render data for empty and rounded widgets', function (): void {
@@ -236,31 +245,35 @@ it('builds banner image render data for empty and rounded widgets', function ():
 it('declares foundation settings schema and settings migrations', function (): void {
     $components = FoundationThemeSettingsSchema::make(Schema::make());
     $performanceComponents = foundationThemeCoverageChildComponents(foundationThemeCoverageChildComponents($components[0])[0]);
-    $designTokenComponents = foundationThemeCoverageChildComponents(foundationThemeCoverageChildComponents($components[1])[0]);
-    $darkDesignTokenComponents = foundationThemeCoverageChildComponents(foundationThemeCoverageChildComponents($components[2])[0]);
+    $footerComponents = foundationThemeCoverageChildComponents($components[1]);
+    $designTokenComponents = foundationThemeCoverageChildComponents(foundationThemeCoverageChildComponents($components[2])[0]);
+    $darkDesignTokenComponents = foundationThemeCoverageChildComponents(foundationThemeCoverageChildComponents($components[3])[0]);
     $provider = new FoundationThemeSettingsMigrationProvider;
     $settingDefaults = new ReflectionClass(FoundationThemeSettings::class)->getDefaultProperties();
 
-    capell_expect($components)->toHaveCount(3)
+    capell_expect($components)->toHaveCount(4)
         ->and($components[0])->toBeInstanceOf(Section::class)
         ->and($components[1])->toBeInstanceOf(Section::class)
         ->and($components[2])->toBeInstanceOf(Section::class)
+        ->and($components[3])->toBeInstanceOf(Section::class)
+        ->and($footerComponents)->toHaveCount(1)
+        ->and($footerComponents[0])->toBeInstanceOf(Checkbox::class)
         ->and($performanceComponents)->toHaveCount(2)
         ->and($performanceComponents[0])->toBeInstanceOf(Checkbox::class)
         ->and($performanceComponents[1])->toBeInstanceOf(Text::class)
-        ->and($designTokenComponents)->toHaveCount(20)
+        ->and($designTokenComponents)->toHaveCount(23)
         ->and($designTokenComponents[0])->toBeInstanceOf(ColorPicker::class)
-        ->and($designTokenComponents[12])->toBeInstanceOf(ColorPicker::class)
-        ->and($designTokenComponents[13])->toBeInstanceOf(Select::class)
-        ->and($designTokenComponents[14])->toBeInstanceOf(Select::class)
-        ->and($designTokenComponents[15])->toBeInstanceOf(Select::class)
+        ->and($designTokenComponents[15])->toBeInstanceOf(ColorPicker::class)
         ->and($designTokenComponents[16])->toBeInstanceOf(Select::class)
         ->and($designTokenComponents[17])->toBeInstanceOf(Select::class)
         ->and($designTokenComponents[18])->toBeInstanceOf(Select::class)
         ->and($designTokenComponents[19])->toBeInstanceOf(Select::class)
-        ->and($darkDesignTokenComponents)->toHaveCount(13)
+        ->and($designTokenComponents[20])->toBeInstanceOf(Select::class)
+        ->and($designTokenComponents[21])->toBeInstanceOf(Select::class)
+        ->and($designTokenComponents[22])->toBeInstanceOf(Select::class)
+        ->and($darkDesignTokenComponents)->toHaveCount(16)
         ->and($darkDesignTokenComponents[0])->toBeInstanceOf(ColorPicker::class)
-        ->and($darkDesignTokenComponents[12])->toBeInstanceOf(ColorPicker::class)
+        ->and($darkDesignTokenComponents[15])->toBeInstanceOf(ColorPicker::class)
         ->and($provider->getSettingMigrations())->toBe([
             '2026_05_10_190850_01_create_theme_foundation_settings',
             '2026_05_23_160819_add_theme_foundation_design_tokens',
@@ -274,6 +287,8 @@ it('declares foundation settings schema and settings migrations', function (): v
             '2026_07_14_210000_refresh_theme_foundation_capell_palette',
             '2026_07_15_210000_add_theme_foundation_responsive_repeatable_layout',
             '2026_11_15_000001_add_theme_foundation_type_pairing',
+            '2026_11_30_233000_add_theme_foundation_footer_shadow',
+            '2026_12_01_000001_add_theme_foundation_text_colors',
         ])
         ->and($provider->migrations())->toBe([
             '2026_05_10_190850_01_create_theme_foundation_settings',
@@ -288,6 +303,8 @@ it('declares foundation settings schema and settings migrations', function (): v
             '2026_07_14_210000_refresh_theme_foundation_capell_palette',
             '2026_07_15_210000_add_theme_foundation_responsive_repeatable_layout',
             '2026_11_15_000001_add_theme_foundation_type_pairing',
+            '2026_11_30_233000_add_theme_foundation_footer_shadow',
+            '2026_12_01_000001_add_theme_foundation_text_colors',
         ])
         ->and(FoundationThemeSettings::group())->toBe('theme_foundation')
         ->and(FoundationThemeSettings::schema())->toBe(FoundationThemeSettingsSchema::class)
@@ -637,6 +654,7 @@ it('builds page asset table queries with scoped exclusions', function (): void {
     $table->existingRecords = [20, 30];
 
     $table->bootedInteractsWithTable();
+
     $query = $table->getTable()->getQuery();
     throw_unless($query instanceof Builder, RuntimeException::class);
 

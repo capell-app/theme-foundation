@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Lorisleiva\Actions\Decorators\JobDecorator;
+use Lorisleiva\Actions\Decorators\UniqueJobDecorator;
 use Mockery;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
@@ -115,7 +116,7 @@ final class FoundationFullPageCacheTest extends PackagesTestCase
                     ->and($document->count('//img[@src="/media/policy-hero.jpg"][@loading="eager"][@fetchpriority="high"]'))->toBe(1);
             }
         }
-        Queue::assertPushed(JobDecorator::class, static function (JobDecorator $job): bool {
+        Queue::assertPushed(UniqueJobDecorator::class, static function (JobDecorator $job): bool {
             $purge = $job->getParameters()[0] ?? null;
 
             return $job->getAction() instanceof PurgeEdgeCacheAction

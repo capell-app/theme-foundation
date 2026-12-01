@@ -8,7 +8,7 @@ use Capell\Frontend\Facades\Frontend;
 $preparedTokens = Frontend::getFrontendData('foundation.theme.tokens');
 $tokens = $preparedTokens instanceof FoundationThemeTokensData
     ? $preparedTokens
-    : ResolveFoundationThemeTokensAction::run(resolveSettings: false);
+    : ResolveFoundationThemeTokensAction::run();
 
 // prefers-reduced-motion always wins: force the "none" tier's static
 // composition regardless of the theme's configured motionIntensity token.
@@ -26,13 +26,13 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
         --color-link-active: {{ $tokens->linkColorActive }};
         --color-divider: {{ $tokens->dividerColor }};
         --foundation-page-bg: {{ $tokens->pageBackground }};
-        --foundation-body-fg: color-mix(in srgb, var(--color-brand) 82%, #111827);
+        --foundation-body-fg: {{ $tokens->bodyTextColor ?? 'color-mix(in srgb, var(--color-brand) 82%, #111827)' }};
         --foundation-surface-bg: {{ $tokens->surfaceBackground }};
         --foundation-muted-bg: {{ $tokens->mutedBackground }};
         --foundation-section-bg: {{ $tokens->surfaceBackground }};
         --foundation-section-muted-bg: {{ $tokens->mutedBackground }};
-        --foundation-heading-fg: color-mix(in srgb, var(--color-brand) 92%, #020617);
-        --foundation-muted-fg: color-mix(in srgb, var(--foundation-body-fg) 68%, transparent);
+        --foundation-heading-fg: {{ $tokens->headingTextColor ?? 'color-mix(in srgb, var(--color-brand) 92%, #020617)' }};
+        --foundation-muted-fg: {{ $tokens->mutedTextColor ?? 'color-mix(in srgb, var(--foundation-body-fg) 68%, transparent)' }};
         --foundation-inverse-bg: color-mix(in srgb, var(--color-brand) 78%, #020617);
         --foundation-focus-ring: var(--color-link-active);
         --foundation-header-bg: {{ $tokens->headerBackground }};
@@ -72,11 +72,26 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
     }
     @endif
 
+    @if ($tokens->bodyTextColor !== null || $tokens->headingTextColor !== null || $tokens->mutedTextColor !== null)
+    /* Chosen light text colours also reach content typography, which reads RGB channels. */
+    :root:root:not(.dark) {
+        @if ($tokens->bodyTextColor !== null)
+        --color-base: {{ FoundationThemeTokensData::rgbChannels($tokens->bodyTextColor) }};
+        @endif
+        @if ($tokens->headingTextColor !== null)
+        --color-heading: {{ FoundationThemeTokensData::rgbChannels($tokens->headingTextColor) }};
+        @endif
+        @if ($tokens->mutedTextColor !== null)
+        --color-muted: {{ FoundationThemeTokensData::rgbChannels($tokens->mutedTextColor) }};
+        @endif
+    }
+    @endif
+
     .dark:root {
         /* Content typography consumes RGB channels, including outside the default theme wrapper. */
-        --color-heading: 248 250 252;
-        --color-base: var(--color-heading);
-        --color-muted: 203 213 225;
+        --color-heading: {{ FoundationThemeTokensData::rgbChannels($tokens->darkHeadingTextColor) ?? '248 250 252' }};
+        --color-base: {{ FoundationThemeTokensData::rgbChannels($tokens->darkBodyTextColor) ?? '248 250 252' }};
+        --color-muted: {{ FoundationThemeTokensData::rgbChannels($tokens->darkMutedTextColor) ?? '203 213 225' }};
         --foundation-page-bg: {{ $tokens->darkPageBackground }};
         --foundation-body-fg: rgb(var(--color-base));
         --foundation-surface-bg: {{ $tokens->darkSurfaceBackground }};

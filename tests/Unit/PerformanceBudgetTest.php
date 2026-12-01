@@ -59,7 +59,7 @@ it('builds the Foundation settings admin schema inside the declared query budget
     $components = FoundationThemeSettingsSchema::make(Schema::make());
 
     expect($queryCount)->toBeLessThanOrEqual(foundationThemePerformanceInt($manifest, 'performance.adminQueryBudget', 40))
-        ->and($components)->toHaveCount(3);
+        ->and($components)->toHaveCount(4);
 });
 
 /**

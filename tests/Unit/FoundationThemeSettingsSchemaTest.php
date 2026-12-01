@@ -91,7 +91,10 @@ it('offers an image loading control and build guidance without an editable minif
     $components = flattenFoundationThemeSettingsComponents(array_values(array_filter($schema->getComponents(withHidden: true), static fn (mixed $component): bool => $component instanceof Component)));
     $fields = collect($components)->filter(static fn (Component $component): bool => $component instanceof Field);
     $names = $fields->map(static fn (Field $field): string => $field->getName())->all();
-    expect($names)->toContain('enable_lazy_loading')->not->toContain('minify_assets');
+    expect($names)->toContain('enable_lazy_loading')->toContain('footer_shadow')->not->toContain('minify_assets');
+    foreach (['body_text_color', 'heading_text_color', 'muted_text_color', 'dark_body_text_color', 'dark_heading_text_color', 'dark_muted_text_color'] as $textColor) {
+        expect($names)->toContain($textColor);
+    }
     expect(collect($components)->filter(static fn (Component $component): bool => $component instanceof Text)->isNotEmpty())->toBeTrue();
 });
 

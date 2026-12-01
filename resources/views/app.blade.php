@@ -11,7 +11,7 @@
     $preparedThemeTokens = Frontend::getFrontendData('foundation.theme.tokens');
     $themeTokens = $preparedThemeTokens instanceof FoundationThemeTokensData
         ? $preparedThemeTokens
-        : ResolveFoundationThemeTokensAction::run(resolveSettings: false);
+        : ResolveFoundationThemeTokensAction::run();
 
     $site = Frontend::site();
     $siteMeta = $site?->meta ?? [];

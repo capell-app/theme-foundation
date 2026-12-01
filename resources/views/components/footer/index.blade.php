@@ -1,6 +1,8 @@
 {{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 @php
+    use Capell\FoundationTheme\Actions\ResolveFoundationThemeTokensAction;
     use Capell\FoundationTheme\Actions\ResolveSafeCssColorTokenAction;
+    use Capell\FoundationTheme\Data\FoundationThemeTokensData;
     use Capell\FoundationTheme\View\Components\Footer\Index as FooterComponent;
     use Capell\Frontend\Actions\RenderHtmlContentAction;
     use Capell\Frontend\Facades\Frontend;
@@ -12,6 +14,10 @@
     }
 
     $theme ??= Frontend::theme();
+    $footerTokens = Frontend::getFrontendData('foundation.theme.tokens');
+    $footerShadow = $footerTokens instanceof FoundationThemeTokensData
+        ? $footerTokens->footerShadow
+        : ResolveFoundationThemeTokensAction::run()->footerShadow;
     $resolveFooterColor = static fn (string $key, string $fallback): string => ResolveSafeCssColorTokenAction::run($theme->getMeta($key, $fallback), $fallback);
 @endphp
 
@@ -57,6 +63,7 @@
     id="footer"
     @class([
         'capell-product-footer z-0 bg-[var(--bg-color-footer)] text-sm text-[var(--color-footer)]',
+        'capell-product-footer--shadow' => $footerShadow,
         'border-t border-[var(--border-color-footer)]' => $footerDividerColor,
     ])
 >

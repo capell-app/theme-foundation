@@ -107,6 +107,13 @@ final class ResolveFoundationThemeTokensAction
             responsiveRepeatableLayout: $settings instanceof FoundationThemeSettings
                 ? $settings->responsiveRepeatableLayoutKey()
                 : FoundationThemeSettings::responsiveRepeatableLayoutKeyFor(null),
+            footerShadow: $settings instanceof FoundationThemeSettings && $settings->footer_shadow,
+            bodyTextColor: $this->optionalTextColor($settings, 'body_text_color'),
+            headingTextColor: $this->optionalTextColor($settings, 'heading_text_color'),
+            mutedTextColor: $this->optionalTextColor($settings, 'muted_text_color'),
+            darkBodyTextColor: $this->optionalTextColor($settings, 'dark_body_text_color'),
+            darkHeadingTextColor: $this->optionalTextColor($settings, 'dark_heading_text_color'),
+            darkMutedTextColor: $this->optionalTextColor($settings, 'dark_muted_text_color'),
         );
     }
 
@@ -147,7 +154,11 @@ final class ResolveFoundationThemeTokensAction
     private function resolveSettings(): ?FoundationThemeSettings
     {
         try {
-            return resolve(FoundationThemeSettings::class);
+            $settings = resolve(FoundationThemeSettings::class);
+            // Settings load lazily; load them here so a missing or unmigrated group falls back to defaults.
+            $settings->toArray();
+
+            return $settings;
         } catch (Throwable) {
             return null;
         }
@@ -161,6 +172,14 @@ final class ResolveFoundationThemeTokensAction
     private function safeColor(mixed $value, string $fallback): string
     {
         return ResolveSafeCssColorTokenAction::run($this->resolveColorToken($value, $fallback), $fallback);
+    }
+
+    /** An empty or non-hex text colour keeps the derived default; content typography needs RGB channels. */
+    private function optionalTextColor(?FoundationThemeSettings $settings, string $property): ?string
+    {
+        $value = $settings instanceof FoundationThemeSettings ? $settings->{$property} : null;
+
+        return is_string($value) && FoundationThemeTokensData::rgbChannels(trim($value)) !== null ? strtolower(trim($value)) : null;
     }
 
     private function settingColor(?FoundationThemeSettings $settings, string $property, string $fallback): string

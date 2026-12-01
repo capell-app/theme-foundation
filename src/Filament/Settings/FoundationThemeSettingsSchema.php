@@ -37,6 +37,15 @@ class FoundationThemeSettingsSchema implements HasSchema
                             Text::make(static fn (): string => self::translate('capell-theme-foundation::form.minify_assets_helper')),
                         ]),
                 ]),
+            Section::make(self::translate('capell-theme-foundation::form.footer'))
+                ->columnSpanFull()
+                ->schema([
+                    HelperText::apply(
+                        Checkbox::make('footer_shadow')
+                            ->label(self::translate('capell-theme-foundation::form.footer_shadow')),
+                        static fn (): string => self::translate('capell-theme-foundation::form.footer_shadow_helper'),
+                    ),
+                ]),
             Section::make(self::translate('capell-theme-foundation::form.design_tokens'))
                 ->columnSpanFull()
                 ->schema([
@@ -60,6 +69,21 @@ class FoundationThemeSettingsSchema implements HasSchema
                             ColorPicker::make('border_strong_color')
                                 ->label(self::translate('capell-theme-foundation::form.border_strong_color'))
                                 ->required(),
+                            ColorPicker::make('body_text_color')
+                                ->label(self::translate('capell-theme-foundation::form.body_text_color'))
+                                ->helperText(self::translate('capell-theme-foundation::form.text_color_helper'))
+                                ->regex('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/')
+                                ->nullable(),
+                            ColorPicker::make('heading_text_color')
+                                ->label(self::translate('capell-theme-foundation::form.heading_text_color'))
+                                ->helperText(self::translate('capell-theme-foundation::form.text_color_helper'))
+                                ->regex('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/')
+                                ->nullable(),
+                            ColorPicker::make('muted_text_color')
+                                ->label(self::translate('capell-theme-foundation::form.muted_text_color'))
+                                ->helperText(self::translate('capell-theme-foundation::form.text_color_helper'))
+                                ->regex('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/')
+                                ->nullable(),
                             ColorPicker::make('card_background_color')
                                 ->label(self::translate('capell-theme-foundation::form.card_background_color'))
                                 ->required(),
@@ -190,6 +214,21 @@ class FoundationThemeSettingsSchema implements HasSchema
                             ColorPicker::make('dark_border_strong_color')
                                 ->label(self::translate('capell-theme-foundation::form.dark_border_strong_color'))
                                 ->required(),
+                            ColorPicker::make('dark_body_text_color')
+                                ->label(self::translate('capell-theme-foundation::form.dark_body_text_color'))
+                                ->helperText(self::translate('capell-theme-foundation::form.text_color_helper'))
+                                ->regex('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/')
+                                ->nullable(),
+                            ColorPicker::make('dark_heading_text_color')
+                                ->label(self::translate('capell-theme-foundation::form.dark_heading_text_color'))
+                                ->helperText(self::translate('capell-theme-foundation::form.text_color_helper'))
+                                ->regex('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/')
+                                ->nullable(),
+                            ColorPicker::make('dark_muted_text_color')
+                                ->label(self::translate('capell-theme-foundation::form.dark_muted_text_color'))
+                                ->helperText(self::translate('capell-theme-foundation::form.text_color_helper'))
+                                ->regex('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/')
+                                ->nullable(),
                             ColorPicker::make('dark_card_background_color')
                                 ->label(self::translate('capell-theme-foundation::form.dark_card_background_color'))
                                 ->required(),

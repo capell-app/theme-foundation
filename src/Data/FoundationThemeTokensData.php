@@ -58,5 +58,26 @@ final readonly class FoundationThemeTokensData
         public string $motionStagger,
         public string $motionDistance,
         public string $responsiveRepeatableLayout,
+        public bool $footerShadow = false,
+        public ?string $bodyTextColor = null,
+        public ?string $headingTextColor = null,
+        public ?string $mutedTextColor = null,
+        public ?string $darkBodyTextColor = null,
+        public ?string $darkHeadingTextColor = null,
+        public ?string $darkMutedTextColor = null,
     ) {}
+
+    /** Space-separated RGB channels for a #rgb or #rrggbb colour, the form content typography reads. */
+    public static function rgbChannels(?string $hexColor): ?string
+    {
+        if ($hexColor === null || preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $hexColor, $matches) !== 1) {
+            return null;
+        }
+
+        $hex = strlen($matches[1]) === 3
+            ? implode('', array_map(static fn (string $digit): string => $digit . $digit, str_split($matches[1])))
+            : $matches[1];
+
+        return implode(' ', array_map(static fn (string $pair): string => (string) hexdec($pair), str_split($hex, 2)));
+    }
 }

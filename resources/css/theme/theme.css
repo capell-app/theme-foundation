@@ -669,35 +669,21 @@
         outline-offset: 4px;
     }
 
+    /* A site without a logo shows its name alone: no placeholder mark, and a
+       long name wraps to at most two lines inside the brand column rather
+       than running under the navigation. */
     .capell-product-header__logo-text {
-        align-items: center;
-        display: inline-flex;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        display: -webkit-box;
         font-size: 1rem;
         font-weight: 800;
-        gap: 0.625rem;
         letter-spacing: 0;
-        line-height: 1;
-        white-space: nowrap;
-    }
-
-    .capell-product-header__logo-text::before {
-        background:
-            linear-gradient(
-                135deg,
-                var(--foundation-primary-action) 0%,
-                color-mix(
-                        in srgb,
-                        var(--foundation-primary-action) 70%,
-                        #22c55e
-                    )
-                    100%
-            ),
-            var(--foundation-primary-action);
-        border-radius: var(--foundation-radius);
-        content: '';
-        display: inline-block;
-        height: 2rem;
-        width: 2rem;
+        line-clamp: 2;
+        line-height: 1.25;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        white-space: normal;
     }
 
     .capell-product-nav-item {
@@ -815,6 +801,14 @@
     }
 
     .capell-product-footer {
+        background: var(--bg-color-footer);
+        isolation: isolate;
+        position: relative;
+    }
+
+    /* The footer shadow (corner glow and top accent line) is opt-in through
+       the footer_shadow theme setting. */
+    .capell-product-footer--shadow {
         background:
             radial-gradient(
                 circle at 8% -18%,
@@ -827,11 +821,9 @@
                 transparent 34rem
             ),
             var(--bg-color-footer);
-        isolation: isolate;
-        position: relative;
     }
 
-    .capell-product-footer::before {
+    .capell-product-footer--shadow::before {
         background: linear-gradient(
             90deg,
             var(--foundation-primary-action),

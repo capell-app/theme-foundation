@@ -42,6 +42,8 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `packages/theme-foundation/database/settings/2026_07_14_210000_refresh_theme_foundation_capell_palette.php`
 - `packages/theme-foundation/database/settings/2026_07_15_210000_add_theme_foundation_responsive_repeatable_layout.php`
 - `packages/theme-foundation/database/settings/2026_11_15_000001_add_theme_foundation_type_pairing.php`
+- `packages/theme-foundation/database/settings/2026_11_30_233000_add_theme_foundation_footer_shadow.php`
+- `packages/theme-foundation/database/settings/2026_12_01_000001_add_theme_foundation_text_colors.php`
 
 ### Settings classes
 

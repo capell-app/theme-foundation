@@ -333,7 +333,7 @@ function foundationFormIssueSnapshots(PackagesTestCase $test, string $url): void
 }
 
 /** @return TestResponse<Response> */
-function foundationFormEntryRequest(PackagesTestCase $test, string $entryPoint, string $origin): TestResponse
+function foundationFormEntryRequest(PackagesTestCase $test, string $entryPoint, string $origin, int $expectedStatus = 200): TestResponse
 {
     $snapshot = match ($entryPoint) {
         'load' => $test->formRequestParent,
@@ -344,7 +344,7 @@ function foundationFormEntryRequest(PackagesTestCase $test, string $entryPoint, 
         'load' => 'loadForm', 'submit' => 'submit', default => null,
     };
 
-    return foundationFormRequestUpdate($test, $snapshot, $origin, $method, $entryPoint === 'submit' ? foundationFormRequestInput() : []);
+    return foundationFormRequestUpdate($test, $snapshot, $origin, $method, $entryPoint === 'submit' ? foundationFormRequestInput() : [], $expectedStatus);
 }
 
 it('falls back through HTTP when a parent site reference cannot be decrypted', function (): void {
@@ -380,8 +380,9 @@ it('refuses legacy snapshots without an issuing origin at every HTTP entry point
         $this->{$property} = json_encode($snapshot, JSON_THROW_ON_ERROR);
     }
 
-    $response = foundationFormEntryRequest($this, $entryPoint, 'http://localhost');
-    expect($response->json('components.0.effects.html'))->toContain('role="status"')->not->toContain('<form');
+    // Livewire 4.4.10 refuses an update whose signed snapshot has no issuing
+    // origin before any component code runs, so no form work can happen.
+    foundationFormEntryRequest($this, $entryPoint, 'http://localhost', expectedStatus: 404);
     expect(Submission::query()->count())->toBe(0);
 })->with(['load', 'parent update', 'child update', 'submit']);
 
@@ -572,7 +573,7 @@ function foundationFormRequestSnapshot(string $html, string $name): string
  * @param  array<string, mixed>  $updates
  * @return TestResponse<Response>
  */
-function foundationFormRequestUpdate(PackagesTestCase $test, string $snapshot, string $origin, ?string $method = null, array $updates = []): TestResponse
+function foundationFormRequestUpdate(PackagesTestCase $test, string $snapshot, string $origin, ?string $method = null, array $updates = [], int $expectedStatus = 200): TestResponse
 {
     $updateUri = Livewire::getUpdateUri();
     $basePath = request()->getBaseUrl();
@@ -589,7 +590,7 @@ function foundationFormRequestUpdate(PackagesTestCase $test, string $snapshot, s
             'updates' => $updates === [] ? new stdClass : $updates,
             'calls' => $method === null ? [] : [['path' => '', 'method' => $method, 'params' => []]],
         ]],
-    ], ['X-Livewire' => 'true', 'Host' => parse_url($origin, PHP_URL_HOST) . (parse_url($origin, PHP_URL_PORT) ? ':' . parse_url($origin, PHP_URL_PORT) : '')])->assertOk();
+    ], ['X-Livewire' => 'true', 'Host' => parse_url($origin, PHP_URL_HOST) . (parse_url($origin, PHP_URL_PORT) ? ':' . parse_url($origin, PHP_URL_PORT) : '')])->assertStatus($expectedStatus);
 }
 
 function foundationFormResetRequestState(): void

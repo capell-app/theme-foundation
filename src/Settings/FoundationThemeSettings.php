@@ -110,6 +110,22 @@ class FoundationThemeSettings extends Settings implements SettingsContract
 
     public bool $enable_lazy_loading = true;
 
+    /** Text colours stay empty to derive from the brand colour (light) or the theme's dark palette. */
+    public ?string $body_text_color = null;
+
+    public ?string $heading_text_color = null;
+
+    public ?string $muted_text_color = null;
+
+    public ?string $dark_body_text_color = null;
+
+    public ?string $dark_heading_text_color = null;
+
+    public ?string $dark_muted_text_color = null;
+
+    /** Draws the footer's corner glow and top accent line; off by default. */
+    public bool $footer_shadow = false;
+
     /** Retained for older settings rows; installed builds supply resource variants. */
     public bool $minify_assets = true;
 

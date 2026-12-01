@@ -224,7 +224,7 @@ it('renders Article and Event layouts with prepared Widget media in exception mo
 it('evicts a real static page artifact through the media invalidation observer', function (string $operation): void {
     Storage::fake('public');
     $artifactRoot = storage_path('framework/testing/builder-static-' . Str::uuid());
-    config(['filesystems.disks.public.visibility' => 'public', 'capell-frontend.static_artifacts_path' => $artifactRoot]);
+    config(['filesystems.disks.public.visibility' => 'public', 'capell-frontend.static_artifacts_path' => $artifactRoot, 'capell-html-cache.enabled' => true, 'capell-html-cache.write_enabled' => true, 'capell-html-cache.request_coalescing.enabled' => false]);
     [$pageUrl] = layoutNativeThemeCreatePage('default', 'Media eviction');
     $page = Page::query()->where('meta->theme_demo->surface', 'homepage')->firstOrFail();
     $page->update(['content_structure_override' => ContentStructure::Blocks->value]);
