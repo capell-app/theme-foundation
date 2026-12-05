@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Capell\Core\Enums\LayoutEnum;
+use Capell\Core\Enums\MediaCollectionEnum;
 use Capell\Core\Models\Layout;
+use Capell\Core\Models\Media;
 use Capell\Core\Models\Page;
 use Capell\Core\Models\Translation;
 use Capell\Core\Support\Creator\LayoutCreator;
@@ -20,13 +22,62 @@ use Capell\Frontend\Actions\RegenerateSiteErrorPagesAction;
 use Capell\LayoutBuilder\Actions\ResolveLayoutAreaContainersAction;
 use Capell\LayoutBuilder\Models\Widget;
 use Capell\LayoutBuilder\Support\LayoutAreas\LayoutAreaRegistry;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+
+use function Pest\Laravel\get;
 
 // These single-surface fixtures exercise demo identity/transactions, not background error-page generation.
 // ThemeDemoSystemPageTest covers the real system-page lifecycle without this isolation.
 beforeEach(function (): void {
     RegenerateSiteErrorPagesAction::mock()->shouldReceive('handle')->andReturnNull();
+});
+
+it('renders a local share image after demo installation and preserves authored images on reruns', function (): void {
+    Storage::fake('public');
+    Queue::fake();
+    config(['filesystems.disks.public.visibility' => 'public', 'media-library.disk_name' => 'public']);
+
+    $data = new ThemeDemoInstallData(['Shareable demo'], ['en'], 'https://theme-social.test', force: true);
+    $provider = new ThemeDemoPageInstallerIdentityFixtureProvider('Shareable demo page');
+    ThemeDemoPageInstaller::run($data, 'default', 'Foundation', $provider);
+    $page = Page::query()->sole();
+    $url = $page->pageUrls()->whereNull('type')->firstOrFail()->full_url;
+
+    $response = get($url)->assertOk();
+    $html = $response->getContent();
+    throw_unless(is_string($html) && $html !== '', RuntimeException::class, 'Expected a public page response.');
+    $document = new DOMDocument;
+    $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+
+    $xpath = new DOMXPath($document);
+    $images = $xpath->query('//meta[@property="og:image"]') ?: throw new RuntimeException('Invalid social image XPath.');
+    expect($images)->toHaveCount(1);
+
+    $image = $page->image;
+    $tag = $images->item(0);
+    throw_unless($image instanceof Media && $tag instanceof DOMElement, RuntimeException::class, 'Expected the installed demo image and its share tag.');
+    expect($tag->getAttribute('content'))->toBe($image->getAvailableFullUrl(['large', 'medium']))
+        ->and($xpath->query('//meta[@name="twitter:image"]'))->toHaveCount(1)
+        ->and($image->disk)->toBe('public');
+
+    ThemeDemoPageInstaller::run($data, 'default', 'Foundation', $provider);
+    $retained = $page->refresh()->image;
+    throw_unless($retained instanceof Media, RuntimeException::class, 'Expected the retained demo image.');
+    expect($retained->getKey())->toBe($image->getKey())
+        ->and($page->getMedia(MediaCollectionEnum::Image->value))->toHaveCount(1);
+
+    $authored = $page->addMedia(UploadedFile::fake()->image('authored-share.png'))
+        ->toMediaCollection(MediaCollectionEnum::Image->value, 'public');
+    ThemeDemoPageInstaller::run($data, 'default', 'Foundation', $provider);
+
+    $retained = $page->refresh()->image;
+    throw_unless($retained instanceof Media, RuntimeException::class, 'Expected the authored image to survive installation.');
+    expect($retained->getKey())->toBe($authored->getKey())
+        ->and($page->getMedia(MediaCollectionEnum::Image->value))->toHaveCount(1);
 });
 
 it('leaves ambiguous identities unchanged when Core has no mutable match', function (): void {

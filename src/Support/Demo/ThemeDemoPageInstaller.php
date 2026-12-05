@@ -7,7 +7,9 @@ namespace Capell\FoundationTheme\Support\Demo;
 use Capell\Core\Actions\CreateDefaultLanguagesAction;
 use Capell\Core\Actions\CreateThemeAction;
 use Capell\Core\Actions\SetupPageUrlsAction;
+use Capell\Core\Contracts\Media\MediaContract;
 use Capell\Core\Enums\LayoutEnum;
+use Capell\Core\Enums\MediaCollectionEnum;
 use Capell\Core\Enums\PageTypeEnum;
 use Capell\Core\Models\Blueprint;
 use Capell\Core\Models\Language;
@@ -330,6 +332,8 @@ final class ThemeDemoPageInstaller
                 return $page;
             });
 
+            $this->ensureShareImage($page, $themeKey);
+
             if ($definition->hasContainers()) {
                 $this->installLayoutContainers($page, $definition);
             }
@@ -340,6 +344,31 @@ final class ThemeDemoPageInstaller
 
             SetupPageUrlsAction::run($page);
         }
+    }
+
+    private function ensureShareImage(Page $page, string $themeKey): void
+    {
+        if ($page->getFirstMedia(MediaCollectionEnum::SocialImage->value) instanceof MediaContract
+            || $page->getFirstMedia(MediaCollectionEnum::Image->value) instanceof MediaContract) {
+            return;
+        }
+
+        $packageKey = in_array($themeKey, ['default', 'foundation'], true) ? 'foundation' : $themeKey;
+
+        if (preg_match('/^[a-z][a-z0-9-]*$/D', $packageKey) !== 1) {
+            return;
+        }
+
+        $file = dirname(__DIR__, 4) . '/theme-' . $packageKey . '/publishes/demo-media/first-screen.webp';
+
+        if (! is_file($file)) {
+            return;
+        }
+
+        // Share metadata uses public media relations, not the demo layout's image URL strings.
+        $page->addMedia($file)
+            ->preservingOriginal()
+            ->toMediaCollection(MediaCollectionEnum::Image->value, 'public');
     }
 
     /**
