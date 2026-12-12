@@ -22,27 +22,30 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
         --color-{{ $paletteColor['name'] }}: {{ $paletteColor['value'] }};
         @endforeach
         --color-brand: {{ $tokens->brandColor }};
-        --color-link: {{ $tokens->linkColor }};
-        --color-link-active: {{ $tokens->linkColorActive }};
+        --color-link: {{ $tokens->accentColor ?? $tokens->linkColor }};
+        --color-link-active: {{ $tokens->accentColor ?? $tokens->linkColorActive }};
         --color-divider: {{ $tokens->dividerColor }};
         --foundation-page-bg: {{ $tokens->pageBackground }};
-        --foundation-body-fg: {{ $tokens->bodyTextColor ?? 'color-mix(in srgb, var(--color-brand) 82%, #111827)' }};
+        --foundation-body-fg: {{ $tokens->bodyTextColor ?? '#44403c' }};
         --foundation-surface-bg: {{ $tokens->surfaceBackground }};
         --foundation-muted-bg: {{ $tokens->mutedBackground }};
         --foundation-section-bg: {{ $tokens->surfaceBackground }};
         --foundation-section-muted-bg: {{ $tokens->mutedBackground }};
-        --foundation-heading-fg: {{ $tokens->headingTextColor ?? 'color-mix(in srgb, var(--color-brand) 92%, #020617)' }};
-        --foundation-muted-fg: {{ $tokens->mutedTextColor ?? 'color-mix(in srgb, var(--foundation-body-fg) 68%, transparent)' }};
-        --foundation-inverse-bg: color-mix(in srgb, var(--color-brand) 78%, #020617);
-        --foundation-focus-ring: var(--color-link-active);
+        --foundation-heading-fg: {{ $tokens->headingTextColor ?? '#1c1917' }};
+        --foundation-muted-fg: {{ $tokens->mutedTextColor ?? '#6b6560' }};
+        --foundation-inverse-bg: #1c1917;
+        --foundation-focus-ring: {{ $tokens->lightAccent() }};
         --foundation-header-bg: {{ $tokens->headerBackground }};
         --foundation-border: {{ $tokens->borderColor }};
         --foundation-border-strong: {{ $tokens->borderStrongColor }};
-        /* Form control boundary: half way from the card to the body colour, which
+        /* Form control boundary: 65% of the way from the card to the body colour, which
            keeps 3:1 against the card in both schemes. */
-        --foundation-control-border: color-mix(in srgb, var(--foundation-body-fg) 50%, var(--foundation-card-bg));
+        --foundation-control-border: color-mix(in srgb, var(--foundation-body-fg) 65%, var(--foundation-card-bg));
         --foundation-card-bg: {{ $tokens->cardBackground }};
-        --foundation-primary-action: {{ $tokens->primaryAction }};
+        --foundation-primary-action: {{ $tokens->lightAccent() }};
+        --foundation-primary-action-fg: {{ FoundationThemeTokensData::readableForeground($tokens->lightAccent()) }};
+        --foundation-accent: {{ $tokens->lightAccent() }};
+        --foundation-accent-soft: color-mix(in srgb, var(--foundation-accent) 9%, var(--foundation-page-bg));
         --foundation-band-bg: {{ $tokens->bandBackground }};
         --foundation-band-alt-bg: {{ $tokens->bandAlternateBackground }};
         --foundation-band-accent-bg: {{ $tokens->bandAccentBackground }};
@@ -57,7 +60,21 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
         --foundation-heading-line-height: {{ $tokens->headingLineHeight }};
         --foundation-heading-tracking: {{ $tokens->headingTracking }};
         --foundation-statement-size: {{ $tokens->statementSize }};
-        --foundation-radius: 0.5rem;
+        --foundation-radius: {{ $tokens->radius }};
+        --foundation-radius-lg: calc({{ $tokens->radius }} * 1.6);
+        --foundation-density: {{ $tokens->density }};
+
+        /* Public token contract for blocks and presets. Aliases resolve on :root, so .dark:root overrides carry through. */
+        --capell-surface: var(--foundation-surface-bg);
+        --capell-surface-muted: var(--foundation-muted-bg);
+        --capell-line: var(--foundation-border);
+        --capell-ink: var(--foundation-heading-fg);
+        --capell-ink-muted: var(--foundation-muted-fg);
+        --capell-accent: var(--foundation-primary-action);
+        --capell-accent-ink: var(--foundation-primary-action-fg);
+        --capell-radius: var(--foundation-radius);
+        --capell-font-display: var(--theme-heading-font);
+        --capell-density: var(--foundation-density);
         --foundation-motion-duration: {{ $tokens->motionDuration }};
         --foundation-motion-ease: {{ $tokens->motionEase }};
         --foundation-motion-stagger: {{ $tokens->motionStagger }};
@@ -72,26 +89,25 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
     }
     @endif
 
-    @if ($tokens->bodyTextColor !== null || $tokens->headingTextColor !== null || $tokens->mutedTextColor !== null)
-    /* Chosen light text colours also reach content typography, which reads RGB channels. */
-    :root:root:not(.dark) {
-        @if ($tokens->bodyTextColor !== null)
-        --color-base: {{ FoundationThemeTokensData::rgbChannels($tokens->bodyTextColor) }};
-        @endif
-        @if ($tokens->headingTextColor !== null)
-        --color-heading: {{ FoundationThemeTokensData::rgbChannels($tokens->headingTextColor) }};
-        @endif
-        @if ($tokens->mutedTextColor !== null)
-        --color-muted: {{ FoundationThemeTokensData::rgbChannels($tokens->mutedTextColor) }};
-        @endif
+    @if ($tokens->displayFontStack !== null)
+    /* The display font setting (or Foundation's default face) sets every heading, after any pairing. */
+    :root:root:root {
+        --theme-heading-font: {!! $tokens->displayFontStack !!};
     }
     @endif
 
+    /* Light text colours, chosen or default, also reach content typography, which reads RGB channels. */
+    :root:root:not(.dark) {
+        --color-base: {{ FoundationThemeTokensData::rgbChannels($tokens->bodyTextColor ?? '#44403c') }};
+        --color-heading: {{ FoundationThemeTokensData::rgbChannels($tokens->headingTextColor ?? '#1c1917') }};
+        --color-muted: {{ FoundationThemeTokensData::rgbChannels($tokens->mutedTextColor ?? '#6b6560') }};
+    }
+
     .dark:root {
         /* Content typography consumes RGB channels, including outside the default theme wrapper. */
-        --color-heading: {{ FoundationThemeTokensData::rgbChannels($tokens->darkHeadingTextColor) ?? '248 250 252' }};
-        --color-base: {{ FoundationThemeTokensData::rgbChannels($tokens->darkBodyTextColor) ?? '248 250 252' }};
-        --color-muted: {{ FoundationThemeTokensData::rgbChannels($tokens->darkMutedTextColor) ?? '203 213 225' }};
+        --color-heading: {{ FoundationThemeTokensData::rgbChannels($tokens->darkHeadingTextColor) ?? '245 245 244' }};
+        --color-base: {{ FoundationThemeTokensData::rgbChannels($tokens->darkBodyTextColor) ?? '214 211 209' }};
+        --color-muted: {{ FoundationThemeTokensData::rgbChannels($tokens->darkMutedTextColor) ?? '168 162 158' }};
         --foundation-page-bg: {{ $tokens->darkPageBackground }};
         --foundation-body-fg: rgb(var(--color-base));
         --foundation-surface-bg: {{ $tokens->darkSurfaceBackground }};
@@ -100,13 +116,17 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
         --foundation-section-muted-bg: {{ $tokens->darkMutedBackground }};
         --foundation-heading-fg: rgb(var(--color-heading));
         --foundation-muted-fg: rgb(var(--color-muted));
-        --foundation-inverse-bg: {{ $tokens->darkPageBackground }};
-        --foundation-focus-ring: {{ $tokens->darkPrimaryAction }};
+        --foundation-inverse-bg: {{ $tokens->darkMutedBackground }};
+        --foundation-focus-ring: {{ $tokens->darkAccent() }};
         --foundation-header-bg: {{ $tokens->darkHeaderBackground }};
         --foundation-border: {{ $tokens->darkBorderColor }};
         --foundation-border-strong: {{ $tokens->darkBorderStrongColor }};
         --foundation-card-bg: {{ $tokens->darkCardBackground }};
-        --foundation-primary-action: {{ $tokens->darkPrimaryAction }};
+        --foundation-primary-action: {{ $tokens->darkAccent() }};
+        --foundation-primary-action-fg: {{ FoundationThemeTokensData::readableForeground($tokens->darkAccent()) }};
+        --foundation-accent: {{ $tokens->darkAccent() }};
+        --color-link: {{ $tokens->darkAccent() }};
+        --color-link-active: {{ $tokens->darkAccent() }};
         --foundation-band-bg: {{ $tokens->darkBandBackground }};
         --foundation-band-alt-bg: {{ $tokens->darkBandAlternateBackground }};
         --foundation-band-accent-bg: {{ $tokens->darkBandAccentBackground }};
@@ -121,4 +141,11 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
             --foundation-motion-distance: {{ $noneMotionTokens['distance'] }};
         }
     }
+    @if ($tokens->presetLook)
+
+    /* A preset look sets the page colour for both schemes, so the page shell follows it. Unlayered, so it wins over the shell's utilities. */
+    body.site-app-body .foundation-page-shell {
+        background-color: var(--foundation-page-bg);
+    }
+    @endif
 </style>

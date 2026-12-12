@@ -28,13 +28,13 @@
         .theme-content-listing {
             --theme-content-accent: color-mix(
                 in srgb,
-                var(--theme-primary, #2563eb) 54%,
+                var(--foundation-accent, #1c1917) 54%,
                 var(--foundation-body-fg, #0f172a)
             );
             --theme-content-heading: var(--foundation-heading-fg, #0f172a);
             --theme-content-muted: color-mix(
                 in srgb,
-                var(--foundation-body-fg, #0f172a) 72%,
+                var(--foundation-body-fg, #0f172a) 78%,
                 var(--foundation-section-muted-bg, #ffffff)
             );
         }
@@ -52,8 +52,8 @@
         }
 
         .theme-content-listing [data-theme-pathway-badge] {
-            background: var(--theme-primary, #2563eb);
-            color: #fff;
+            background: var(--foundation-primary-action, #1c1917);
+            color: var(--foundation-primary-action-fg, #ffffff);
         }
     </style>
 
@@ -63,7 +63,7 @@
         >
             <div>
                 <p
-                    class="mb-3 text-base font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]"
+                    class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]"
                     data-theme-section-label
                 >
                     @if ($isGallery)
@@ -106,14 +106,14 @@
             >
                 <style>
                     .theme-content-spotlight [data-spotlight-tab][data-active='true'] {
-                        background: #fff;
-                        border-color: #0f172a;
-                        box-shadow: 0 18px 48px rgba(15, 23, 42, 0.1);
-                        color: #0f172a;
+                        background: var(--foundation-card-bg);
+                        border-color: var(--foundation-heading-fg);
+                        box-shadow: none;
+                        color: var(--foundation-heading-fg);
                     }
 
                     .theme-content-spotlight [data-spotlight-tab][data-active='false'] {
-                        background: color-mix(in srgb, var(--theme-surface) 88%, white);
+                        background: var(--foundation-section-muted-bg);
                         color: var(--theme-content-muted);
                     }
                 </style>
@@ -127,7 +127,7 @@
                         <button
                             type="button"
                             id="{{ $spotlightId }}-tab-{{ $loop->index }}"
-                            class="min-w-[17rem] rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] p-4 text-start transition hover:border-[var(--foundation-heading-fg)] focus:ring-2 focus:ring-[var(--theme-primary)] focus:ring-offset-2 focus:outline-none lg:min-w-0 lg:p-5"
+                            class="min-w-[17rem] rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] p-4 text-start transition hover:border-[var(--foundation-heading-fg)] focus:ring-2 focus:ring-[var(--foundation-focus-ring)] focus:ring-offset-2 focus:outline-none lg:min-w-0 lg:p-5"
                             role="tab"
                             aria-controls="{{ $spotlightId }}-panel-{{ $loop->index }}"
                             aria-selected="{{ $loop->first ? 'true' : 'false' }}"
@@ -137,7 +137,7 @@
                             @if (! $loop->first) tabindex="-1" @endif
                         >
                             <span
-                                class="mb-3 inline-flex rounded-full bg-white dark:bg-[var(--foundation-card-bg)] px-3 py-1 text-xs font-semibold tracking-[0.12em] text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)] uppercase ring-1 ring-[var(--foundation-border)]"
+                                class="mb-3 inline-flex rounded-full bg-[var(--foundation-card-bg)] px-3 py-1 text-xs font-semibold tracking-[0.12em] text-[var(--foundation-muted-fg)] uppercase ring-1 ring-[var(--foundation-border)]"
                             >
                                 {{ $item['type'] ?? str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}
                             </span>
@@ -157,7 +157,7 @@
                     @foreach ($listingItems as $item)
                         <div
                             id="{{ $spotlightId }}-panel-{{ $loop->index }}"
-                            class="overflow-hidden rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] shadow-xl shadow-slate-950/8"
+                            class="overflow-hidden rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)]"
                             role="tabpanel"
                             aria-labelledby="{{ $spotlightId }}-tab-{{ $loop->index }}"
                             data-spotlight-index="{{ $loop->index }}"
@@ -178,7 +178,7 @@
                             @endif
 
                             <div class="grid gap-4 p-6 sm:p-8">
-                                <p class="text-xs font-semibold tracking-[0.14em] text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)] uppercase">
+                                <p class="text-xs font-semibold tracking-[0.14em] text-[var(--foundation-muted-fg)] uppercase">
                                     {{ $item['type'] ?? __('capell-theme-foundation::generic.spotlight') }}
                                 </p>
                                 <h3
@@ -193,7 +193,7 @@
                                 @if (! empty($item['url']))
                                     <a
                                         href="{{ $item['url'] }}"
-                                        class="inline-flex w-fit items-center rounded-full bg-[var(--theme-primary)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                                        class="inline-flex w-fit items-center rounded-[var(--foundation-radius)] bg-[var(--foundation-primary-action)] px-4 py-2 text-sm font-medium text-[var(--foundation-primary-action-fg)] transition hover:opacity-90"
                                     >
                                         {{ __('capell-theme-foundation::generic.view_preview') }}
                                     </a>
@@ -255,7 +255,7 @@
                             <article class="swiper-slide h-auto pe-4">
                                 <{{ ($item['url'] ?? null) ? 'a' : 'div' }}
                                     @if ($item['url'] ?? null) href="{{ $item['url'] }}" @endif
-                                    class="group grid h-full overflow-hidden rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--foundation-heading-fg)] hover:shadow-xl"
+                                    class="group grid h-full overflow-hidden rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--foundation-heading-fg)] hover:shadow-xl"
                                 >
                                     @if (! empty($item['image']))
                                         <x-capell::image-source
@@ -272,7 +272,7 @@
 
                                     <span class="grid content-start p-5">
                                         <span
-                                            class="text-xs font-semibold tracking-[0.12em] text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)] uppercase"
+                                            class="text-xs font-semibold tracking-[0.12em] text-[var(--foundation-muted-fg)] uppercase"
                                         >
                                             {{ $item['type'] ?? $item['publishedDate'] ?? '' }}
                                         </span>
@@ -303,7 +303,7 @@
                     <div class="flex items-center gap-2">
                         <button
                             type="button"
-                            class="swiper-button-prev relative inset-auto m-0 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] text-[var(--foundation-heading-fg)] after:hidden hover:border-[var(--foundation-heading-fg)]"
+                            class="swiper-button-prev relative inset-auto m-0 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] text-[var(--foundation-heading-fg)] after:hidden hover:border-[var(--foundation-heading-fg)]"
                             aria-label="{{ __('capell-theme-foundation::generic.previous') }}"
                         >
                             <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="none">
@@ -318,7 +318,7 @@
                         </button>
                         <button
                             type="button"
-                            class="swiper-button-next relative inset-auto m-0 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] text-[var(--foundation-heading-fg)] after:hidden hover:border-[var(--foundation-heading-fg)]"
+                            class="swiper-button-next relative inset-auto m-0 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] text-[var(--foundation-heading-fg)] after:hidden hover:border-[var(--foundation-heading-fg)]"
                             aria-label="{{ __('capell-theme-foundation::generic.next') }}"
                         >
                             <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="none">
@@ -341,7 +341,7 @@
             >
                 @foreach ($listingItems as $item)
                     <details
-                        class="group rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] p-5 shadow-sm transition open:border-[var(--foundation-heading-fg)] open:shadow-lg"
+                        class="group rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] p-5 shadow-sm transition open:border-[var(--foundation-heading-fg)] open:shadow-lg"
                         data-active="{{ $loop->first ? 'true' : 'false' }}"
                         data-pathway-panel
                         @if ($loop->first) open @endif
@@ -351,7 +351,7 @@
                         >
                             <span>
                                 <span
-                                    class="mb-3 inline-flex rounded-full bg-[var(--theme-surface)] dark:bg-[var(--foundation-section-bg)] px-3 py-1 text-xs font-semibold tracking-[0.12em] text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)] uppercase"
+                                    class="mb-3 inline-flex rounded-full bg-[var(--theme-surface)] dark:bg-[var(--foundation-section-bg)] px-3 py-1 text-xs font-semibold tracking-[0.12em] text-[var(--foundation-muted-fg)] uppercase"
                                     data-theme-pathway-badge
                                 >
                                     {{ $item['type'] ?? str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}
@@ -386,7 +386,7 @@
                 @foreach ($listingItems as $item)
                     <{{ ($item['url'] ?? null) ? 'a' : 'div' }}
                         @if ($item['url'] ?? null) href="{{ $item['url'] }}" @endif
-                        class="group widget overflow-hidden rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] transition hover:border-[var(--foundation-border-strong)]"
+                        class="group widget overflow-hidden rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] transition hover:border-[var(--foundation-border-strong)]"
                     >
                         @if (! empty($item['image']))
                             <x-capell::image-source

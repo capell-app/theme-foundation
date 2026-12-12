@@ -150,7 +150,7 @@ it('bounds full record hydration including canonical parents and renders loaded 
             expect($html)->toContain(e($item['title']), e($item['url']));
         }
 
-        expect($html)->not->toContain('authoring', 'preview=', 'wire:click');
+        expect($html)->not->toContain('authoring')->not->toContain('preview=')->not->toContain('wire:click');
     });
 
     expect($queries)->toBe([]);

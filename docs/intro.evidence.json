@@ -1,6 +1,6 @@
 [
     {
-        "claim": "A documentation site or a general publishing site gets a very pale green-grey page with near-black text, and links and buttons in a deep green-teal.",
+        "claim": "A documentation site or a general publishing site gets a warm off-white page with near-black text, near-black buttons and Schibsted Grotesk headings.",
         "evidence": [
             "src/Providers/FoundationThemeServiceProvider.php",
             "src/Actions/ResolveFoundationThemeTokensAction.php",
@@ -34,7 +34,7 @@
         "evidence": ["src/Actions/ResolveThemeFormEmbedDataAction.php"]
     },
     {
-        "claim": "You set colours and spacing on the theme's settings page.",
+        "claim": "You set an accent colour, heading font, corner radius and spacing, as well as colours, on the theme's settings page.",
         "evidence": [
             "src/Filament/Settings/FoundationThemeSettingsSchema.php",
             "src/Providers/FoundationThemeServiceProvider.php"
@@ -58,7 +58,7 @@
         ]
     },
     {
-        "claim": "The dark version is a very dark green page with mint buttons.",
+        "claim": "The dark version is a warm near-black page with light buttons.",
         "evidence": [
             "src/Actions/ResolveFoundationThemeTokensAction.php",
             "resources/views/components/app/head/tokens.blade.php"

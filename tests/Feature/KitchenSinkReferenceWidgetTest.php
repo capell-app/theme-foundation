@@ -40,5 +40,5 @@ it('renders kitchen sink reference widgets with semantic accessibility hooks', f
         ->and(domQueryCount($html, '//*[@role="note"][@aria-labelledby = //*[@id]/@id]'))->toBe(1)
         ->and($html)->toContain(e(__('capell-theme-foundation::generic.form_unavailable')))
         ->and($html)->toContain('Reference full-form')
-        ->not->toContain('signed', 'field_path', 'wire:snapshot');
+        ->not->toContain('signed')->not->toContain('field_path')->not->toContain('wire:snapshot');
 });

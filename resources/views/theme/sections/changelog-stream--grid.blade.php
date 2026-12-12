@@ -12,7 +12,7 @@
 >
     <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
         <div class="mb-8 max-w-2xl">
-            <p class="mb-3 text-base font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]">
+            <p class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]">
                 {{ __('capell-theme-foundation::generic.changelog_stream') }}
             </p>
             <h2
@@ -29,7 +29,7 @@
             <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($entries as $entry)
                     <article
-                        class="changelog-stream-entry rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] p-5"
+                        class="changelog-stream-entry rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] p-5"
                     >
                         <div class="mb-2 flex flex-wrap items-center gap-2">
                             @if (! empty($entry['version']))
@@ -42,7 +42,7 @@
 
                             @if (! empty($entry['tag']))
                                 <span
-                                    class="rounded-full bg-[var(--theme-primary)]/10 px-2 py-0.5 text-xs font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]"
+                                    class="rounded-[var(--foundation-radius)] bg-[var(--foundation-primary-action)]/10 px-2 py-0.5 text-xs font-medium text-[var(--foundation-muted-fg)]"
                                 >
                                     {{ $entry['tag'] }}
                                 </span>

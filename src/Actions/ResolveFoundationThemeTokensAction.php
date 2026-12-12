@@ -7,13 +7,19 @@ namespace Capell\FoundationTheme\Actions;
 use Capell\Core\Enums\DefaultColorEnum;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\Theme;
+use Capell\Core\ThemeStudio\Contracts\ThemeRuntimeSettings;
+use Capell\Core\ThemeStudio\Preview\ThemePreviewContext;
 use Capell\Core\ThemeStudio\Typography\ThemeFontCatalogue;
 use Capell\FoundationTheme\Data\FoundationThemeTokensData;
+use Capell\FoundationTheme\Providers\FoundationThemeServiceProvider;
 use Capell\FoundationTheme\Settings\FoundationThemeSettings;
+use Capell\FoundationTheme\Support\Themes\FoundationPresetLooks;
 use Capell\Frontend\Facades\Frontend;
 use Illuminate\Support\Collection;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
+use ReflectionClass;
+use ReflectionProperty;
 use Throwable;
 
 final class ResolveFoundationThemeTokensAction
@@ -21,15 +27,24 @@ final class ResolveFoundationThemeTokensAction
     use AsFake;
     use AsObject;
 
+    /** Settings a look sets for both schemes that stay a pair: an editor's choice for one scheme keeps the look off the other. */
+    private const array PAIRED_LOOK_SETTINGS = ['accent_color', 'primary_action_color'];
+
+    /**
+     * @param  string|null  $presetKey  The Theme Studio preset to resolve; null reads the active preset.
+     */
     public function handle(
         ?Theme $theme = null,
         ?Site $site = null,
         ?FoundationThemeSettings $settings = null,
         bool $resolveSettings = true,
+        ?string $presetKey = null,
     ): FoundationThemeTokensData {
         $theme ??= Frontend::theme();
         $site ??= Frontend::site();
         $settings ??= $resolveSettings ? $this->resolveSettings() : null;
+        $look = FoundationPresetLooks::settingsFor($presetKey ?? $this->activePresetKey($theme));
+        $settings = $this->withLook($settings, $look);
 
         $brandColorMeta = $site instanceof Site ? $site->getMeta('brand_color') : null;
         $linkColorMeta = $theme instanceof Theme ? $theme->getMeta('link_color') : null;
@@ -52,36 +67,36 @@ final class ResolveFoundationThemeTokensAction
 
         return new FoundationThemeTokensData(
             paletteColors: $this->paletteColors($theme)->values()->all(),
-            brandColor: $this->safeColor($brandColorMeta, '#101715'),
-            linkColor: $this->safeColor($linkColorMeta, '#087765'),
-            linkColorActive: $this->safeColor($linkColorActiveMeta, $this->resolveColorToken($linkColorMeta, '#055f53')),
-            dividerColor: $this->safeColor($dividerColorMeta, '#cfd9d3'),
-            pageBackground: $this->settingColor($settings, 'page_background_color', '#f5f7f4'),
-            surfaceBackground: $this->settingColor($settings, 'surface_background_color', '#fcfffb'),
-            mutedBackground: $this->settingColor($settings, 'muted_background_color', '#edf2ee'),
-            headerBackground: $this->settingColor($settings, 'header_background_color', '#fcfffb'),
-            borderColor: $this->settingColor($settings, 'border_color', '#cfd9d3'),
-            borderStrongColor: $this->settingColor($settings, 'border_strong_color', '#aebdb5'),
-            cardBackground: $this->settingColor($settings, 'card_background_color', '#fcfffb'),
-            primaryAction: $this->settingColor($settings, 'primary_action_color', '#087765'),
-            bandBackground: $this->settingColor($settings, 'band_background_color', '#f5f7f4'),
-            bandAlternateBackground: $this->settingColor($settings, 'band_alternate_background_color', '#edf2ee'),
-            bandAccentBackground: $this->settingColor($settings, 'band_accent_background_color', '#e0f2ec'),
-            bandBorder: $this->settingColor($settings, 'band_border_color', '#cfd9d3'),
-            imageBorder: $this->settingColor($settings, 'image_border_color', '#cfd9d3'),
-            darkPageBackground: $this->settingColor($settings, 'dark_page_background_color', '#0b1716'),
-            darkSurfaceBackground: $this->settingColor($settings, 'dark_surface_background_color', '#101d1a'),
-            darkMutedBackground: $this->settingColor($settings, 'dark_muted_background_color', '#172621'),
-            darkHeaderBackground: $this->settingColor($settings, 'dark_header_background_color', '#0b1716'),
-            darkBorderColor: $this->settingColor($settings, 'dark_border_color', '#31423c'),
-            darkBorderStrongColor: $this->settingColor($settings, 'dark_border_strong_color', '#52615b'),
-            darkCardBackground: $this->settingColor($settings, 'dark_card_background_color', '#101d1a'),
-            darkPrimaryAction: $this->settingColor($settings, 'dark_primary_action_color', '#79d7c2'),
-            darkBandBackground: $this->settingColor($settings, 'dark_band_background_color', '#0b1716'),
-            darkBandAlternateBackground: $this->settingColor($settings, 'dark_band_alternate_background_color', '#101d1a'),
-            darkBandAccentBackground: $this->settingColor($settings, 'dark_band_accent_background_color', '#17352e'),
-            darkBandBorder: $this->settingColor($settings, 'dark_band_border_color', '#31423c'),
-            darkImageBorder: $this->settingColor($settings, 'dark_image_border_color', '#31423c'),
+            brandColor: $this->safeColor($brandColorMeta, '#1c1917'),
+            linkColor: $this->safeColor($linkColorMeta, '#1c1917'),
+            linkColorActive: $this->safeColor($linkColorActiveMeta, $this->resolveColorToken($linkColorMeta, '#44403c')),
+            dividerColor: $this->safeColor($dividerColorMeta, '#e7e5e4'),
+            pageBackground: $this->settingColor($settings, 'page_background_color', '#fafaf9'),
+            surfaceBackground: $this->settingColor($settings, 'surface_background_color', '#ffffff'),
+            mutedBackground: $this->settingColor($settings, 'muted_background_color', '#f5f5f4'),
+            headerBackground: $this->settingColor($settings, 'header_background_color', '#fafaf9'),
+            borderColor: $this->settingColor($settings, 'border_color', '#e7e5e4'),
+            borderStrongColor: $this->settingColor($settings, 'border_strong_color', '#a8a29e'),
+            cardBackground: $this->settingColor($settings, 'card_background_color', '#ffffff'),
+            primaryAction: $this->settingColor($settings, 'primary_action_color', '#1c1917'),
+            bandBackground: $this->settingColor($settings, 'band_background_color', '#fafaf9'),
+            bandAlternateBackground: $this->settingColor($settings, 'band_alternate_background_color', '#f5f5f4'),
+            bandAccentBackground: $this->settingColor($settings, 'band_accent_background_color', '#f0efed'),
+            bandBorder: $this->settingColor($settings, 'band_border_color', '#e7e5e4'),
+            imageBorder: $this->settingColor($settings, 'image_border_color', '#e7e5e4'),
+            darkPageBackground: $this->settingColor($settings, 'dark_page_background_color', '#141312'),
+            darkSurfaceBackground: $this->settingColor($settings, 'dark_surface_background_color', '#1c1a19'),
+            darkMutedBackground: $this->settingColor($settings, 'dark_muted_background_color', '#232120'),
+            darkHeaderBackground: $this->settingColor($settings, 'dark_header_background_color', '#141312'),
+            darkBorderColor: $this->settingColor($settings, 'dark_border_color', '#2e2b29'),
+            darkBorderStrongColor: $this->settingColor($settings, 'dark_border_strong_color', '#57534e'),
+            darkCardBackground: $this->settingColor($settings, 'dark_card_background_color', '#1c1a19'),
+            darkPrimaryAction: $this->settingColor($settings, 'dark_primary_action_color', '#f5f5f4'),
+            darkBandBackground: $this->settingColor($settings, 'dark_band_background_color', '#141312'),
+            darkBandAlternateBackground: $this->settingColor($settings, 'dark_band_alternate_background_color', '#1c1a19'),
+            darkBandAccentBackground: $this->settingColor($settings, 'dark_band_accent_background_color', '#232120'),
+            darkBandBorder: $this->settingColor($settings, 'dark_band_border_color', '#2e2b29'),
+            darkImageBorder: $this->settingColor($settings, 'dark_image_border_color', '#2e2b29'),
             imageRadius: $settings instanceof FoundationThemeSettings && in_array($settings->image_radius, ['0rem', '0.25rem', '0.5rem'], true)
                 ? $settings->image_radius
                 : '0.5rem',
@@ -114,6 +129,18 @@ final class ResolveFoundationThemeTokensAction
             darkBodyTextColor: $this->optionalTextColor($settings, 'dark_body_text_color'),
             darkHeadingTextColor: $this->optionalTextColor($settings, 'dark_heading_text_color'),
             darkMutedTextColor: $this->optionalTextColor($settings, 'dark_muted_text_color'),
+            accentColor: $this->optionalTextColor($settings, 'accent_color'),
+            darkAccentColor: $this->optionalTextColor($settings, 'dark_accent_color'),
+            displayFontStack: $settings instanceof FoundationThemeSettings
+                ? $settings->displayFontStack()
+                : null,
+            radius: $settings instanceof FoundationThemeSettings
+                ? $settings->radiusCssValue()
+                : FoundationThemeSettings::radiusCssValueFor(null),
+            density: $settings instanceof FoundationThemeSettings
+                ? $settings->densityCssValue()
+                : FoundationThemeSettings::densityCssValueFor(null),
+            presetLook: $look !== [],
         );
     }
 
@@ -151,6 +178,96 @@ final class ResolveFoundationThemeTokensAction
             ->filter();
     }
 
+    /**
+     * The Theme Studio preset in use when Foundation is the theme being rendered: the preset being previewed, else the
+     * theme record's chosen preset, else the Theme Studio active preset. Null for any other theme.
+     */
+    private function activePresetKey(?Theme $theme): ?string
+    {
+        try {
+            $runtime = app()->bound(ThemeRuntimeSettings::class) ? app(ThemeRuntimeSettings::class) : null;
+            $runtimeTheme = $runtime?->activeTheme();
+            $themeKey = $theme instanceof Theme ? $theme->key : $runtimeTheme;
+            $preview = resolve(ThemePreviewContext::class);
+
+            if ($preview->previewing && is_string($preview->presetKey) && $preview->presetKey !== '') {
+                $themeKey = $preview->themeKey ?? $themeKey;
+                $presetKey = $preview->presetKey;
+            } else {
+                $presetKey = $theme instanceof Theme ? data_get($theme->meta, 'editor.preset.active') : null;
+
+                if ((! is_string($presetKey) || $presetKey === '') && $runtime instanceof ThemeRuntimeSettings && $runtimeTheme === $themeKey) {
+                    $presetKey = $runtime->activePreset();
+                }
+            }
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $themeKey === FoundationThemeServiceProvider::THEME_KEY && is_string($presetKey) ? $presetKey : null;
+    }
+
+    /**
+     * Apply a preset look to every setting still at its default, so a setting the editor changed keeps their value.
+     * With no saved settings the look applies over Foundation's defaults.
+     *
+     * @param  array<string, string>  $look
+     */
+    private function withLook(?FoundationThemeSettings $settings, array $look): ?FoundationThemeSettings
+    {
+        if ($look === []) {
+            return $settings;
+        }
+
+        try {
+            $values = $settings instanceof FoundationThemeSettings ? $settings->toArray() : [];
+        } catch (Throwable) {
+            $values = [];
+        }
+
+        $editorChanged = function (string $property) use ($values): bool {
+            if (! property_exists(FoundationThemeSettings::class, $property)) {
+                return false;
+            }
+
+            $default = (new ReflectionProperty(FoundationThemeSettings::class, $property))->getDefaultValue();
+
+            return array_key_exists($property, $values) && ! $this->sameSetting($values[$property], $default);
+        };
+
+        foreach ($look as $property => $value) {
+            if (! property_exists(FoundationThemeSettings::class, $property) || $editorChanged($property)) {
+                continue;
+            }
+
+            // An accent the editor chose for one scheme keeps its own partner, derived from it, rather than the look's.
+            $partner = str_starts_with($property, 'dark_') ? substr($property, 5) : 'dark_' . $property;
+
+            if (in_array(str_replace('dark_', '', $property), self::PAIRED_LOOK_SETTINGS, true) && $editorChanged($partner)) {
+                continue;
+            }
+
+            $values[$property] = $value;
+        }
+
+        foreach ((new ReflectionClass(FoundationThemeSettings::class))->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
+            if (! $property->isStatic() && $property->hasDefaultValue() && ! array_key_exists($property->getName(), $values)) {
+                $values[$property->getName()] = $property->getDefaultValue();
+            }
+        }
+
+        return new FoundationThemeSettings($values);
+    }
+
+    private function sameSetting(mixed $current, mixed $default): bool
+    {
+        if (is_string($current) && is_string($default)) {
+            return strtolower(trim($current)) === strtolower(trim($default));
+        }
+
+        return $current === $default;
+    }
+
     private function resolveSettings(): ?FoundationThemeSettings
     {
         try {
@@ -174,7 +291,7 @@ final class ResolveFoundationThemeTokensAction
         return ResolveSafeCssColorTokenAction::run($this->resolveColorToken($value, $fallback), $fallback);
     }
 
-    /** An empty or non-hex text colour keeps the derived default; content typography needs RGB channels. */
+    /** An empty or non-hex optional colour keeps the derived default; content typography needs RGB channels. */
     private function optionalTextColor(?FoundationThemeSettings $settings, string $property): ?string
     {
         $value = $settings instanceof FoundationThemeSettings ? $settings->{$property} : null;

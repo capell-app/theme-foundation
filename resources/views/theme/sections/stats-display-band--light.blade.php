@@ -7,11 +7,11 @@
     placement inside content-heavy pages rather than as a bold dark band.
 --}}
 <section
-    class="theme-stats-display-band theme-stats-display-band--light border-b border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-section-bg)]"
+    class="theme-stats-display-band theme-stats-display-band--light border-b border-[var(--foundation-border)] bg-[var(--foundation-section-bg)]"
 >
     <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
         <div class="mx-auto mb-10 max-w-2xl text-center">
-            <p class="mb-3 text-base font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]">
+            <p class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]">
                 {{ __('capell-theme-foundation::generic.stats_display_band') }}
             </p>
             @if (! empty($section->heading))

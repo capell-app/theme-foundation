@@ -11,6 +11,7 @@ use Capell\Core\Contracts\Media\MediaContract;
 use Capell\Core\Enums\LayoutEnum;
 use Capell\Core\Enums\MediaCollectionEnum;
 use Capell\Core\Enums\PageTypeEnum;
+use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\Blueprint;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Layout;
@@ -25,6 +26,7 @@ use Capell\Core\Support\SiteDomains\SiteDomainAddressing;
 use Capell\Core\ThemeStudio\Theme\ThemeRegistry;
 use Capell\FoundationTheme\Actions\AssertThemeDemoTargetAction;
 use Capell\FoundationTheme\Actions\BuildThemeDemoFormsPayloadAction;
+use Capell\FoundationTheme\Actions\RemoveUnavailableThemeDemoSectionsAction;
 use Capell\FoundationTheme\Contracts\ProvidesThemeDemoContent;
 use Capell\FoundationTheme\Data\ThemeDemoInstallData;
 use Capell\FoundationTheme\Support\SearchSwitch;
@@ -56,6 +58,7 @@ final class ThemeDemoPageInstaller
         $sites = $this->resolveSites($data, $theme, $languages);
         $definitions = $contentProvider?->definitions($themeKey, $themeName, $data->baseUrl)
             ?? $this->definitions($themeKey, $themeName, $data->baseUrl);
+        $definitions = array_map(static fn (ThemeDemoPageDefinition $definition): ThemeDemoPageDefinition => RemoveUnavailableThemeDemoSectionsAction::run($definition), $definitions);
 
         foreach ($sites as $site) {
             $this->installForSite($site, $languages, $definitions, $themeKey, $data->force);
@@ -484,7 +487,8 @@ final class ThemeDemoPageInstaller
     {
         $sections = $renderData['sections'] ?? null;
 
-        if (! is_array($sections)) {
+        // Without the Search package the form would post to a results page that does not exist.
+        if (! is_array($sections) || ! CapellCore::isPackageAvailable(RemoveUnavailableThemeDemoSectionsAction::PACKAGE_BY_SECTION['search'])) {
             return $renderData;
         }
 

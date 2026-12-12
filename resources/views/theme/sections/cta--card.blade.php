@@ -6,7 +6,7 @@
 >
     <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16">
         <div
-            class="rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] p-8 text-center shadow-sm sm:p-12"
+            class="rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] p-8 text-center shadow-sm sm:p-12"
         >
             <h2
                 class="text-3xl leading-tight font-(family-name:--theme-heading-font) font-semibold text-[var(--foundation-heading-fg)] sm:text-4xl"
@@ -30,7 +30,7 @@
 
                     <a
                         href="{{ $safeActionUrl }}"
-                        class="{{ ($action['style'] ?? 'primary') === 'secondary' ? 'border border-[var(--foundation-border)] text-[var(--foundation-body-fg)] hover:border-[var(--foundation-heading-fg)]' : 'bg-[var(--theme-primary)] text-white hover:opacity-90' }} rounded-full px-5 py-3 text-sm font-semibold transition"
+                        class="{{ ($action['style'] ?? 'primary') === 'secondary' ? 'border border-[var(--foundation-border)] text-[var(--foundation-body-fg)] hover:border-[var(--foundation-heading-fg)]' : 'bg-[var(--foundation-primary-action)] text-[var(--foundation-primary-action-fg)] hover:opacity-90' }} rounded-[var(--foundation-radius)] px-5 py-3 text-sm font-medium transition"
                     >
                         {{ $action['label'] }}
                     </a>

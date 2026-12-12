@@ -10,21 +10,21 @@
 .theme-chrome-nav {
     --theme-chrome-border: color-mix(
         in srgb,
-        var(--theme-foreground, #101715) 14%,
+        var(--theme-foreground, #1c1917) 14%,
         transparent
     );
     --theme-chrome-muted: color-mix(
         in srgb,
-        var(--theme-foreground, #101715) 70%,
+        var(--theme-foreground, #1c1917) 70%,
         transparent
     );
     background: color-mix(
         in srgb,
-        var(--theme-surface, #fcfffb) 97%,
+        var(--theme-surface, #fafaf9) 97%,
         transparent
     );
     border-bottom: 1px solid var(--theme-chrome-border);
-    color: var(--theme-foreground, #101715);
+    color: var(--theme-foreground, #1c1917);
     isolation: isolate;
     position: sticky;
     top: 0;
@@ -36,7 +36,7 @@
         backdrop-filter: blur(8px);
         background: color-mix(
             in srgb,
-            var(--theme-surface, #fcfffb) 88%,
+            var(--theme-surface, #fafaf9) 88%,
             transparent
         );
     }
@@ -45,7 +45,7 @@
 @media (max-width: 767px) {
     .theme-chrome-nav {
         backdrop-filter: none;
-        background: var(--theme-surface, #fcfffb);
+        background: var(--theme-surface, #fafaf9);
     }
 }
 
@@ -62,13 +62,14 @@
 
 .theme-chrome-nav__brand {
     align-items: center;
-    color: var(--theme-foreground, #101715);
+    color: var(--theme-foreground, #1c1917);
     display: inline-flex;
     flex: 0 1 auto;
     font-family:
-        var(--theme-heading-font, 'Sora'), 'Inter', system-ui, sans-serif;
+        var(--theme-heading-font, 'Schibsted Grotesk'), 'Inter', system-ui,
+        sans-serif;
     font-size: 0.9375rem;
-    font-weight: 750;
+    font-weight: 650;
     gap: 0.7rem;
     letter-spacing: -0.012em;
     min-width: 0;
@@ -80,14 +81,14 @@
     background:
         linear-gradient(
             145deg,
-            color-mix(in srgb, var(--theme-accent, #0e91b2) 68%, transparent) 0
+            color-mix(in srgb, var(--theme-accent, #44403c) 68%, transparent) 0
                 42%,
             transparent 42% 100%
         ),
-        var(--theme-primary, #087765);
+        var(--theme-primary, #1c1917);
     border-radius: max(0.2rem, calc(var(--theme-radius, 0.5rem) * 0.7));
     box-shadow: 0 0.55rem 1.25rem
-        color-mix(in srgb, var(--theme-primary, #087765) 22%, transparent);
+        color-mix(in srgb, var(--theme-primary, #1c1917) 22%, transparent);
     flex: 0 0 auto;
     height: 1.75rem;
     transform: rotate(-3deg);
@@ -115,7 +116,7 @@
     color: var(--theme-chrome-muted);
     display: inline-flex;
     font-size: 0.875rem;
-    font-weight: 620;
+    font-weight: 550;
     line-height: 1.2;
     min-height: 2.75rem;
     padding: 0.8rem 0.75rem;
@@ -130,14 +131,14 @@
 .theme-chrome-nav__link[aria-current='page'] {
     background: color-mix(
         in srgb,
-        var(--theme-primary, #087765) 9%,
+        var(--theme-primary, #1c1917) 9%,
         transparent
     );
-    color: var(--theme-primary, #087765);
+    color: var(--theme-primary, #1c1917);
 }
 
 .theme-chrome-nav__link[aria-current='page'] {
-    box-shadow: inset 0 -2px 0 var(--theme-primary, #087765);
+    box-shadow: inset 0 -2px 0 var(--theme-primary, #1c1917);
 }
 
 .theme-chrome-nav__brand:focus-visible,
@@ -149,17 +150,17 @@
 .capell-mobile-nav__toggle:focus-visible,
 .capell-mobile-nav__panel a:focus-visible {
     outline: 3px solid
-        color-mix(in srgb, var(--theme-accent, #0e91b2) 74%, white);
+        color-mix(in srgb, var(--theme-accent, #44403c) 74%, white);
     outline-offset: 3px;
 }
 
 .theme-chrome-nav__cta {
     align-items: center;
-    background: var(--theme-primary, #087765);
-    border: 1px solid var(--theme-primary, #087765);
+    background: var(--theme-primary, #1c1917);
+    border: 1px solid var(--theme-primary, #1c1917);
     border-radius: max(0.4rem, var(--theme-radius, 0.5rem));
     box-shadow: 0 0.65rem 1.5rem
-        color-mix(in srgb, var(--theme-primary, #087765) 18%, transparent);
+        color-mix(in srgb, var(--theme-primary, #1c1917) 18%, transparent);
     color: var(--theme-primary-contrast, #ffffff);
     display: none;
     flex: 0 0 auto;
@@ -178,10 +179,10 @@
 }
 
 .theme-chrome-nav__cta:hover {
-    background: color-mix(in srgb, var(--theme-primary, #087765) 88%, black);
-    border-color: color-mix(in srgb, var(--theme-primary, #087765) 88%, black);
+    background: color-mix(in srgb, var(--theme-primary, #1c1917) 88%, black);
+    border-color: color-mix(in srgb, var(--theme-primary, #1c1917) 88%, black);
     box-shadow: 0 0.8rem 1.8rem
-        color-mix(in srgb, var(--theme-primary, #087765) 25%, transparent);
+        color-mix(in srgb, var(--theme-primary, #1c1917) 25%, transparent);
     transform: translateY(-1px);
 }
 
@@ -196,12 +197,12 @@
     align-items: center;
     background: color-mix(
         in srgb,
-        var(--theme-surface, #fcfffb) 92%,
-        var(--theme-foreground, #101715)
+        var(--theme-surface, #fafaf9) 92%,
+        var(--theme-foreground, #1c1917)
     );
     border: 1px solid var(--theme-chrome-border);
     border-radius: max(0.4rem, var(--theme-radius, 0.5rem));
-    color: var(--theme-foreground, #101715);
+    color: var(--theme-foreground, #1c1917);
     cursor: pointer;
     display: inline-flex;
     font-size: 0.8125rem;
@@ -235,15 +236,15 @@
 .theme-chrome-nav__mobile[open] .theme-chrome-nav__mobile-toggle {
     background: color-mix(
         in srgb,
-        var(--theme-primary, #087765) 9%,
-        var(--theme-surface, #fcfffb)
+        var(--theme-primary, #1c1917) 9%,
+        var(--theme-surface, #fafaf9)
     );
     border-color: color-mix(
         in srgb,
-        var(--theme-primary, #087765) 38%,
+        var(--theme-primary, #1c1917) 38%,
         var(--theme-chrome-border)
     );
-    color: var(--theme-primary, #087765);
+    color: var(--theme-primary, #1c1917);
 }
 
 .theme-chrome-nav__mobile[open] .theme-chrome-nav__mobile-toggle::after,
@@ -257,7 +258,7 @@
 }
 
 .theme-chrome-nav__mobile-panel {
-    background: var(--theme-surface, #fcfffb);
+    background: var(--theme-surface, #fafaf9);
     border: 1px solid var(--theme-chrome-border);
     border-radius: max(0.65rem, calc(var(--theme-radius, 0.5rem) * 1.4));
     box-shadow:
@@ -328,10 +329,10 @@
     background:
         radial-gradient(
             circle at 12% -12%,
-            color-mix(in srgb, var(--theme-primary, #087765) 28%, transparent) 0,
+            color-mix(in srgb, var(--theme-primary, #1c1917) 28%, transparent) 0,
             transparent 32rem
         ),
-        color-mix(in srgb, var(--theme-neutral, #244c43) 90%, #07110f);
+        color-mix(in srgb, var(--theme-neutral, #78716c) 90%, #0c0a09);
     color: var(--theme-footer-ink);
     margin-top: auto;
 }
@@ -365,9 +366,10 @@
     color: var(--theme-footer-ink);
     display: inline-flex;
     font-family:
-        var(--theme-heading-font, 'Sora'), 'Inter', system-ui, sans-serif;
+        var(--theme-heading-font, 'Schibsted Grotesk'), 'Inter', system-ui,
+        sans-serif;
     font-size: 1rem;
-    font-weight: 760;
+    font-weight: 650;
     gap: 0.75rem;
     letter-spacing: -0.012em;
     text-decoration: none;
@@ -395,9 +397,10 @@
 .theme-chrome-footer__heading {
     color: var(--theme-footer-ink);
     font-family:
-        var(--theme-heading-font, 'Sora'), 'Inter', system-ui, sans-serif;
+        var(--theme-heading-font, 'Schibsted Grotesk'), 'Inter', system-ui,
+        sans-serif;
     font-size: 0.75rem;
-    font-weight: 760;
+    font-weight: 650;
     letter-spacing: 0.11em;
     margin: 0;
     text-transform: uppercase;
@@ -434,7 +437,7 @@
 
 .theme-chrome-footer__link[aria-current='page'] {
     text-decoration: underline;
-    text-decoration-color: var(--theme-accent, #0e91b2);
+    text-decoration-color: var(--theme-accent, #44403c);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.35em;
 }
@@ -524,7 +527,7 @@
     color: inherit;
     display: flex;
     font-size: 0.875rem;
-    font-weight: 620;
+    font-weight: 550;
     min-height: 2.75rem;
     padding: 0.72rem 0.8rem;
     text-decoration: none;

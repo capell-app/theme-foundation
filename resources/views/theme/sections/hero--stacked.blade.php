@@ -11,7 +11,7 @@
     >
         <div class="space-y-5">
             @if ($section->eyebrow)
-                <p class="text-base font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]">
+                <p class="text-base font-semibold text-[var(--foundation-muted-fg)]">
                     {{ $section->eyebrow }}
                 </p>
             @endif
@@ -37,7 +37,7 @@
 
                         <a
                             href="{{ $safeActionUrl }}"
-                            class="{{ ($action['style'] ?? 'primary') === 'secondary' ? 'border border-[var(--foundation-border)] text-[var(--foundation-body-fg)] hover:border-[var(--foundation-heading-fg)]' : 'bg-[var(--theme-primary)] text-white hover:opacity-90' }} rounded-full px-5 py-3 text-sm font-semibold transition"
+                            class="{{ ($action['style'] ?? 'primary') === 'secondary' ? 'border border-[var(--foundation-border)] text-[var(--foundation-body-fg)] hover:border-[var(--foundation-heading-fg)]' : 'bg-[var(--foundation-primary-action)] text-[var(--foundation-primary-action-fg)] hover:opacity-90' }} rounded-[var(--foundation-radius)] px-5 py-3 text-sm font-medium transition"
                         >
                             {{ $action['label'] }}
                         </a>
@@ -48,7 +48,7 @@
 
         @if ($safeMediaUrl)
             <figure
-                class="w-full overflow-hidden rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] shadow-sm"
+                class="w-full overflow-hidden rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] shadow-sm"
             >
                 <x-capell::image-source
                     :image="$safeMediaUrl"

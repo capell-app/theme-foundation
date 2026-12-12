@@ -31,25 +31,25 @@ class FoundationThemeSettings extends Settings implements SettingsContract
 
     public const array HEADING_SCALE_OPTIONS = [
         'compact' => [
-            'h1' => 'clamp(2.5rem, 6vw, 4.5rem)',
-            'h2' => 'clamp(1.75rem, 3.5vw, 2.5rem)',
-            'h3' => '1.25rem',
-            'lineHeight' => '1.05',
-            'statement' => 'clamp(1.25rem, 2vw, 1.5rem)',
+            'h1' => 'clamp(2.25rem, 4.5vw, 3.25rem)',
+            'h2' => 'clamp(1.625rem, 2.6vw, 2rem)',
+            'h3' => '1.1875rem',
+            'lineHeight' => '1.1',
+            'statement' => 'clamp(1.125rem, 1.6vw, 1.25rem)',
         ],
         'balanced' => [
-            'h1' => 'clamp(3rem, 8vw, 6rem)',
-            'h2' => 'clamp(2rem, 4.5vw, 3.25rem)',
-            'h3' => '1.375rem',
-            'lineHeight' => '1.0',
-            'statement' => 'clamp(1.375rem, 2.4vw, 1.75rem)',
+            'h1' => 'clamp(2.5rem, 5.5vw, 4rem)',
+            'h2' => 'clamp(1.75rem, 3vw, 2.375rem)',
+            'h3' => '1.3125rem',
+            'lineHeight' => '1.06',
+            'statement' => 'clamp(1.1875rem, 1.8vw, 1.375rem)',
         ],
         'expressive' => [
-            'h1' => 'clamp(3.5rem, 10vw, 8rem)',
-            'h2' => 'clamp(2.25rem, 5.5vw, 4rem)',
+            'h1' => 'clamp(3rem, 7.5vw, 5.75rem)',
+            'h2' => 'clamp(2rem, 4.2vw, 3.25rem)',
             'h3' => '1.5rem',
-            'lineHeight' => '0.95',
-            'statement' => 'clamp(1.5rem, 2.8vw, 2.25rem)',
+            'lineHeight' => '1',
+            'statement' => 'clamp(1.3125rem, 2.2vw, 1.75rem)',
         ],
     ];
 
@@ -69,7 +69,56 @@ class FoundationThemeSettings extends Settings implements SettingsContract
     ];
 
     /** Display tracking when no pairing is chosen: the value the Foundation headings used before pairings existed. */
-    public const string DEFAULT_HEADING_TRACKING = '-0.035em';
+    public const string DEFAULT_HEADING_TRACKING = '-0.03em';
+
+    /** The display face Foundation uses when neither the display font setting nor a type pairing names one. */
+    public const string DEFAULT_DISPLAY_FONT = 'schibsted-grotesk';
+
+    /**
+     * Display faces a site can choose for headings. Each key maps to a CSS font stack whose first family is
+     * self-hosted by Foundation's font bundle, so choosing one never adds a third-party request.
+     *
+     * @var array<string, string>
+     */
+    public const array DISPLAY_FONT_OPTIONS = [
+        'schibsted-grotesk' => "'Schibsted Grotesk', 'Inter', system-ui, sans-serif",
+        'inter' => "'Inter', system-ui, sans-serif",
+        'manrope' => "'Manrope', 'Inter', system-ui, sans-serif",
+        'archivo' => "'Archivo', 'Inter', system-ui, sans-serif",
+        'space-grotesk' => "'Space Grotesk', 'Inter', system-ui, sans-serif",
+        'ibm-plex-sans' => "'IBM Plex Sans', 'Inter', system-ui, sans-serif",
+        'fraunces' => "'Fraunces', Georgia, serif",
+        'newsreader' => "'Newsreader', Georgia, serif",
+        'source-serif' => "'Source Serif 4', Georgia, serif",
+        'sora' => "'Sora', 'Inter', system-ui, sans-serif",
+        'playfair' => "'Playfair Display', Georgia, serif",
+        'ibm-plex-mono' => "'IBM Plex Mono', ui-monospace, monospace",
+        'jetbrains-mono' => "'JetBrains Mono', ui-monospace, monospace",
+        'system' => 'system-ui, -apple-system, sans-serif',
+    ];
+
+    /**
+     * Corner radius for controls, cards and panels. Large surfaces use one and a half times the value.
+     *
+     * @var array<string, string>
+     */
+    public const array RADIUS_OPTIONS = [
+        'none' => '0rem',
+        'subtle' => '0.375rem',
+        'soft' => '0.625rem',
+        'round' => '1rem',
+    ];
+
+    /**
+     * Density scales the height of buttons and form controls.
+     *
+     * @var array<string, string>
+     */
+    public const array DENSITY_OPTIONS = [
+        'compact' => '0.85',
+        'standard' => '1',
+        'comfortable' => '1.15',
+    ];
 
     /**
      * Wave 2.3 motion-tier mapping (programme §0.6): each `motionIntensity`
@@ -129,59 +178,72 @@ class FoundationThemeSettings extends Settings implements SettingsContract
     /** Retained for older settings rows; installed builds supply resource variants. */
     public bool $minify_assets = true;
 
-    public string $page_background_color = '#f5f7f4';
+    public string $page_background_color = '#fafaf9';
 
-    public string $surface_background_color = '#fcfffb';
+    public string $surface_background_color = '#ffffff';
 
-    public string $muted_background_color = '#edf2ee';
+    public string $muted_background_color = '#f5f5f4';
 
-    public string $header_background_color = '#fcfffb';
+    public string $header_background_color = '#fafaf9';
 
-    public string $border_color = '#cfd9d3';
+    public string $border_color = '#e7e5e4';
 
-    public string $border_strong_color = '#aebdb5';
+    public string $border_strong_color = '#a8a29e';
 
-    public string $card_background_color = '#fcfffb';
+    public string $card_background_color = '#ffffff';
 
-    public string $primary_action_color = '#087765';
+    public string $primary_action_color = '#1c1917';
 
-    public string $band_background_color = '#f5f7f4';
+    public string $band_background_color = '#fafaf9';
 
-    public string $band_alternate_background_color = '#edf2ee';
+    public string $band_alternate_background_color = '#f5f5f4';
 
-    public string $band_accent_background_color = '#e0f2ec';
+    public string $band_accent_background_color = '#f0efed';
 
-    public string $band_border_color = '#cfd9d3';
+    public string $band_border_color = '#e7e5e4';
 
-    public string $image_border_color = '#cfd9d3';
+    public string $image_border_color = '#e7e5e4';
 
-    public string $dark_page_background_color = '#0b1716';
+    public string $dark_page_background_color = '#141312';
 
-    public string $dark_surface_background_color = '#101d1a';
+    public string $dark_surface_background_color = '#1c1a19';
 
-    public string $dark_muted_background_color = '#172621';
+    public string $dark_muted_background_color = '#232120';
 
-    public string $dark_header_background_color = '#0b1716';
+    public string $dark_header_background_color = '#141312';
 
-    public string $dark_border_color = '#31423c';
+    public string $dark_border_color = '#2e2b29';
 
-    public string $dark_border_strong_color = '#52615b';
+    public string $dark_border_strong_color = '#57534e';
 
-    public string $dark_card_background_color = '#101d1a';
+    public string $dark_card_background_color = '#1c1a19';
 
-    public string $dark_primary_action_color = '#79d7c2';
+    public string $dark_primary_action_color = '#f5f5f4';
 
-    public string $dark_band_background_color = '#0b1716';
+    public string $dark_band_background_color = '#141312';
 
-    public string $dark_band_alternate_background_color = '#101d1a';
+    public string $dark_band_alternate_background_color = '#1c1a19';
 
-    public string $dark_band_accent_background_color = '#17352e';
+    public string $dark_band_accent_background_color = '#232120';
 
-    public string $dark_band_border_color = '#31423c';
+    public string $dark_band_border_color = '#2e2b29';
 
-    public string $dark_image_border_color = '#31423c';
+    public string $dark_image_border_color = '#2e2b29';
 
     public string $image_radius = '0.5rem';
+
+    /** One colour for buttons, links, focus and highlights in light mode. Null keeps the palette's own colours. */
+    public ?string $accent_color = null;
+
+    /** The dark-mode accent. Null lifts the light accent so it stays readable on dark surfaces. */
+    public ?string $dark_accent_color = null;
+
+    /** Heading face key from DISPLAY_FONT_OPTIONS. Null lets a type pairing, then the brand profile, decide. */
+    public ?string $display_font = self::DEFAULT_DISPLAY_FONT;
+
+    public string $radius = 'soft';
+
+    public string $density = 'comfortable';
 
     public string $section_spacing = 'relaxed';
 
@@ -248,6 +310,40 @@ class FoundationThemeSettings extends Settings implements SettingsContract
     {
         return self::MOTION_INTENSITY_OPTIONS[$motionIntensity ?? 'subtle']
             ?? self::MOTION_INTENSITY_OPTIONS['subtle'];
+    }
+
+    public static function radiusCssValueFor(?string $radius): string
+    {
+        return self::RADIUS_OPTIONS[$radius ?? 'soft'] ?? self::RADIUS_OPTIONS['soft'];
+    }
+
+    public static function densityCssValueFor(?string $density): string
+    {
+        return self::DENSITY_OPTIONS[$density ?? 'comfortable'] ?? self::DENSITY_OPTIONS['comfortable'];
+    }
+
+    /**
+     * The heading font stack for a chosen display font. Null (no choice, or an unknown key) leaves headings to the
+     * type pairing, then the brand profile.
+     */
+    public static function displayFontStackFor(?string $displayFont): ?string
+    {
+        return $displayFont === null ? null : (self::DISPLAY_FONT_OPTIONS[$displayFont] ?? null);
+    }
+
+    public function radiusCssValue(): string
+    {
+        return self::radiusCssValueFor($this->radius);
+    }
+
+    public function densityCssValue(): string
+    {
+        return self::densityCssValueFor($this->density);
+    }
+
+    public function displayFontStack(): ?string
+    {
+        return self::displayFontStackFor($this->display_font);
     }
 
     /**

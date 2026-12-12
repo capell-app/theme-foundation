@@ -65,20 +65,18 @@ it('keeps auth-state markup out of anonymous and authenticated cacheable public 
             ->and(authMenuFirstElement($links, 'Expected a no-JavaScript login link.')->getAttribute('href'))->toBe(route('login'))
             ->and(authMenuQuery($document, '//details'))->toHaveCount(0)
             ->and($placeholder->getAttribute('data-auth-menu-login-url'))->toBe(route('login'))
-            ->and($html)->not->toContain(
-                'Morgan Customer',
-                '>MC<',
-                'Account menu',
-                '__capell',
-                'instance_id',
-                'state_version',
-                'field_path',
-                'permission',
-                'editor_url',
-                'selector',
-                'capell-app.auth-menu',
-                'signed',
-            );
+            ->and($html)->not->toContain('Morgan Customer')
+            ->not->toContain('>MC<')
+            ->not->toContain('Account menu')
+            ->not->toContain('__capell')
+            ->not->toContain('instance_id')
+            ->not->toContain('state_version')
+            ->not->toContain('field_path')
+            ->not->toContain('permission')
+            ->not->toContain('editor_url')
+            ->not->toContain('selector')
+            ->not->toContain('capell-app.auth-menu')
+            ->not->toContain('signed');
     }
 });
 
@@ -98,18 +96,16 @@ it('serves a guest login link through the lazy widget endpoint with private no-s
     expect($links)->toHaveCount(1)
         ->and(authMenuFirstElement($links, 'Expected a guest login link.')->getAttribute('href'))->toBe(route('login'))
         ->and(authMenuQuery($document, '//details'))->toHaveCount(0)
-        ->and($html)->not->toContain(
-            'Morgan Customer',
-            'Account menu',
-            '__capell',
-            'instance_id',
-            'state_version',
-            'field_path',
-            'permission',
-            'editor_url',
-            'selector',
-            'signed',
-        );
+        ->and($html)->not->toContain('Morgan Customer')
+        ->not->toContain('Account menu')
+        ->not->toContain('__capell')
+        ->not->toContain('instance_id')
+        ->not->toContain('state_version')
+        ->not->toContain('field_path')
+        ->not->toContain('permission')
+        ->not->toContain('editor_url')
+        ->not->toContain('selector')
+        ->not->toContain('signed');
 });
 
 it('serves the authenticated account menu only through the private lazy widget endpoint', function (): void {
@@ -135,17 +131,15 @@ it('serves the authenticated account menu only through the private lazy widget e
         ->and(authMenuFirstElement($accountMenu, 'Expected an account menu summary.')->textContent)->toContain('MC', 'Morgan Customer')
         ->and($links)->toHaveCount(1)
         ->and(authMenuFirstElement($links, 'Expected an account link.')->getAttribute('href'))->toBe(route('dashboard'))
-        ->and($html)->not->toContain(
-            'Log in',
-            '__capell',
-            'instance_id',
-            'state_version',
-            'field_path',
-            'permission',
-            'editor_url',
-            'selector',
-            'signed',
-        );
+        ->and($html)->not->toContain('Log in')
+        ->not->toContain('__capell')
+        ->not->toContain('instance_id')
+        ->not->toContain('state_version')
+        ->not->toContain('field_path')
+        ->not->toContain('permission')
+        ->not->toContain('editor_url')
+        ->not->toContain('selector')
+        ->not->toContain('signed');
 });
 
 /**

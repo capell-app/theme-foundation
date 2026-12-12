@@ -253,7 +253,7 @@ test('layout livewire widgets render encrypted placement data without serialisin
     expect($html)->toContain('Placement title', 'Placement content')
         ->and($data)->toHaveKey('widgetReference')
         ->not->toHaveKeys(['container', 'widget', 'widgetData', 'loop'])
-        ->and($snapshot)->not->toContain('page_id', 'site_id', 'widget_key', 'page_content');
+        ->and($snapshot)->not->toContain('page_id')->not->toContain('site_id')->not->toContain('widget_key')->not->toContain('page_content');
 });
 
 test('opaque widget references do not expose raw public context', function (): void {

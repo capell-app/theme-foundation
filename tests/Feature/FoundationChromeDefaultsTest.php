@@ -83,6 +83,8 @@ it('shows a site without a logo as its name alone, wrapped to at most two lines'
 
     expect($brandLinks)->toHaveCount(1)
         ->and(trim($brandLinks[0]->textContent))->toBe($title)
+        // A label that replaces the visible name stops voice control matching what is on screen.
+        ->and($brandLinks[0]->hasAttribute('aria-label'))->toBeFalse()
         ->and(chromeElements($html, '//a[contains(@class, "capell-product-header__brand-link")]//*[self::img or self::svg]'))->toBe([]);
 
     $css = foundationThemeCss();
@@ -93,5 +95,8 @@ it('shows a site without a logo as its name alone, wrapped to at most two lines'
         ->and($logoText->get('white-space'))->toBe('normal')
         ->and($logoText->get('line-clamp'))->toBe('2')
         ->and($logoText->get('-webkit-line-clamp'))->toBe('2')
-        ->and($logoText->get('overflow-wrap'))->toBe('anywhere');
+        ->and($logoText->get('overflow-wrap'))->toBe('break-word');
+
+    // A one-word name must never break mid-word ("Fieldnot es"): the brand column keeps at least its longest word.
+    expect($css->where('selector', '.capell-product-header__brand')->pluck('value', 'property')->get('min-width'))->toBe('min-content');
 });

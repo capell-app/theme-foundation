@@ -18,30 +18,37 @@
     $footerShadow = $footerTokens instanceof FoundationThemeTokensData
         ? $footerTokens->footerShadow
         : ResolveFoundationThemeTokensAction::run()->footerShadow;
-    $resolveFooterColor = static fn (string $key, string $fallback): string => ResolveSafeCssColorTokenAction::run($theme->getMeta($key, $fallback), $fallback);
+    // Themes created before the neutral palette stored the teal defaults in their metadata; read those as unset.
+    $legacyFooterDefaults = ['#edf2ee', '#cfd9d3', '#244c43', '#0b1716', '#31423c', '#dceae5'];
+    $resolveFooterColor = static function (string $key, string $fallback) use ($theme, $legacyFooterDefaults): string {
+        $stored = $theme?->getMeta($key, $fallback);
+        $stored = is_string($stored) && in_array(strtolower(trim($stored)), $legacyFooterDefaults, true) ? $fallback : $stored;
+
+        return ResolveSafeCssColorTokenAction::run($stored, $fallback);
+    };
 @endphp
 
 <style>
     :root {
-        --color-footer: {{ $resolveFooterColor('footer_color', '#244c43') }};
-        --color-footer-heading: color-mix(in srgb, var(--color-footer), #020617 18%);
+        --color-footer: {{ $resolveFooterColor('footer_color', '#44403c') }};
+        --color-footer-heading: color-mix(in srgb, var(--color-footer), #0c0a09 18%);
         --color-footer-muted: color-mix(in srgb, var(--color-footer), var(--bg-color-footer) 14%);
-        --color-footer-link: color-mix(in srgb, var(--color-footer), #020617 8%);
-        --bg-color-footer: {{ $resolveFooterColor('footer_background_color', '#edf2ee') }};
-        --bg-color-footer-panel: color-mix(in srgb, var(--bg-color-footer), #020617 3%);
-        --bg-color-footer-muted: color-mix(in srgb, var(--bg-color-footer), #020617 6%);
-        --border-color-footer: {{ $resolveFooterColor('footer_border_color', '#cfd9d3') }};
+        --color-footer-link: color-mix(in srgb, var(--color-footer), #0c0a09 8%);
+        --bg-color-footer: {{ $resolveFooterColor('footer_background_color', '#f5f5f4') }};
+        --bg-color-footer-panel: color-mix(in srgb, var(--bg-color-footer), #0c0a09 3%);
+        --bg-color-footer-muted: color-mix(in srgb, var(--bg-color-footer), #0c0a09 6%);
+        --border-color-footer: {{ $resolveFooterColor('footer_border_color', '#e7e5e4') }};
     }
 
     .dark:root {
-        --color-footer: {{ $resolveFooterColor('footer_dark_color', '#dceae5') }};
+        --color-footer: {{ $resolveFooterColor('footer_dark_color', '#d6d3d1') }};
         --color-footer-heading: color-mix(in srgb, var(--color-footer), #ffffff 10%);
         --color-footer-muted: color-mix(in srgb, var(--color-footer), var(--bg-color-footer) 24%);
         --color-footer-link: color-mix(in srgb, var(--color-footer), #ffffff 6%);
-        --bg-color-footer: {{ $resolveFooterColor('footer_dark_background_color', '#0b1716') }};
+        --bg-color-footer: {{ $resolveFooterColor('footer_dark_background_color', '#1c1a19') }};
         --bg-color-footer-panel: color-mix(in srgb, var(--bg-color-footer), #ffffff 5%);
         --bg-color-footer-muted: color-mix(in srgb, var(--bg-color-footer), #ffffff 8%);
-        --border-color-footer: {{ $resolveFooterColor('footer_dark_border_color', '#31423c') }};
+        --border-color-footer: {{ $resolveFooterColor('footer_dark_border_color', '#2e2b29') }};
     }
 </style>
 

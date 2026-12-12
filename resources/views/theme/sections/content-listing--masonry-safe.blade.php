@@ -57,7 +57,7 @@
                 @endphp
                 <{{ $safeItemUrl ? 'a' : 'span' }}
                     @if ($safeItemUrl) href="{{ $safeItemUrl }}" @endif
-                    class="group widget {{ $masonrySafeRowSpanClasses[$loop->index % 3] }} overflow-hidden rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] transition hover:border-[var(--foundation-heading-fg)]"
+                    class="group widget {{ $masonrySafeRowSpanClasses[$loop->index % 3] }} overflow-hidden rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] transition hover:border-[var(--foundation-heading-fg)]"
                 >
                     @if (! empty($safeItemImage))
                         <x-capell::image-source

@@ -34,7 +34,14 @@ class ValidateThemesCommand extends Command
 {
     protected $signature = 'capell:validate-themes {theme? : Restrict validation to a single themeKey}';
 
-    protected $description = 'Validate capell.json <-> docs/themes.json <-> ThemeDefinitionData agreement for every theme.';
+    protected $description = 'Check the packages monorepo theme catalogue. For the themes on a site, use capell:themes:validate.';
+
+    /**
+     * Monorepo catalogue tooling: kept out of `artisan list` so a site shows one validate command, Core's.
+     *
+     * @var bool
+     */
+    protected $hidden = true;
 
     public function handle(): int
     {
@@ -42,6 +49,7 @@ class ValidateThemesCommand extends Command
 
         if ($packagesRoot === null) {
             $this->error('Could not locate the packages/ root; run this from the packages monorepo.');
+            $this->line('To check the themes on this site, run capell:themes:validate.');
 
             return self::FAILURE;
         }

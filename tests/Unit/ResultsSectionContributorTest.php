@@ -181,7 +181,7 @@ it('renders resolved results and preserves authored items as a fallback', functi
     expect($resolvedHtml)->toContain('Hydrated result', 'href="/hydrated"', 'href="/archives"')
         ->not->toContain('Authored item')
         ->and($fallbackHtml)->toContain('Authored item', 'href="/authored"')
-        ->not->toContain('Hydrated result', 'href="/archives"');
+        ->not->toContain('Hydrated result')->not->toContain('href="/archives"');
 })->with(['default' => '', 'grid' => '--grid', 'rows' => '--rows', 'masonry' => '--masonry-safe']);
 
 it('validates the GET page at the contributor boundary and opts into capable resolvers', function (string $query, int $expected): void {

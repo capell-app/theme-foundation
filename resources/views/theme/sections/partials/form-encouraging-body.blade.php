@@ -54,7 +54,7 @@
                         name="{{ $fieldName }}"
                         rows="5"
                         @if ($fieldRequired) required @endif
-                        class="rounded-[var(--theme-radius-value)] border border-[var(--foundation-control-border)] bg-white dark:bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-heading-fg)] focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)] focus:outline-none"
+                        class="rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-control-border)] bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-heading-fg)] focus:border-[var(--foundation-focus-ring)] focus:ring-2 focus:ring-[var(--foundation-focus-ring)] focus:outline-none"
                         data-form-hint-field
                         data-form-hint-encouragement="{{ $fieldHint }}"
                     ></textarea>
@@ -65,7 +65,7 @@
                         id="{{ $fieldId }}"
                         name="{{ $fieldName }}"
                         @if ($fieldRequired) required @endif
-                        class="rounded-[var(--theme-radius-value)] border border-[var(--foundation-control-border)] bg-white dark:bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-heading-fg)] focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)] focus:outline-none"
+                        class="rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-control-border)] bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-heading-fg)] focus:border-[var(--foundation-focus-ring)] focus:ring-2 focus:ring-[var(--foundation-focus-ring)] focus:outline-none"
                         data-form-hint-field
                         data-form-hint-encouragement="{{ $fieldHint }}"
                     />
@@ -76,7 +76,7 @@
                         id="{{ $fieldId }}"
                         name="{{ $fieldName }}"
                         @if ($fieldRequired) required @endif
-                        class="rounded-[var(--theme-radius-value)] border border-[var(--foundation-control-border)] bg-white dark:bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-heading-fg)] focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)] focus:outline-none"
+                        class="rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-control-border)] bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-heading-fg)] focus:border-[var(--foundation-focus-ring)] focus:ring-2 focus:ring-[var(--foundation-focus-ring)] focus:outline-none"
                         data-form-hint-field
                         data-form-hint-encouragement="{{ $fieldHint }}"
                     />
@@ -94,7 +94,7 @@
 
     <button
         type="submit"
-        class="w-fit rounded-full bg-[var(--theme-primary)] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+        class="w-fit rounded-[var(--foundation-radius)] bg-[var(--foundation-primary-action)] px-6 py-3 text-sm font-medium text-[var(--foundation-primary-action-fg)] transition hover:opacity-90"
     >
         {{ $section->submitLabel ?? __('capell-theme-foundation::generic.form_submit') }}
     </button>

@@ -58,14 +58,14 @@
     }
 
     .faq-search-category-tab[data-active='true'] {
-        background-color: #0f172a;
+        background-color: #1c1917;
         color: #ffffff;
     }
 
     .widget[class*='widget-kitchen-sink-'] {
-        --kitchen-sink-ink: #0f172a;
+        --kitchen-sink-ink: #1c1917;
         --kitchen-sink-muted: #475569;
-        --kitchen-sink-line: rgb(148 163 184 / 28%);
+        --kitchen-sink-line: rgb(168 162 158 / 28%);
         --kitchen-sink-panel: rgb(255 255 255 / 92%);
         --kitchen-sink-panel-strong: #ffffff;
         --kitchen-sink-accent: #0f766e;
@@ -84,8 +84,8 @@
             .widget-banner-image
         )::before {
         background-image:
-            linear-gradient(rgb(15 23 42 / 4%) 1px, transparent 1px),
-            linear-gradient(90deg, rgb(15 23 42 / 4%) 1px, transparent 1px);
+            linear-gradient(rgb(28 25 23 / 4%) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(28 25 23 / 4%) 1px, transparent 1px);
         background-size: 32px 32px;
         content: '';
         inset: 0;
@@ -102,8 +102,8 @@
         --kitchen-sink-ink: #f8fafc;
         --kitchen-sink-muted: rgb(226 232 240 / 86%);
         --kitchen-sink-line: rgb(255 255 255 / 20%);
-        --kitchen-sink-panel: rgb(15 23 42 / 34%);
-        --kitchen-sink-panel-strong: rgb(15 23 42 / 46%);
+        --kitchen-sink-panel: rgb(28 25 23 / 34%);
+        --kitchen-sink-panel-strong: rgb(28 25 23 / 46%);
         color: var(--kitchen-sink-ink);
     }
 
@@ -274,7 +274,7 @@
         ) {
         background: rgb(255 255 255 / 94%);
         border-color: rgb(255 255 255 / 36%);
-        color: #0f172a !important;
+        color: #1c1917 !important;
     }
 
     .widget[class*='widget-kitchen-sink-'].bg-primary
@@ -392,8 +392,8 @@
     .widget[class*='widget-kitchen-sink-'].widget-banner-image::after {
         background: linear-gradient(
             90deg,
-            rgb(15 23 42 / 84%),
-            rgb(15 23 42 / 24%)
+            rgb(28 25 23 / 84%),
+            rgb(28 25 23 / 24%)
         );
         content: '';
         inset: 0;
@@ -426,7 +426,7 @@
             linear-gradient(
                 90deg,
                 rgb(241 245 249) 0%,
-                rgb(226 232 240) 35%,
+                rgb(231 229 228) 35%,
                 rgb(248 250 252) 70%,
                 rgb(241 245 249) 100%
             ),
@@ -453,8 +453,8 @@
 
     .deferred-fragment:not([data-deferred-fragment-loaded='true'])::after {
         background:
-            linear-gradient(rgb(15 23 42 / 10%) 1px, transparent 1px),
-            linear-gradient(90deg, rgb(15 23 42 / 10%) 1px, transparent 1px);
+            linear-gradient(rgb(28 25 23 / 10%) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(28 25 23 / 10%) 1px, transparent 1px);
         background-size: 28px 28px;
         content: '';
         inset: 1rem;
@@ -466,9 +466,9 @@
     .capell-kitchen-sink-reference,
     .capell-kitchen-sink-fragment,
     .capell-kitchen-sink-livewire {
-        --kitchen-lab-ink: #0f172a;
+        --kitchen-lab-ink: #1c1917;
         --kitchen-lab-muted: #475569;
-        --kitchen-lab-line: rgb(148 163 184 / 34%);
+        --kitchen-lab-line: rgb(168 162 158 / 34%);
         --kitchen-lab-panel: rgb(255 255 255 / 92%);
         background:
             radial-gradient(
@@ -505,7 +505,7 @@
     .capell-kitchen-sink-livewire p:first-child {
         color: var(--kitchen-sink-accent);
         font-size: 0.74rem;
-        font-weight: 900;
+        font-weight: 650;
         letter-spacing: 0;
         margin: 0;
         text-transform: uppercase;
@@ -532,7 +532,7 @@
 
     .capell-kitchen-sink-reference aside {
         background: #f8fafc;
-        border: 1px solid rgb(226 232 240);
+        border: 1px solid rgb(231 229 228);
         border-radius: 0.75rem;
         padding: 1rem;
     }
@@ -557,22 +557,22 @@
     .capell-kitchen-sink-reference
         :where(button, input, table, pre, iframe, video, audio),
     .capell-kitchen-sink-fragment :where(button, input, table, pre) {
-        border: 1px solid rgb(148 163 184 / 45%);
+        border: 1px solid rgb(168 162 158 / 45%);
         border-radius: 0.65rem;
     }
 
     .capell-kitchen-sink-reference :where(button),
     .capell-kitchen-sink-fragment :where(button) {
-        background: #0f172a;
+        background: #1c1917;
         color: white;
-        font-weight: 800;
+        font-weight: 650;
         min-height: 2.5rem;
         padding: 0.65rem 0.9rem;
     }
 
     .capell-kitchen-sink-reference :where(input) {
         background: white;
-        color: #0f172a;
+        color: #1c1917;
         min-height: 2.6rem;
         padding-inline: 0.75rem;
     }
@@ -585,13 +585,13 @@
     }
 
     .capell-kitchen-sink-reference :where(th, td) {
-        border-bottom: 1px solid rgb(226 232 240);
+        border-bottom: 1px solid rgb(231 229 228);
         padding: 0.75rem;
         text-align: start;
     }
 
     .capell-kitchen-sink-reference :where(pre) {
-        background: #0f172a;
+        background: #1c1917;
         color: #d1fae5;
         overflow-x: auto;
         padding: 1rem;
@@ -617,7 +617,7 @@
 
     .capell-kitchen-sink-fragment dl > div {
         background: #f8fafc;
-        border: 1px solid rgb(226 232 240);
+        border: 1px solid rgb(231 229 228);
         border-radius: 0.65rem;
         padding: 0.75rem;
     }
@@ -625,14 +625,14 @@
     .capell-kitchen-sink-fragment dt {
         color: #64748b;
         font-size: 0.7rem;
-        font-weight: 900;
+        font-weight: 650;
         letter-spacing: 0;
         text-transform: uppercase;
     }
 
     .capell-kitchen-sink-fragment dd {
-        color: #0f172a;
-        font-weight: 850;
+        color: #1c1917;
+        font-weight: 650;
         line-height: 1.3;
         margin: 0.18rem 0 0;
     }

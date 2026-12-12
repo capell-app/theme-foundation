@@ -54,7 +54,7 @@ test('content component sanitizes cms html before rendering', function (): void 
     ]);
 
     expect($html)->toContain('<strong>formatting</strong>')
-        ->not->toContain('<script', 'javascript:', 'alert(');
+        ->not->toContain('<script')->not->toContain('javascript:')->not->toContain('alert(');
 });
 
 test('outer Foundation sections deliver deferred form fragments in both anchor states', function (bool $anchorable): void {
@@ -76,7 +76,7 @@ test('outer Foundation sections deliver deferred form fragments in both anchor s
     }
 
     expect($html)->toContain('data-deferred-fragment-url="' . $url . '"')
-        ->not->toContain('_token', '<form');
+        ->not->toContain('_token')->not->toContain('<form');
 
     expect(domQueryCount($html, '//*[@id="contact"]'))->toBe($anchorable ? 1 : 0);
 })->with([true, false]);
@@ -244,7 +244,7 @@ test('demo contact page uses only the prepared current domain relation', functio
         ->and(domQueryCount($html, '//h1[normalize-space(.)="Contact"]'))->toBe(1)
         ->and(domQueryCount($html, '//form[@action="#"]'))->toBe(0)
         ->and($html)->toContain(__('capell-theme-foundation::generic.contact_expectations'))
-        ->not->toContain('wire:snapshot', 'fieldPath', 'recordId');
+        ->not->toContain('wire:snapshot')->not->toContain('fieldPath')->not->toContain('recordId');
 });
 
 test('theme public views and assets avoid package and theme implementation markers', function (): void {
@@ -377,7 +377,7 @@ test('public hero, page content and collection titles honour the primary heading
     expect(domQueryCount($html, '//h2'))->toBe(1)->and(domQueryCount($html, '//h1'))->toBe(0);
     foreach (['image-gallery', 'card-grid'] as $name) {
         $html = renderPublicChromeView('widget.modern.' . $name, $data);
-        expect($html)->not->toContain('No images configured', 'No cards configured');
+        expect($html)->not->toContain('No images configured')->not->toContain('No cards configured');
     }
     $page = new Page(['name' => 'Page copy']);
     $page->setRelation('translation', new Translation(['title' => 'Page copy', 'content' => '<p>Prepared body</p>']));
@@ -444,7 +444,7 @@ test('reviewed foundation chrome avoids accessibility regressions', function ():
     ])]);
     expect(domQueryCount($related, '//a[@href="/related"]'))->toBe(1)
         ->and(domQueryCount($related, '//*[@role="menu" or @role="menuitem"]'))->toBe(0)
-        ->and($related)->not->toContain('javascript:', 'background:url');
+        ->and($related)->not->toContain('javascript:')->not->toContain('background:url');
 });
 
 test('public blade style tokens use css color safety resolver', function (): void {
@@ -458,7 +458,7 @@ test('public blade style tokens use css color safety resolver', function (): voi
     foreach (['header.index', 'footer.index', 'app.head.tokens'] as $name) {
         $html = renderPublicChromeView($name);
         expect(domQueryCount($html, '//style'))->toBeGreaterThan(0)
-            ->and($html)->not->toContain('javascript:', 'background:url', 'alert(1)');
+            ->and($html)->not->toContain('javascript:')->not->toContain('background:url')->not->toContain('alert(1)');
     }
     preparePublicChrome(themeMeta: ['header_color' => '#123456', 'footer_color' => '#123456']);
     foreach (['header.index', 'footer.index'] as $name) {

@@ -24,7 +24,7 @@
     >
         {{ __('capell-theme-foundation::generic.name') }}
         <input
-            class="rounded-[var(--theme-radius-value)] border border-[var(--foundation-control-border)] bg-white dark:bg-[var(--foundation-card-bg)] px-4 py-3"
+            class="rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-control-border)] bg-[var(--foundation-card-bg)] px-4 py-3"
             name="name"
             type="text"
             autocomplete="name"
@@ -36,7 +36,7 @@
     >
         {{ __('capell-theme-foundation::generic.email') }}
         <input
-            class="rounded-[var(--theme-radius-value)] border border-[var(--foundation-control-border)] bg-white dark:bg-[var(--foundation-card-bg)] px-4 py-3"
+            class="rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-control-border)] bg-[var(--foundation-card-bg)] px-4 py-3"
             name="email"
             type="email"
             autocomplete="email"
@@ -48,14 +48,14 @@
     >
         {{ __('capell-theme-foundation::generic.message') }}
         <textarea
-            class="rounded-[var(--theme-radius-value)] border border-[var(--foundation-control-border)] bg-white dark:bg-[var(--foundation-card-bg)] px-4 py-3"
+            class="rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-control-border)] bg-[var(--foundation-card-bg)] px-4 py-3"
             name="message"
             rows="5"
             required
         ></textarea>
     </label>
     <button
-        class="w-fit rounded-full bg-[var(--theme-primary)] px-6 py-3 text-sm font-semibold text-white"
+        class="w-fit rounded-[var(--foundation-radius)] bg-[var(--foundation-primary-action)] px-6 py-3 text-sm font-medium text-[var(--foundation-primary-action-fg)]"
         type="submit"
     >
         {{ $section->submit_label ?? __('capell-theme-foundation::generic.form_submit') }}

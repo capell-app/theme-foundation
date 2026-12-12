@@ -37,5 +37,5 @@ it('renders modern widget copy as escaped text, decoding entities once', functio
     }
 
     expect($html)->toContain('Fish &amp; chips &lt;script&gt;alert(1)&lt;/script&gt;')
-        ->not->toContain('<script>alert(1)', '&amp;amp;', '&amp;lt;');
+        ->not->toContain('<script>alert(1)')->not->toContain('&amp;amp;')->not->toContain('&amp;lt;');
 })->with(['hero-banner', 'card-grid', 'feature-list', 'image-gallery', 'cta-section']);

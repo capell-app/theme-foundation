@@ -2,7 +2,7 @@
     use Capell\Core\Support\Security\PublicUrlSanitizer;
 @endphp
 <section
-    class="theme-cta theme-cta--inline border-b border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-section-bg)]"
+    class="theme-cta theme-cta--inline border-b border-[var(--foundation-border)] bg-[var(--foundation-section-bg)]"
 >
     <div
         class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:py-10"
@@ -29,7 +29,7 @@
 
                 <a
                     href="{{ $safeActionUrl }}"
-                    class="{{ ($action['style'] ?? 'primary') === 'secondary' ? 'border border-[var(--foundation-border)] text-[var(--foundation-body-fg)] hover:border-[var(--foundation-heading-fg)]' : 'bg-[var(--theme-primary)] text-white hover:opacity-90' }} rounded-full px-5 py-2.5 text-sm font-semibold transition"
+                    class="{{ ($action['style'] ?? 'primary') === 'secondary' ? 'border border-[var(--foundation-border)] text-[var(--foundation-body-fg)] hover:border-[var(--foundation-heading-fg)]' : 'bg-[var(--foundation-primary-action)] text-[var(--foundation-primary-action-fg)] hover:opacity-90' }} rounded-[var(--foundation-radius)] px-5 py-2.5 text-sm font-medium transition"
                 >
                     {{ $action['label'] }}
                 </a>

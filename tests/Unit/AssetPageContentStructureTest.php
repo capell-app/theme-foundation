@@ -86,7 +86,7 @@ it('renders asset widget page content using the page override before its loaded 
     }
 
     expect($html)->toContain('Override content rendered')
-        ->not->toContain('&lt;p&gt;', '__capell', 'content_structure_override')
+        ->not->toContain('&lt;p&gt;')->not->toContain('__capell')->not->toContain('content_structure_override')
         ->and($queries)->toBe([]);
     if (! $hasWidgetTranslation) {
         expect($html)->toContain('Override page title');

@@ -41,11 +41,13 @@ afterEach(function (): void {
 });
 
 it('renders the empty demo without populated results for public visitors', function (bool $signedIn): void {
+    [$pageUrl] = layoutNativeThemeCreatePage('default', 'Empty State', 'empty');
+
+    // Signed in only for the visit: a person without publish rights may not create a live page.
     if ($signedIn) {
         $this->actingAs(User::factory()->create());
     }
 
-    [$pageUrl] = layoutNativeThemeCreatePage('default', 'Empty State', 'empty');
     $response = $this->get($pageUrl->full_url)->assertOk();
     $html = (string) $response->getContent();
     $dom = foundationDemoStateDom($html);
@@ -78,11 +80,13 @@ it('renders suggestions without search counts or unnecessary pagination', functi
 })->with(['homepage', 'directory']);
 
 it('follows every sample search result to the matching field note', function (string $surface, bool $signedIn): void {
+    [$pageUrl] = layoutNativeThemeCreatePage('default', 'Field Notes', $surface, '/practice');
+
+    // Signed in only for the visit: a person without publish rights may not create a live page.
     if ($signedIn) {
         $this->actingAs(User::factory()->create());
     }
 
-    [$pageUrl] = layoutNativeThemeCreatePage('default', 'Field Notes', $surface, '/practice');
     $source = new Uri($pageUrl->full_url);
     $document = new RenderedDocument((string) $this->get((string) $source)->assertOk()->getContent());
     $results = $document->elements('//section[contains(@class, "theme-search")]//li');
@@ -168,7 +172,7 @@ it('renders another page using the error blueprint inside the shared container',
         ->and($dom->query('//main/div[contains(concat(" ", @class, " "), " capell-error-page ")]//h1'))->toHaveCount(1)
         ->and($dom->query('//main/div[contains(concat(" ", @class, " "), " capell-error-page ")]//div[contains(concat(" ", @class, " "), " capell-error-recovery ")]'))->toHaveCount(1)
         ->and($dom->query('//main/div[contains(concat(" ", @class, " "), " capell-error-page ")][.//h1 and .//section[@id="capell-smart-404"]]'))->toHaveCount(1)
-        ->and($html)->not->toContain('data-capell-editor', 'signed-editor');
+        ->and($html)->not->toContain('data-capell-editor')->not->toContain('signed-editor');
 })->with([true, false]);
 
 it('uses concise navigation labels in real discovered error suggestions', function (): void {
@@ -177,6 +181,7 @@ it('uses concise navigation labels in real discovered error suggestions', functi
     Assert::assertInstanceOf(Page::class, $page);
     $translation = $page->translations->firstOrFail();
     $translation->update(['meta' => [...$translation->meta, 'label' => 'Contact']]);
+
     app()->instance('request', Request::create($pageUrl->full_url . '-missing'));
 
     $site = $page->site;

@@ -35,7 +35,7 @@
                     <a
                         href="{{ $pageUrl($page) }}"
                         @if ($page === $currentPage) aria-current="page" @endif
-                        class="{{ $page === $currentPage ? 'bg-[var(--theme-primary)] text-white' : 'text-[var(--foundation-body-fg)] hover:bg-[var(--foundation-card-bg)]' }} flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition"
+                        class="{{ $page === $currentPage ? 'bg-[var(--foundation-primary-action)] text-[var(--foundation-primary-action-fg)]' : 'text-[var(--foundation-body-fg)] hover:bg-[var(--foundation-card-bg)]' }} flex h-9 w-9 items-center justify-center rounded-[var(--foundation-radius)] text-sm font-medium transition"
                     >
                         {{ $page }}
                     </a>

@@ -16,7 +16,7 @@ it('adds premium demo page surfaces for every prompt-built theme', function (str
 
     expect($pages)->toHaveCount(10)
         ->and($premiumPages)->toHaveCount(3)
-        ->and($surfaces)->not->toContain('premium-1', 'premium-2', 'premium-3');
+        ->and($surfaces)->not->toContain('premium-1')->not->toContain('premium-2')->not->toContain('premium-3');
 
     foreach ($premiumPages as $page) {
         $renderData = data_get($page->meta, 'theme_demo.render_data');

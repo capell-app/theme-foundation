@@ -17,7 +17,9 @@ For a site with your own pages, open Foundation in theme management, select the 
 
 ## Preset and sections
 
-The Foundation preset uses Sora for headings and Inter for body text. Start with its regular spacing and display a short home-page heading above a features or proof section. The split hero leaves room for a meaningful image. A stacked hero works well when the heading needs more width. Choose rows for a content listing where titles and summaries carry more weight than images.
+The Foundation preset uses Schibsted Grotesk for headings and Inter for body text. To rebrand a site, change the four Brand settings first: accent colour, display font, corner radius and density. Start with its regular spacing and display a short home-page heading above a features or proof section. The split hero leaves room for a meaningful image. A stacked hero works well when the heading needs more width. Choose rows for a content listing where titles and summaries carry more weight than images.
+
+Theme Studio offers eight more Foundation presets: Newsprint, Zine, Gallery, Terminal, Edition, Night stage, Studio and Supper. Each sets the colours for light and dark mode, the display font, corner radius and density. Night stage, Studio and Supper stay dark in both colour schemes. A preset fills in only the settings you have left at their defaults, so a colour or font you chose stays when you switch presets. To let a preset set one of those again, put that setting back to its default. If you set the accent colour for one scheme, the preset leaves the other scheme's accent to follow yours, so check a custom accent against the dark looks.
 
 ## Settings
 

@@ -21,7 +21,7 @@
     <div class="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:py-16">
         <div class="mb-8">
             <p
-                class="mb-3 text-base font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]"
+                class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]"
             >
                 {{ __('capell-theme-foundation::generic.form') }}
             </p>

@@ -87,7 +87,7 @@ it('keeps hostile grid ids out of the inline grid row style', function (): void 
 
     $style = (string) $options->gridRowsStyle('grid</style><script>alert(1)</script>{}');
 
-    expect($style)->not->toContain('</style><script', 'alert(1)</script>', '{}')
+    expect($style)->not->toContain('</style><script')->not->toContain('alert(1)</script>')->not->toContain('{}')
         ->and($style)->toContain('#gridstylescriptalert1script > :nth-child')
         ->and(ResponsiveAssetLayoutOptions::safeGridId('asset-grid-main-1-0'))->toBe('asset-grid-main-1-0')
         ->and(ResponsiveAssetLayoutOptions::safeGridId('9grid'))->toBe('')

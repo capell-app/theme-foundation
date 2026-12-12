@@ -15,12 +15,12 @@
     before free-text search narrows further.
 --}}
 <section
-    class="theme-faq-search-discovery theme-faq-search-discovery--categorised border-b border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-section-bg)]"
+    class="theme-faq-search-discovery theme-faq-search-discovery--categorised border-b border-[var(--foundation-border)] bg-[var(--foundation-section-bg)]"
     data-faq-search-discovery
 >
     <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
         <div class="mx-auto mb-8 max-w-2xl text-center">
-            <p class="mb-3 text-base font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]">
+            <p class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]">
                 {{ __('capell-theme-foundation::generic.faq_search_discovery') }}
             </p>
             <h2
@@ -44,7 +44,7 @@
                 type="search"
                 id="faq-search-discovery-categorised-input"
                 placeholder="{{ __('capell-theme-foundation::generic.faq_search_placeholder') }}"
-                class="w-full rounded-[var(--theme-radius-value)] border border-[var(--foundation-control-border)] bg-white dark:bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-heading-fg)] focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)] focus:outline-none"
+                class="w-full rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-control-border)] bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-heading-fg)] focus:border-[var(--foundation-focus-ring)] focus:ring-2 focus:ring-[var(--foundation-focus-ring)] focus:outline-none"
                 data-faq-search-input
                 autocomplete="off"
             />
@@ -68,7 +68,7 @@
                 @foreach ($categories as $category)
                     <button
                         type="button"
-                        class="faq-search-category-tab rounded-full border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] px-4 py-2 text-sm font-semibold text-[var(--foundation-muted-fg)] transition hover:border-[var(--foundation-border-strong)] hover:text-[var(--foundation-heading-fg)]"
+                        class="faq-search-category-tab rounded-full border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] px-4 py-2 text-sm font-semibold text-[var(--foundation-muted-fg)] transition hover:border-[var(--foundation-border-strong)] hover:text-[var(--foundation-heading-fg)]"
                         data-category="{{ $category }}"
                         data-faq-search-category-tab
                     >
@@ -84,7 +84,7 @@
         >
             @forelse ($faqs as $faq)
                 <details
-                    class="faq-search-item group rounded-xl border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)]"
+                    class="faq-search-item group rounded-xl border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)]"
                     data-faq-search-item
                     data-faq-search-question="{{ $faq['question'] ?? '' }}"
                     data-faq-search-answer="{{ strip_tags($faq['answer'] ?? '') }}"

@@ -49,7 +49,7 @@
                             loading="{{ $secondaryImageLoading ?? 'lazy' }}"
                             decoding="async"
                             sizes="160px"
-                            class="aspect-[4/3] w-28 shrink-0 rounded-[var(--theme-radius-value)] object-cover sm:w-40"
+                            class="aspect-[4/3] w-28 shrink-0 rounded-[var(--foundation-radius-lg)] object-cover sm:w-40"
                         />
                     @endif
 

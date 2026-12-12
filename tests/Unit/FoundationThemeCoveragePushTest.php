@@ -246,12 +246,16 @@ it('declares foundation settings schema and settings migrations', function (): v
     $components = FoundationThemeSettingsSchema::make(Schema::make());
     $performanceComponents = foundationThemeCoverageChildComponents(foundationThemeCoverageChildComponents($components[0])[0]);
     $footerComponents = foundationThemeCoverageChildComponents($components[1]);
-    $designTokenComponents = foundationThemeCoverageChildComponents(foundationThemeCoverageChildComponents($components[2])[0]);
-    $darkDesignTokenComponents = foundationThemeCoverageChildComponents(foundationThemeCoverageChildComponents($components[3])[0]);
+    $brandComponents = foundationThemeCoverageChildComponents(foundationThemeCoverageChildComponents($components[2])[0]);
+    $designTokenComponents = foundationThemeCoverageChildComponents(foundationThemeCoverageChildComponents($components[3])[0]);
+    $darkDesignTokenComponents = foundationThemeCoverageChildComponents(foundationThemeCoverageChildComponents($components[4])[0]);
     $provider = new FoundationThemeSettingsMigrationProvider;
     $settingDefaults = new ReflectionClass(FoundationThemeSettings::class)->getDefaultProperties();
 
-    capell_expect($components)->toHaveCount(4)
+    capell_expect($components)->toHaveCount(5)
+        ->and($components[4])->toBeInstanceOf(Section::class)
+        ->and(array_map(static fn (object $component): ?string => method_exists($component, 'getName') ? $component->getName() : null, $brandComponents))
+        ->toBe(['accent_color', 'dark_accent_color', 'display_font', 'radius', 'density'])
         ->and($components[0])->toBeInstanceOf(Section::class)
         ->and($components[1])->toBeInstanceOf(Section::class)
         ->and($components[2])->toBeInstanceOf(Section::class)
@@ -289,6 +293,7 @@ it('declares foundation settings schema and settings migrations', function (): v
             '2026_11_15_000001_add_theme_foundation_type_pairing',
             '2026_11_30_233000_add_theme_foundation_footer_shadow',
             '2026_12_01_000001_add_theme_foundation_text_colors',
+            '2026_12_07_000001_refresh_theme_foundation_neutral_palette',
         ])
         ->and($provider->migrations())->toBe([
             '2026_05_10_190850_01_create_theme_foundation_settings',
@@ -305,6 +310,7 @@ it('declares foundation settings schema and settings migrations', function (): v
             '2026_11_15_000001_add_theme_foundation_type_pairing',
             '2026_11_30_233000_add_theme_foundation_footer_shadow',
             '2026_12_01_000001_add_theme_foundation_text_colors',
+            '2026_12_07_000001_refresh_theme_foundation_neutral_palette',
         ])
         ->and(FoundationThemeSettings::group())->toBe('theme_foundation')
         ->and(FoundationThemeSettings::schema())->toBe(FoundationThemeSettingsSchema::class)
@@ -312,11 +318,11 @@ it('declares foundation settings schema and settings migrations', function (): v
         ->and(FoundationThemeSettings::widgetGapCssValueFor(null))->toBe(FoundationThemeSettings::WIDGET_GAP_OPTIONS['balanced'])
         ->and(FoundationThemeSettings::headingScaleCssValuesFor(null))->toBe(FoundationThemeSettings::HEADING_SCALE_OPTIONS['balanced'])
         ->and($settingDefaults)->toMatchArray([
-            'page_background_color' => '#f5f7f4',
-            'surface_background_color' => '#fcfffb',
-            'primary_action_color' => '#087765',
-            'dark_page_background_color' => '#0b1716',
-            'dark_primary_action_color' => '#79d7c2',
+            'page_background_color' => '#fafaf9',
+            'surface_background_color' => '#ffffff',
+            'primary_action_color' => '#1c1917',
+            'dark_page_background_color' => '#141312',
+            'dark_primary_action_color' => '#f5f5f4',
         ]);
 
 });
@@ -365,9 +371,9 @@ it('fills foundation theme defaults without overwriting existing theme meta', fu
     capell_expect($data['meta'])
         ->toHaveKey('assets', [])
         ->toHaveKey('assets_path', 'build')
-        ->toHaveKey('footer_background_color', '#edf2ee')
-        ->toHaveKey('footer_color', '#244c43')
-        ->toHaveKey('footer_dark_background_color', '#0b1716')
+        ->toHaveKey('footer_background_color', '#f5f5f4')
+        ->toHaveKey('footer_color', '#44403c')
+        ->toHaveKey('footer_dark_background_color', '#1c1a19')
         ->toHaveKey('footer_spacing', 'relaxed')
         ->toHaveKey('sticky_header', false)
         ->toHaveKey('dark_mode_toggle', true);

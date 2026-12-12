@@ -32,13 +32,13 @@
     (or JS disabled) still land on a legible, selectable tier picker.
 --}}
 <section
-    class="theme-pricing-value-spectrum border-b border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-section-bg)]"
+    class="theme-pricing-value-spectrum border-b border-[var(--foundation-border)] bg-[var(--foundation-section-bg)]"
     data-pricing-spectrum
 >
     <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16">
         <div class="mx-auto mb-8 max-w-2xl text-center">
             <p
-                class="mb-3 text-base font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]"
+                class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]"
             >
                 {{ __('capell-theme-foundation::generic.pricing_value_spectrum') }}
             </p>
@@ -64,7 +64,7 @@
                 </legend>
                 @foreach ($tiers as $index => $tier)
                     <label
-                        class="pricing-spectrum-tier-option flex cursor-pointer items-center justify-between rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] px-4 py-2 text-sm has-[:checked]:border-[var(--theme-primary)] has-[:checked]:bg-[var(--theme-primary)]/5"
+                        class="pricing-spectrum-tier-option flex cursor-pointer items-center justify-between rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] px-4 py-2 text-sm has-[:checked]:border-[var(--foundation-primary-action)] has-[:checked]:bg-[var(--foundation-primary-action)]/5"
                     >
                         <span class="flex items-center gap-3">
                             <input
@@ -103,11 +103,11 @@
                 />
 
                 <div
-                    class="pricing-spectrum-display mt-6 rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-[var(--theme-surface)] dark:bg-[var(--foundation-section-bg)] p-6 text-center"
+                    class="pricing-spectrum-display mt-6 rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--theme-surface)] dark:bg-[var(--foundation-section-bg)] p-6 text-center"
                     data-pricing-spectrum-display
                 >
                     <p
-                        class="pricing-spectrum-tier-label text-sm font-semibold tracking-[0.12em] text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)] uppercase"
+                        class="pricing-spectrum-tier-label text-sm font-semibold tracking-[0.12em] text-[var(--foundation-muted-fg)] uppercase"
                         data-pricing-spectrum-label
                     >
                         {{ $activeTier['label'] ?? '' }}
@@ -143,7 +143,7 @@
                             @else
                                 hidden
                             @endif
-                            class="pricing-spectrum-cta mt-6 inline-block rounded-full bg-[var(--theme-primary)] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                            class="pricing-spectrum-cta mt-6 inline-block rounded-[var(--foundation-radius)] bg-[var(--foundation-primary-action)] px-6 py-3 text-sm font-medium text-[var(--foundation-primary-action-fg)] transition hover:opacity-90"
                             data-pricing-spectrum-cta
                         >
                             {{ $activeTierHasCta ? $activeTier['ctaLabel'] : $ctaTier['ctaLabel'] }}

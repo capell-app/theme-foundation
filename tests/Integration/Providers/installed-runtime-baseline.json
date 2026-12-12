@@ -5,11 +5,11 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "ac9cd8d8dd3882bd034db7b18b54741482847e94",
+                "commit": "953e8fd8080881ce1256048384d8ae4a32dbd56b",
                 "providers": {
                     "Providers/ConsoleServiceProvider.php": "7b6ab3803e67e2c3d80ae23856b783f462b4cf410bcb5db844cc06ae7e90d59c",
                     "Providers/FoundationSharedFragmentServiceProvider.php": "7063bc32126695fda1ca9029c70d8f4ba193e09371534b45f84b739cb00e9e81",
-                    "Providers/FoundationThemeServiceProvider.php": "b5fc720e8821f1df0da125db5a018c86882573ad0431a95fe714a8931e8b1eb2",
+                    "Providers/FoundationThemeServiceProvider.php": "9aa7231d6e1e46f0ad0d1145424068bb042235ebd07bfd3859dad50cf2014963",
                     "Providers/FoundationThemeSiteSpecServiceProvider.php": "153ffe018acec8144fe6f662ff0cd9fa666f07954bd9b773eefb6fb58c8c1c00",
                     "Support/Providers/AbstractThemeServiceProvider.php": "28d166b2c28a2db2c161965df34ff1370a944bc314fffa583de2368d208b1dd9"
                 },
@@ -373,47 +373,6 @@
                     ]
                 },
                 "listeners-positions": {
-                    "Capell\\Core\\Events\\PackageInstalled": [
-                        {
-                            "after": [
-                                "<package:installer>/src/Providers/InstallerServiceProvider.php",
-                                "static Capell\\Installer\\Providers\\InstallerServiceProvider():void",
-                                []
-                            ],
-                            "before": null,
-                            "entry": [
-                                "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                "Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Capell\\Core\\Events\\PackageInstalled $event):void bound=Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider source=cad539d41e0373dc1b0c1f902e63ffa1",
-                                []
-                            ]
-                        },
-                        {
-                            "after": [
-                                "<package:installer>/src/Providers/InstallerServiceProvider.php",
-                                "static Capell\\Installer\\Providers\\InstallerServiceProvider():void",
-                                []
-                            ],
-                            "before": null,
-                            "entry": [
-                                "Capell\\FoundationTheme\\Listeners\\RunTailwindAssetsOnPackageChange",
-                                "handleInstalled"
-                            ]
-                        }
-                    ],
-                    "Capell\\Core\\Events\\PackageUninstalled": [
-                        {
-                            "after": [
-                                "<package:installer>/src/Providers/InstallerServiceProvider.php",
-                                "static Capell\\Installer\\Providers\\InstallerServiceProvider():void",
-                                []
-                            ],
-                            "before": null,
-                            "entry": [
-                                "Capell\\FoundationTheme\\Listeners\\RunTailwindAssetsOnPackageChange",
-                                "handleUninstalled"
-                            ]
-                        }
-                    ],
                     "Capell\\Frontend\\Events\\FrontendContextResolved": [
                         {
                             "after": null,
@@ -1055,7 +1014,7 @@
                                         [
                                             "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
                                             {
-                                                "description": "Balanced neutral defaults with clear hierarchy and quiet content surfaces.",
+                                                "description": "Warm neutral greys, Schibsted Grotesk headings over Inter and generous spacing.",
                                                 "key": "default",
                                                 "layout": null,
                                                 "name": "Foundation",
@@ -1063,21 +1022,261 @@
                                                 "sectionVariants": [],
                                                 "typePairing": null,
                                                 "values": {
-                                                    "accentColor": "#0e91b2",
+                                                    "accentColor": "#44403c",
                                                     "bodyFont": "inter",
                                                     "cardDensity": "comfortable",
                                                     "cardStyle": "hairline",
-                                                    "foregroundColor": "#101715",
-                                                    "headingFont": "sora",
+                                                    "foregroundColor": "#1c1917",
+                                                    "headingFont": "inter",
                                                     "headingScale": "balanced",
                                                     "layoutPresentation": "structured",
                                                     "mediaTreatment": "natural",
                                                     "motionIntensity": "subtle",
-                                                    "neutralColor": "#244c43",
-                                                    "primaryColor": "#087765",
+                                                    "neutralColor": "#78716c",
+                                                    "primaryColor": "#1c1917",
+                                                    "radius": "md",
+                                                    "spacing": "balanced",
+                                                    "surfaceColor": "#fafaf9"
+                                                },
+                                                "version": 1
+                                            }
+                                        ],
+                                        [
+                                            "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
+                                            {
+                                                "description": "Newsroom red and slate blue on warm newsprint, Sora headlines, square corners and tight spacing.",
+                                                "key": "newsprint",
+                                                "layout": null,
+                                                "name": "Newsprint",
+                                                "previewImage": "/vendor/capell/themes/foundation.webp",
+                                                "sectionVariants": [],
+                                                "typePairing": null,
+                                                "values": {
+                                                    "accentColor": "#b3261e",
+                                                    "bodyFont": "inter",
+                                                    "cardDensity": "compact",
+                                                    "cardStyle": "bordered",
+                                                    "foregroundColor": "#17140f",
+                                                    "headingFont": "sora",
+                                                    "headingScale": "compact",
+                                                    "layoutPresentation": "structured",
+                                                    "mediaTreatment": "natural",
+                                                    "motionIntensity": "subtle",
+                                                    "neutralColor": "#3b4a5e",
+                                                    "primaryColor": "#17140f",
+                                                    "radius": "none",
+                                                    "spacing": "tight",
+                                                    "surfaceColor": "#faf7f1"
+                                                },
+                                                "version": 1
+                                            }
+                                        ],
+                                        [
+                                            "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
+                                            {
+                                                "description": "Black ink on off-white paper, heavy Archivo capitals, hard black rules and square corners.",
+                                                "key": "zine",
+                                                "layout": null,
+                                                "name": "Zine",
+                                                "previewImage": "/vendor/capell/themes/foundation.webp",
+                                                "sectionVariants": [],
+                                                "typePairing": null,
+                                                "values": {
+                                                    "accentColor": "#c42200",
+                                                    "bodyFont": "inter",
+                                                    "cardDensity": "compact",
+                                                    "cardStyle": "raw",
+                                                    "foregroundColor": "#0a0a0a",
+                                                    "headingFont": "archivo",
+                                                    "headingScale": "balanced",
+                                                    "layoutPresentation": "structured",
+                                                    "mediaTreatment": "natural",
+                                                    "motionIntensity": "subtle",
+                                                    "neutralColor": "#454545",
+                                                    "primaryColor": "#0a0a0a",
+                                                    "radius": "none",
+                                                    "spacing": "balanced",
+                                                    "surfaceColor": "#f4f3ef"
+                                                },
+                                                "version": 1
+                                            }
+                                        ],
+                                        [
+                                            "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
+                                            {
+                                                "description": "Warm gallery greys, a quiet sage accent, Inter headings and generous spacing.",
+                                                "key": "gallery",
+                                                "layout": null,
+                                                "name": "Gallery",
+                                                "previewImage": "/vendor/capell/themes/foundation.webp",
+                                                "sectionVariants": [],
+                                                "typePairing": null,
+                                                "values": {
+                                                    "accentColor": "#56634f",
+                                                    "bodyFont": "inter",
+                                                    "cardDensity": "spacious",
+                                                    "cardStyle": "understated",
+                                                    "foregroundColor": "#252525",
+                                                    "headingFont": "inter",
+                                                    "headingScale": "balanced",
+                                                    "layoutPresentation": "structured",
+                                                    "mediaTreatment": "natural",
+                                                    "motionIntensity": "subtle",
+                                                    "neutralColor": "#595954",
+                                                    "primaryColor": "#252525",
+                                                    "radius": "md",
+                                                    "spacing": "relaxed",
+                                                    "surfaceColor": "#f3f3f0"
+                                                },
+                                                "version": 1
+                                            }
+                                        ],
+                                        [
+                                            "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
+                                            {
+                                                "description": "IBM Plex Mono headings, hairline rules, square corners and a phosphor green accent.",
+                                                "key": "terminal",
+                                                "layout": null,
+                                                "name": "Terminal",
+                                                "previewImage": "/vendor/capell/themes/foundation.webp",
+                                                "sectionVariants": [],
+                                                "typePairing": null,
+                                                "values": {
+                                                    "accentColor": "#1b7339",
+                                                    "bodyFont": "inter",
+                                                    "cardDensity": "compact",
+                                                    "cardStyle": "outlined",
+                                                    "foregroundColor": "#0f1a12",
+                                                    "headingFont": "ibm-plex-mono",
+                                                    "headingScale": "compact",
+                                                    "layoutPresentation": "structured",
+                                                    "mediaTreatment": "natural",
+                                                    "motionIntensity": "subtle",
+                                                    "neutralColor": "#4c574f",
+                                                    "primaryColor": "#0f1a12",
+                                                    "radius": "none",
+                                                    "spacing": "tight",
+                                                    "surfaceColor": "#f4f5f2"
+                                                },
+                                                "version": 1
+                                            }
+                                        ],
+                                        [
+                                            "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
+                                            {
+                                                "description": "Cream paper, vermilion details and large, tightly set Source Serif headings.",
+                                                "key": "edition",
+                                                "layout": null,
+                                                "name": "Edition",
+                                                "previewImage": "/vendor/capell/themes/foundation.webp",
+                                                "sectionVariants": [],
+                                                "typePairing": null,
+                                                "values": {
+                                                    "accentColor": "#a43826",
+                                                    "bodyFont": "newsreader",
+                                                    "cardDensity": "comfortable",
+                                                    "cardStyle": "flat",
+                                                    "foregroundColor": "#211e1a",
+                                                    "headingFont": "source-serif",
+                                                    "headingScale": "expressive",
+                                                    "layoutPresentation": "structured",
+                                                    "mediaTreatment": "natural",
+                                                    "motionIntensity": "subtle",
+                                                    "neutralColor": "#585046",
+                                                    "primaryColor": "#211e1a",
+                                                    "radius": "none",
+                                                    "spacing": "balanced",
+                                                    "surfaceColor": "#f5efe3"
+                                                },
+                                                "version": 1
+                                            }
+                                        ],
+                                        [
+                                            "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
+                                            {
+                                                "description": "Deep purple surfaces, a hot pink accent and bold Sora headings, dark in both colour schemes.",
+                                                "key": "night-stage",
+                                                "layout": null,
+                                                "name": "Night stage",
+                                                "previewImage": "/vendor/capell/themes/foundation.webp",
+                                                "sectionVariants": [],
+                                                "typePairing": null,
+                                                "values": {
+                                                    "accentColor": "#ff3868",
+                                                    "bodyFont": "inter",
+                                                    "cardDensity": "spacious",
+                                                    "cardStyle": "bordered",
+                                                    "foregroundColor": "#fbf7ff",
+                                                    "headingFont": "sora",
+                                                    "headingScale": "expressive",
+                                                    "layoutPresentation": "structured",
+                                                    "mediaTreatment": "natural",
+                                                    "motionIntensity": "subtle",
+                                                    "neutralColor": "#b4a8cc",
+                                                    "primaryColor": "#fbf7ff",
+                                                    "radius": "md",
+                                                    "spacing": "balanced",
+                                                    "surfaceColor": "#130d21"
+                                                },
+                                                "version": 1
+                                            }
+                                        ],
+                                        [
+                                            "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
+                                            {
+                                                "description": "Black canvas, large white Manrope headings and a bright blue accent, dark in both colour schemes.",
+                                                "key": "studio",
+                                                "layout": null,
+                                                "name": "Studio",
+                                                "previewImage": "/vendor/capell/themes/foundation.webp",
+                                                "sectionVariants": [],
+                                                "typePairing": null,
+                                                "values": {
+                                                    "accentColor": "#6f9bff",
+                                                    "bodyFont": "inter",
+                                                    "cardDensity": "spacious",
+                                                    "cardStyle": "bordered",
+                                                    "foregroundColor": "#ffffff",
+                                                    "headingFont": "manrope",
+                                                    "headingScale": "expressive",
+                                                    "layoutPresentation": "structured",
+                                                    "mediaTreatment": "natural",
+                                                    "motionIntensity": "subtle",
+                                                    "neutralColor": "#a3a39f",
+                                                    "primaryColor": "#ffffff",
                                                     "radius": "sm",
                                                     "spacing": "balanced",
-                                                    "surfaceColor": "#f5f7f4"
+                                                    "surfaceColor": "#0d0d0d"
+                                                },
+                                                "version": 1
+                                            }
+                                        ],
+                                        [
+                                            "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
+                                            {
+                                                "description": "Warm charcoal, candlelight amber and high-contrast Playfair headings, dark in both colour schemes.",
+                                                "key": "supper",
+                                                "layout": null,
+                                                "name": "Supper",
+                                                "previewImage": "/vendor/capell/themes/foundation.webp",
+                                                "sectionVariants": [],
+                                                "typePairing": null,
+                                                "values": {
+                                                    "accentColor": "#d99a45",
+                                                    "bodyFont": "inter",
+                                                    "cardDensity": "spacious",
+                                                    "cardStyle": "flat",
+                                                    "foregroundColor": "#f5eee3",
+                                                    "headingFont": "playfair",
+                                                    "headingScale": "expressive",
+                                                    "layoutPresentation": "structured",
+                                                    "mediaTreatment": "natural",
+                                                    "motionIntensity": "subtle",
+                                                    "neutralColor": "#b5a795",
+                                                    "primaryColor": "#f5eee3",
+                                                    "radius": "sm",
+                                                    "spacing": "generous",
+                                                    "surfaceColor": "#171310"
                                                 },
                                                 "version": 1
                                             }
@@ -1875,21 +2074,6 @@
                     ]
                 },
                 "listeners-positions": {
-                    "Capell\\Core\\Events\\PackageInstalled": [
-                        {
-                            "after": [
-                                "<package:installer>/src/Providers/InstallerServiceProvider.php",
-                                "static Capell\\Installer\\Providers\\InstallerServiceProvider():void",
-                                []
-                            ],
-                            "before": null,
-                            "entry": [
-                                "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                "Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Capell\\Core\\Events\\PackageInstalled $event):void bound=Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider source=cad539d41e0373dc1b0c1f902e63ffa1",
-                                []
-                            ]
-                        }
-                    ],
                     "Spatie\\LaravelSettings\\Events\\SettingsSaved": [
                         {
                             "after": null,

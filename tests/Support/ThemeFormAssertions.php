@@ -40,5 +40,5 @@ function assertThemeFormOutcomes(string $theme, string $source, string $formId):
         ->and(domQueryCount($newsletter, '//label[@for = //input[@type="email"]/@id]'))->toBe(1)
         ->and(domQueryCount($form, '//section[@id="' . $formId . '"]//a[@href="mailto:editor@example.test"]'))->toBe(1)
         ->and($form)->toContain('Email the editor', 'Submission unavailable')
-        ->not->toContain('wire:snapshot', 'field_path', 'signed');
+        ->not->toContain('wire:snapshot')->not->toContain('field_path')->not->toContain('signed');
 }

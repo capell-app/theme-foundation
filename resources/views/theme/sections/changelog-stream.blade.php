@@ -11,7 +11,7 @@
 >
     <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
         <div class="mb-10 max-w-2xl">
-            <p class="mb-3 text-base font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]">
+            <p class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]">
                 {{ __('capell-theme-foundation::generic.changelog_stream') }}
             </p>
             <h2
@@ -31,7 +31,7 @@
                 @foreach ($entries as $entry)
                     <li class="changelog-stream-entry relative">
                         <span
-                            class="absolute -start-[2.55rem] top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[var(--theme-primary)]"
+                            class="absolute -start-[2.55rem] top-1 flex h-4 w-4 items-center justify-center rounded-[var(--foundation-radius)] border-2 border-white bg-[var(--foundation-primary-action)]"
                             aria-hidden="true"
                         ></span>
 
@@ -55,7 +55,7 @@
 
                             @if (! empty($entry['tag']))
                                 <span
-                                    class="rounded-full bg-[var(--theme-primary)]/10 px-2 py-0.5 text-xs font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]"
+                                    class="rounded-[var(--foundation-radius)] bg-[var(--foundation-primary-action)]/10 px-2 py-0.5 text-xs font-medium text-[var(--foundation-body-fg)]"
                                 >
                                     {{ $entry['tag'] }}
                                 </span>

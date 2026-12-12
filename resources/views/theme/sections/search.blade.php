@@ -16,7 +16,7 @@
     >
         <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16">
             <div class="mb-8">
-                <p class="mb-3 text-base font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]">
+                <p class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]">
                     {{ __('capell-theme-foundation::generic.search') }}
                 </p>
                 <h2
@@ -48,11 +48,11 @@
                         name="{{ $section->queryParameter ?? 'q' }}"
                         value="{{ $section->query ?? '' }}"
                         placeholder="{{ $section->placeholder ?? __('capell-theme-foundation::generic.search') }}"
-                        class="w-full rounded-[var(--theme-radius-value)] border border-[var(--foundation-control-border)] bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-body-fg)] placeholder:text-[var(--foundation-muted-fg)] focus:border-[var(--theme-primary)] focus:ring-2 focus:ring-[var(--theme-primary)] focus:outline-none"
+                        class="w-full rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-control-border)] bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-body-fg)] placeholder:text-[var(--foundation-muted-fg)] focus:border-[var(--foundation-focus-ring)] focus:ring-2 focus:ring-[var(--foundation-focus-ring)] focus:outline-none"
                     />
                     <button
                         type="submit"
-                        class="shrink-0 rounded-full bg-[var(--theme-primary)] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                        class="shrink-0 rounded-[var(--foundation-radius)] bg-[var(--foundation-primary-action)] px-6 py-3 text-sm font-medium text-[var(--foundation-primary-action-fg)] transition hover:opacity-90"
                     >
                         {{ __('capell-theme-foundation::generic.search') }}
                     </button>
@@ -99,7 +99,7 @@
                 </ul>
             @else
                 <div
-                    class="mt-8 rounded-[var(--theme-radius-value)] border border-dashed border-[var(--foundation-border-strong)] bg-[var(--foundation-card-bg)] p-6"
+                    class="mt-8 rounded-[var(--foundation-radius-lg)] border border-dashed border-[var(--foundation-border-strong)] bg-[var(--foundation-card-bg)] p-6"
                 >
                     <p class="text-base font-semibold text-[var(--foundation-heading-fg)]">
                         {{ $section->emptyTitle ?? __('capell-theme-foundation::generic.search_empty_title') }}

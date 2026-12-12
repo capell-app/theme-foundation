@@ -46,6 +46,62 @@ class FoundationThemeSettingsSchema implements HasSchema
                         static fn (): string => self::translate('capell-theme-foundation::form.footer_shadow_helper'),
                     ),
                 ]),
+            Section::make(self::translate('capell-theme-foundation::form.brand'))
+                ->description(self::translate('capell-theme-foundation::form.brand_description'))
+                ->columnSpanFull()
+                ->schema([
+                    Grid::make(3)
+                        ->schema([
+                            ColorPicker::make('accent_color')
+                                ->label(self::translate('capell-theme-foundation::form.accent_color'))
+                                ->helperText(self::translate('capell-theme-foundation::form.accent_color_helper'))
+                                ->regex('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/')
+                                ->nullable(),
+                            ColorPicker::make('dark_accent_color')
+                                ->label(self::translate('capell-theme-foundation::form.dark_accent_color'))
+                                ->helperText(self::translate('capell-theme-foundation::form.dark_accent_color_helper'))
+                                ->regex('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/')
+                                ->nullable(),
+                            Select::make('display_font')
+                                ->label(self::translate('capell-theme-foundation::form.display_font'))
+                                ->helperText(self::translate('capell-theme-foundation::form.display_font_helper'))
+                                ->placeholder(self::translate('capell-theme-foundation::form.display_font_placeholder'))
+                                ->options(array_combine(
+                                    array_keys(FoundationThemeSettings::DISPLAY_FONT_OPTIONS),
+                                    array_map(
+                                        static fn (string $font): string => self::translate('capell-theme-foundation::form.display_font_options.' . $font),
+                                        array_keys(FoundationThemeSettings::DISPLAY_FONT_OPTIONS),
+                                    ),
+                                ))
+                                ->in(array_keys(FoundationThemeSettings::DISPLAY_FONT_OPTIONS))
+                                ->nullable(),
+                            Select::make('radius')
+                                ->label(self::translate('capell-theme-foundation::form.radius'))
+                                ->options(array_combine(
+                                    array_keys(FoundationThemeSettings::RADIUS_OPTIONS),
+                                    array_map(
+                                        static fn (string $radius): string => self::translate('capell-theme-foundation::form.radius_options.' . $radius),
+                                        array_keys(FoundationThemeSettings::RADIUS_OPTIONS),
+                                    ),
+                                ))
+                                ->default('soft')
+                                ->in(array_keys(FoundationThemeSettings::RADIUS_OPTIONS))
+                                ->required(),
+                            Select::make('density')
+                                ->label(self::translate('capell-theme-foundation::form.density'))
+                                ->helperText(self::translate('capell-theme-foundation::form.density_helper'))
+                                ->options(array_combine(
+                                    array_keys(FoundationThemeSettings::DENSITY_OPTIONS),
+                                    array_map(
+                                        static fn (string $density): string => self::translate('capell-theme-foundation::form.density_options.' . $density),
+                                        array_keys(FoundationThemeSettings::DENSITY_OPTIONS),
+                                    ),
+                                ))
+                                ->default('comfortable')
+                                ->in(array_keys(FoundationThemeSettings::DENSITY_OPTIONS))
+                                ->required(),
+                        ]),
+                ]),
             Section::make(self::translate('capell-theme-foundation::form.design_tokens'))
                 ->columnSpanFull()
                 ->schema([

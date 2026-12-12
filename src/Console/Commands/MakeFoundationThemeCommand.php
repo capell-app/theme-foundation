@@ -27,10 +27,19 @@ final class MakeFoundationThemeCommand extends Command
         {--family= : Catalogue family/lane, e.g. "service-business"}
         {--path= : Base packages directory to scaffold into (defaults to the monorepo packages/ directory)}';
 
-    protected $description = 'Scaffold a new Capell theme package (capell.json, service provider, demo content, and tests).';
+    protected $description = 'Scaffold a theme package in the Capell packages monorepo. For a theme in a site, use capell:make:theme.';
+
+    /**
+     * Monorepo authoring tooling: kept out of `artisan list` so a site shows one make-theme command, Core's.
+     *
+     * @var bool
+     */
+    protected $hidden = true;
 
     public function handle(): int
     {
+        $this->line('This scaffolds a theme package for the Capell packages monorepo. For a theme in a site, run capell:make:theme.');
+
         try {
             $request = $this->buildRequest();
         } catch (InvalidArgumentException $invalidArgumentException) {

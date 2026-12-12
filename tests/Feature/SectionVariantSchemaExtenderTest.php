@@ -353,6 +353,6 @@ it('intersects every registered pageable consumer in the editor and public rende
         }
 
         $html = view($viewName, ['section' => $widget->meta])->render();
-        expect($html)->toContain('Shared breaking news')->not->toContain('dnews-ribbon-compact', 'meta.variant', 'data-capell-editor');
+        expect($html)->toContain('Shared breaking news')->not->toContain('dnews-ribbon-compact')->not->toContain('meta.variant')->not->toContain('data-capell-editor');
     }
 })->with(['article' => false, 'event' => true])->with(['layout reference' => false, 'page asset' => true]);

@@ -26,7 +26,7 @@
         href="{{ $mapUrl }}"
         target="_blank"
         rel="noopener noreferrer"
-        {{ $attributes->merge(['class' => 'group block overflow-hidden rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)]']) }}
+        {{ $attributes->merge(['class' => 'group block overflow-hidden rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)]']) }}
     >
         <svg
             viewBox="0 0 640 360"

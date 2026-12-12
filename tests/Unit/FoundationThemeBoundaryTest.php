@@ -98,8 +98,8 @@ it('keeps admin tooltip dependencies out of public theme assets', function (): v
     $provider = file_get_contents(dirname(__DIR__, 2) . '/src/Providers/FoundationThemeServiceProvider.php');
     $healthCheck = file_get_contents(dirname(__DIR__, 2) . '/src/Health/FoundationThemeHealthCheck.php');
 
-    expect($entrypoint)->not->toContain('alpine-tooltip', 'tippy.js')
-        ->and($config)->not->toContain('alpine-tooltip', 'tippy.js')
+    expect($entrypoint)->not->toContain('alpine-tooltip')->not->toContain('tippy.js')
+        ->and($config)->not->toContain('alpine-tooltip')->not->toContain('tippy.js')
         ->and($provider)->not->toContain('tippy.js')
         ->and($healthCheck)->not->toContain('tippy.js');
 });
@@ -465,8 +465,8 @@ it('ships a stable premium default footer shell', function (): void {
     expect($footer)
         ->toContain('capell-product-footer')
         ->toContain('capell-product-footer__inner')
-        ->toContain("resolveFooterColor('footer_background_color', '#edf2ee')")
-        ->toContain("resolveFooterColor('footer_dark_background_color', '#0b1716')")
+        ->toContain("resolveFooterColor('footer_background_color', '#f5f5f4')")
+        ->toContain("resolveFooterColor('footer_dark_background_color', '#1c1a19')")
         ->toContain("__('capell-theme-foundation::generic.footer')")
         ->toContain('<x-capell::layout.area area="footer" />');
 });
@@ -499,7 +499,7 @@ it('keeps the shared chrome blur desktop-only with an opaque narrow-screen fallb
     expect($chromeStyles)
         ->toMatch('/@supports \(backdrop-filter: blur\(1rem\)\)\s*\{[^}]*\.theme-chrome-nav\s*\{[^}]*backdrop-filter:\s*blur\(8px\);/s')
         ->not->toContain('saturate(')
-        ->toMatch('/@media \(max-width: 767px\)\s*\{\s*\.theme-chrome-nav\s*\{\s*backdrop-filter:\s*none;\s*background:\s*var\(--theme-surface, #fcfffb\);/s');
+        ->toMatch('/@media \(max-width: 767px\)\s*\{\s*\.theme-chrome-nav\s*\{\s*backdrop-filter:\s*none;\s*background:\s*var\(--theme-surface, #fafaf9\);/s');
 });
 
 it('renders shared navigation disclosure for menu items or a complete cta', function (): void {

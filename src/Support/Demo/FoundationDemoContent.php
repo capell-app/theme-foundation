@@ -6,7 +6,9 @@ namespace Capell\FoundationTheme\Support\Demo;
 
 use Capell\Core\Enums\LayoutEnum;
 use Capell\Core\Enums\PageTypeEnum;
+use Capell\Core\Facades\CapellCore;
 use Capell\FoundationTheme\Actions\BuildThemeDemoFormSectionAction;
+use Capell\FoundationTheme\Actions\RemoveUnavailableThemeDemoSectionsAction;
 use Capell\FoundationTheme\Contracts\ProvidesThemeDemoContent;
 use Capell\FoundationTheme\Enums\FoundationSectionWidgetComponentEnum;
 use Capell\FoundationTheme\Support\SearchSwitch;
@@ -22,11 +24,18 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
     private const string SUPPORT_EMAIL = 'hello@fieldoffice.example';
 
     /**
+     * Search is optional. Without it the installer drops the search sections, so links and copy
+     * point at the browsable collection instead of a search box that is not there.
+     */
+    private bool $searchAvailable = true;
+
+    /**
      * @return array<int, ThemeDemoPageDefinition>
      */
     public function definitions(string $themeKey, string $themeName, string $baseUrl): array
     {
         $media = ThemeDemoMedia::groupedForTheme($themeKey);
+        $this->searchAvailable = CapellCore::isPackageAvailable(RemoveUnavailableThemeDemoSectionsAction::PACKAGE_BY_SECTION['search']);
 
         $definitions = [
             $this->homepage($themeKey, $media),
@@ -242,16 +251,20 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
                 'Browse practical guidance for planning, testing, adapting, and caring for community spaces.',
             ),
             renderData: [
-                'summary' => 'A searchable collection of practical notes for teams responsible for shared spaces.',
+                'summary' => $this->searchAvailable
+                    ? 'A searchable collection of practical notes for teams responsible for shared spaces.'
+                    : 'A collection of practical notes for teams responsible for shared spaces.',
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
                 'sections' => [
                     $this->heroSection(
                         eyebrow: 'Field notes',
                         heading: 'Useful notes for shared places',
-                        summary: 'Search by topic or browse the complete collection, from the first walk-through to a useful handover.',
-                        primaryLabel: 'Search the notes',
-                        primaryUrl: '#search',
+                        summary: $this->searchAvailable
+                            ? 'Search by topic or browse the complete collection, from the first walk-through to a useful handover.'
+                            : 'Browse the complete collection, from the first walk-through to a useful handover.',
+                        primaryLabel: $this->searchAvailable ? 'Search the notes' : 'Browse the notes',
+                        primaryUrl: $this->searchAvailable ? '#search' : '#content-listing',
                         secondaryLabel: 'Discuss a project',
                         secondaryUrl: 'theme-' . $themeKey . '-contact',
                         secondaryIsPath: true,
@@ -274,8 +287,8 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
                     $this->ctaSection(
                         heading: 'Need a note we have not written?',
                         summary: 'Send us the question. If a useful answer already exists, we will point you to it.',
-                        primaryLabel: 'Search the notes',
-                        primaryUrl: '#search',
+                        primaryLabel: $this->searchAvailable ? 'Search the notes' : 'Browse the notes',
+                        primaryUrl: $this->searchAvailable ? '#search' : '#content-listing',
                         secondaryLabel: 'Ask Field Office',
                         secondaryUrl: 'theme-' . $themeKey . '-contact',
                         secondaryIsPath: true,
@@ -331,8 +344,8 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
                         summary: 'Find practical guidance for site visits, workshops, prototypes, and handovers.',
                         primaryLabel: 'Browse all field notes',
                         primaryUrl: 'theme-' . $themeKey . '-directory',
-                        secondaryLabel: 'Search the collection',
-                        secondaryUrl: 'theme-' . $themeKey . '-directory#search',
+                        secondaryLabel: $this->searchAvailable ? 'Search the collection' : 'Ask Field Office',
+                        secondaryUrl: $this->searchAvailable ? 'theme-' . $themeKey . '-directory#search' : 'theme-' . $themeKey . '-contact',
                         primaryIsPath: true,
                         secondaryIsPath: true,
                     ),
@@ -394,10 +407,10 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
                     $this->ctaSection(
                         heading: 'Looking for practical guidance first?',
                         summary: 'The field notes cover many of the questions that come up before a project begins.',
-                        primaryLabel: 'Search the field notes',
-                        primaryUrl: 'theme-' . $themeKey . '-directory#search',
-                        secondaryLabel: 'Browse all notes',
-                        secondaryUrl: 'theme-' . $themeKey . '-directory',
+                        primaryLabel: $this->searchAvailable ? 'Search the field notes' : 'Browse the field notes',
+                        primaryUrl: 'theme-' . $themeKey . '-directory' . ($this->searchAvailable ? '#search' : ''),
+                        secondaryLabel: $this->searchAvailable ? 'Browse all notes' : 'Back to the homepage',
+                        secondaryUrl: 'theme-' . $themeKey . ($this->searchAvailable ? '-directory' : ''),
                         primaryIsPath: true,
                         secondaryIsPath: true,
                     ),
@@ -412,21 +425,27 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
         return new ThemeDemoPageDefinition(
             surface: 'empty',
             name: self::BRAND . ' No Results',
-            title: 'No field notes match that search | ' . self::BRAND,
+            title: $this->emptyHeading() . ' | ' . self::BRAND,
             slug: 'theme-' . $themeKey . '-empty',
             content: $this->prose(
-                'No field notes match that search',
-                'Try a broader topic, clear the search, or send us the question directly.',
+                $this->emptyHeading(),
+                $this->searchAvailable
+                    ? 'Try a broader topic, clear the search, or send us the question directly.'
+                    : 'Browse the complete collection, or send us the question directly.',
             ),
             renderData: [
-                'summary' => 'No field notes match that search. Try a broader topic or browse the complete collection.',
+                'summary' => $this->emptyHeading() . '. ' . ($this->searchAvailable
+                    ? 'Try a broader topic or browse the complete collection.'
+                    : 'Browse the complete collection or send us the question.'),
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
                 'sections' => [
                     $this->heroSection(
-                        eyebrow: 'Search results',
-                        heading: 'No field notes match that search',
-                        summary: 'Try a place type, a project stage, or a broader practical question.',
+                        eyebrow: $this->searchAvailable ? 'Search results' : 'Field notes',
+                        heading: $this->emptyHeading(),
+                        summary: $this->searchAvailable
+                            ? 'Try a place type, a project stage, or a broader practical question.'
+                            : 'This topic has no notes yet. The complete collection covers briefs, walk-throughs, workshops, and handovers.',
                         primaryLabel: 'Browse all field notes',
                         primaryUrl: 'theme-' . $themeKey . '-directory',
                         secondaryLabel: 'Back to the homepage',
@@ -455,6 +474,11 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
         );
     }
 
+    private function emptyHeading(): string
+    {
+        return $this->searchAvailable ? 'No field notes match that search' : 'No field notes on this topic yet';
+    }
+
     private function notFound(string $themeKey): ThemeDemoPageDefinition
     {
         return new ThemeDemoPageDefinition(
@@ -464,19 +488,25 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
             slug: 'theme-' . $themeKey . '-404',
             content: $this->prose(
                 'That page could not be found',
-                'The link may be out of date. Search the field notes or return to the homepage.',
+                $this->searchAvailable
+                    ? 'The link may be out of date. Search the field notes or return to the homepage.'
+                    : 'The link may be out of date. Browse the field notes or return to the homepage.',
             ),
             renderData: [
-                'summary' => 'That page may have moved. Search the field notes or return to a familiar starting point.',
+                'summary' => $this->searchAvailable
+                    ? 'That page may have moved. Search the field notes or return to a familiar starting point.'
+                    : 'That page may have moved. Browse the field notes or return to a familiar starting point.',
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
                 'sections' => [
                     $this->heroSection(
                         eyebrow: '404',
                         heading: 'That page could not be found',
-                        summary: 'The link may be out of date. Search the field notes or head back to the homepage.',
-                        primaryLabel: 'Search the field notes',
-                        primaryUrl: 'theme-' . $themeKey . '-directory#search',
+                        summary: $this->searchAvailable
+                            ? 'The link may be out of date. Search the field notes or head back to the homepage.'
+                            : 'The link may be out of date. Browse the field notes or head back to the homepage.',
+                        primaryLabel: $this->searchAvailable ? 'Search the field notes' : 'Browse the field notes',
+                        primaryUrl: 'theme-' . $themeKey . '-directory' . ($this->searchAvailable ? '#search' : ''),
                         secondaryLabel: 'Back to the homepage',
                         secondaryUrl: 'theme-' . $themeKey,
                         primaryIsPath: true,
@@ -538,8 +568,8 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
                         summary: 'Browse practical notes from earlier site visits, workshops, and handovers.',
                         primaryLabel: 'Browse all field notes',
                         primaryUrl: 'theme-' . $themeKey . '-directory',
-                        secondaryLabel: 'Search the notes',
-                        secondaryUrl: 'theme-' . $themeKey . '-directory#search',
+                        secondaryLabel: $this->searchAvailable ? 'Search the notes' : 'Ask Field Office',
+                        secondaryUrl: $this->searchAvailable ? 'theme-' . $themeKey . '-directory#search' : 'theme-' . $themeKey . '-contact',
                         primaryIsPath: true,
                         secondaryIsPath: true,
                     ),

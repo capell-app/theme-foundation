@@ -24,7 +24,7 @@ it('renders bounded real GET navigation without propagating sensitive query valu
         ->and($document->count('//nav//a[@href="/directory?page=499" and @rel="prev"]'))->toBe(1)
         ->and($document->count('//nav//a[@href="/directory?page=501" and @rel="next"]'))->toBe(1)
         ->and($document->count('//nav//a[@href="/directory?page=500" and @aria-current="page"]'))->toBe(1)
-        ->and($html)->not->toContain('opaque', 'secret', 'wire:click');
+        ->and($html)->not->toContain('opaque')->not->toContain('secret')->not->toContain('wire:click');
 })->with(['default' => '', 'grid' => '--grid', 'rows' => '--rows', 'masonry' => '--masonry-safe']);
 
 it('omits navigation when all results fit on one page', function (): void {

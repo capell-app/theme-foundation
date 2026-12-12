@@ -2,11 +2,11 @@
     use Capell\Core\Support\Security\PublicUrlSanitizer;
 @endphp
 <section
-    class="theme-features border-b border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-section-bg)]"
+    class="theme-features border-b border-[var(--foundation-border)] bg-[var(--foundation-section-bg)]"
 >
     <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
         <div class="mb-8 max-w-3xl">
-            <p class="mb-3 text-base font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]">
+            <p class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]">
                 {{ __('capell-theme-foundation::generic.features') }}
             </p>
             <h2
@@ -25,7 +25,7 @@
                     $safeFeatureImage = PublicUrlSanitizer::sanitize($feature['image'] ?? null);
                 @endphp
                 <article
-                    class="overflow-hidden rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-[var(--theme-surface)] dark:bg-[var(--foundation-section-bg)]"
+                    class="overflow-hidden rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--theme-surface)] dark:bg-[var(--foundation-section-bg)]"
                 >
                     @if (! empty($safeFeatureImage))
                         <x-capell::image-source
@@ -41,7 +41,7 @@
 
                     <div class="p-5">
                         @if (! empty($feature['type']))
-                            <p class="mb-3 text-xs font-semibold tracking-[0.12em] text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)] uppercase">
+                            <p class="mb-3 text-xs font-semibold tracking-[0.12em] text-[var(--foundation-muted-fg)] uppercase">
                                 {{ $feature['type'] }}
                             </p>
                         @endif

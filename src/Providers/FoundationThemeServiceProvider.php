@@ -75,6 +75,7 @@ use Capell\FoundationTheme\Support\Media\CapellUrlGenerator;
 use Capell\FoundationTheme\Support\Render\FoundationImageLoadingContributor;
 use Capell\FoundationTheme\Support\Tailwind\TailwindAssetsGenerator;
 use Capell\FoundationTheme\Support\Themes\ActivePresetSectionVariants;
+use Capell\FoundationTheme\Support\Themes\FoundationPresetLooks;
 use Capell\FoundationTheme\Support\Upgrade\MoveHeroEyebrowToKickerUpgradeStep;
 use Capell\FoundationTheme\Support\View\FoundationThemePublicUrlViewComposer;
 use Capell\FoundationTheme\View\Components\Actions as ActionsComponent;
@@ -170,26 +171,27 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
                 new ThemePresetData(
                     key: 'default',
                     name: 'Foundation',
-                    description: 'Balanced neutral defaults with clear hierarchy and quiet content surfaces.',
+                    description: 'Warm neutral greys, Schibsted Grotesk headings over Inter and generous spacing.',
                     previewImage: '/vendor/capell/themes/foundation.webp',
                     values: [
-                        'primaryColor' => '#087765',
-                        'accentColor' => '#0e91b2',
-                        'neutralColor' => '#244c43',
-                        'surfaceColor' => '#f5f7f4',
-                        'foregroundColor' => '#101715',
-                        'headingFont' => 'sora',
+                        'primaryColor' => '#1c1917',
+                        'accentColor' => '#44403c',
+                        'neutralColor' => '#78716c',
+                        'surfaceColor' => '#fafaf9',
+                        'foregroundColor' => '#1c1917',
+                        'headingFont' => 'inter',
                         'bodyFont' => 'inter',
                         'spacing' => 'balanced',
                         'cardStyle' => 'hairline',
                         'layoutPresentation' => 'structured',
                         'motionIntensity' => 'subtle',
                         'mediaTreatment' => 'natural',
-                        'radius' => 'sm',
+                        'radius' => 'md',
                         'headingScale' => 'balanced',
                         'cardDensity' => 'comfortable',
                     ],
                 ),
+                ...FoundationPresetLooks::presets(),
             ],
             includedSections: ['navigation', 'hero', 'features', 'proof', 'content-listing', 'search', 'pagination', 'form', 'contact-split', 'cta', 'footer'],
             assets: ['css' => 'vendor/capell-theme-foundation/theme-foundation.css'],

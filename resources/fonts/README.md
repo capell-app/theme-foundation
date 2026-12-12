@@ -19,6 +19,7 @@ License text for every family. Sources:
 - <https://github.com/google/fonts/tree/main/ofl/manrope>
 - <https://github.com/google/fonts/tree/main/ofl/newsreader>
 - <https://github.com/google/fonts/tree/main/ofl/playfairdisplay>
+- <https://github.com/google/fonts/tree/main/ofl/schibstedgrotesk>
 - <https://github.com/google/fonts/tree/main/ofl/sora>
 - <https://github.com/google/fonts/tree/main/ofl/sourcesans3>
 - <https://github.com/google/fonts/tree/main/ofl/sourceserif4>

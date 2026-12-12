@@ -40,7 +40,7 @@
                 {{ __('capell-theme-foundation::generic.menu') }}
             </summary>
             <div
-                class="absolute end-0 z-30 mt-3 grid min-w-48 gap-3 rounded-md border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] p-4 text-sm text-[var(--foundation-muted-fg)] shadow-xl"
+                class="absolute end-0 z-30 mt-3 grid min-w-48 gap-3 rounded-md border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] p-4 text-sm text-[var(--foundation-muted-fg)] shadow-xl"
             >
                 @foreach ($section->items as $item)
                     @php
@@ -59,7 +59,7 @@
         @if ($section->ctaLabel && $safeCtaUrl)
             <a
                 href="{{ $safeCtaUrl }}"
-                class="hidden rounded-full bg-[var(--theme-primary)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 sm:inline-flex"
+                class="hidden rounded-[var(--foundation-radius)] bg-[var(--foundation-primary-action)] px-4 py-2 text-sm font-medium text-[var(--foundation-primary-action-fg)] transition hover:opacity-90 sm:inline-flex"
             >
                 {{ $section->ctaLabel }}
             </a>

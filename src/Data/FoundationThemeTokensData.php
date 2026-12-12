@@ -65,7 +65,64 @@ final readonly class FoundationThemeTokensData
         public ?string $darkBodyTextColor = null,
         public ?string $darkHeadingTextColor = null,
         public ?string $darkMutedTextColor = null,
+        public ?string $accentColor = null,
+        public ?string $darkAccentColor = null,
+        public ?string $displayFontStack = null,
+        public string $radius = '0.625rem',
+        public string $density = '1.15',
+        /** True when a Foundation preset look is active, so the page shell takes the look's page colour. */
+        public bool $presetLook = false,
     ) {}
+
+    /** Text colour for a filled control: near-black or white, whichever contrasts more with the fill. */
+    public static function readableForeground(string $fill): string
+    {
+        $luminance = self::relativeLuminance($fill);
+
+        if ($luminance === null) {
+            return '#ffffff';
+        }
+
+        $againstWhite = 1.05 / ($luminance + 0.05);
+        $againstInk = ($luminance + 0.05) / (self::relativeLuminance('#1c1917') + 0.05);
+
+        return $againstInk >= $againstWhite ? '#1c1917' : '#ffffff';
+    }
+
+    /** WCAG relative luminance of a #rgb, #rrggbb or rgb(r, g, b) colour, or null for any other value. */
+    public static function relativeLuminance(string $hexColor): ?float
+    {
+        $channels = preg_match('/^rgb\(\s*(\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3})\s*\)$/i', $hexColor, $rgb) === 1
+            ? $rgb[1] . ' ' . $rgb[2] . ' ' . $rgb[3]
+            : self::rgbChannels($hexColor);
+
+        if ($channels === null) {
+            return null;
+        }
+
+        $linear = array_map(static function (string $channel): float {
+            $value = ((int) $channel) / 255;
+
+            return $value <= 0.03928 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+        }, explode(' ', $channels));
+
+        return 0.2126 * $linear[0] + 0.7152 * $linear[1] + 0.0722 * $linear[2];
+    }
+
+    /** Mix a hex colour towards white by the given share (0 to 1), returning #rrggbb. */
+    public static function mixWithWhite(string $hexColor, float $share): string
+    {
+        $channels = self::rgbChannels($hexColor);
+
+        if ($channels === null) {
+            return $hexColor;
+        }
+
+        return '#' . implode('', array_map(
+            static fn (string $channel): string => str_pad(dechex((int) round(((int) $channel) + (255 - (int) $channel) * $share)), 2, '0', STR_PAD_LEFT),
+            explode(' ', $channels),
+        ));
+    }
 
     /** Space-separated RGB channels for a #rgb or #rrggbb colour, the form content typography reads. */
     public static function rgbChannels(?string $hexColor): ?string
@@ -79,5 +136,21 @@ final readonly class FoundationThemeTokensData
             : $matches[1];
 
         return implode(' ', array_map(static fn (string $pair): string => (string) hexdec($pair), str_split($hex, 2)));
+    }
+
+    /** Light-mode colour for buttons, focus and highlights: the chosen accent, else the palette's primary action. */
+    public function lightAccent(): string
+    {
+        return $this->accentColor ?? $this->primaryAction;
+    }
+
+    /** Dark-mode accent: the chosen dark accent, else the light accent lifted towards white, else the palette's. */
+    public function darkAccent(): string
+    {
+        if ($this->darkAccentColor !== null) {
+            return $this->darkAccentColor;
+        }
+
+        return $this->accentColor === null ? $this->darkPrimaryAction : self::mixWithWhite($this->accentColor, 0.45);
     }
 }

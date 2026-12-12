@@ -142,3 +142,12 @@
     src: url('/vendor/capell-theme-foundation/fonts/SourceSans3-Variable.woff2')
         format('woff2');
 }
+
+@font-face {
+    font-display: swap;
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 400 900;
+    src: url('/vendor/capell-theme-foundation/fonts/SchibstedGrotesk-Variable.woff2')
+        format('woff2');
+}

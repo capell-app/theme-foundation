@@ -204,5 +204,5 @@ it('ships form and decision sections with complete accessible interaction stylin
         ->toContain('.theme-faq-search-discovery details[open]')
         ->toContain('.theme-faq-search-discovery summary')
         ->toContain('.theme-pricing-value-spectrum .pricing-spectrum-slider')
-        ->toContain('accent-color: var(--theme-primary)');
+        ->toContain('accent-color: var(--foundation-accent)');
 });

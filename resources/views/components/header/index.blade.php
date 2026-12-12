@@ -155,7 +155,8 @@
             >
                 <a
                     href="{{ $site->siteDomain->url }}"
-                    aria-label="{{ __('capell-frontend::generic.home') }}"
+                    {{-- Only an image logo needs a label: a text logo is the link's name already. --}}
+                    @if ($site->logo || $site->logoInverted) aria-label="{{ __('capell-frontend::generic.home') }}" @endif
                     @if ($usesWireNavigate) @wireNavigate @endif
                     class="capell-product-header__brand-link text-brand hover:text-primary focus:text-primary"
                 >

@@ -67,7 +67,7 @@ it('renders real layout-builder widget content in the main landmark for a layout
         ->toContain(e($pageTitle))
         ->toContain($firstSection)
         ->toContain($secondSection)
-        ->not->toContain('data-capell-editor', 'signed-editor', '$__blaze');
+        ->not->toContain('data-capell-editor')->not->toContain('signed-editor')->not->toContain('$__blaze');
 
     get($pageUrl->full_url)->assertOk()
         ->assertSee($firstSection)

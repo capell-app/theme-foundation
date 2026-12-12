@@ -316,7 +316,7 @@ it('keeps the Foundation font bundle local, licensed, and WOFF2-only', function 
 
     preg_match_all('/@font-face\s*\{([^}]*)\}/is', $fontStylesheet, $matches);
 
-    expect($matches[1])->toHaveCount(15)
+    expect($matches[1])->toHaveCount(16)
         ->and($themeStylesheet)->toContain("@import './fonts.css';");
 
     $directory = sys_get_temp_dir() . '/foundation-fonts-' . bin2hex(random_bytes(8));
@@ -330,7 +330,7 @@ it('keeps the Foundation font bundle local, licensed, and WOFF2-only', function 
             expect($published)->toBeFile()
                 ->and(hash_file('sha256', $published))->toBe(hash_file('sha256', $fontFile));
         }
-        expect(glob($directory . '/vendor/capell-theme-foundation/fonts/licenses/*.txt') ?: [])->toHaveCount(13);
+        expect(glob($directory . '/vendor/capell-theme-foundation/fonts/licenses/*.txt') ?: [])->toHaveCount(14);
     } finally {
         app()->usePublicPath($previousPublicPath);
         File::deleteDirectory($directory);
@@ -353,6 +353,6 @@ it('keeps the Foundation font bundle local, licensed, and WOFF2-only', function 
         $fontFiles[] = $fontFile;
     }
 
-    expect(array_unique($fontFiles))->toHaveCount(15)
-        ->and(glob($packageRoot . '/resources/fonts/licenses/*.txt') ?: [])->toHaveCount(13);
+    expect(array_unique($fontFiles))->toHaveCount(16)
+        ->and(glob($packageRoot . '/resources/fonts/licenses/*.txt') ?: [])->toHaveCount(14);
 });

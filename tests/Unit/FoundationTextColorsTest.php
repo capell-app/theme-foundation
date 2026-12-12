@@ -60,15 +60,16 @@ it('applies chosen light and dark text colours to the theme and to content typog
         ->and(textColorValue($css, '.dark:root', '--color-muted'))->toBe('170 187 204');
 });
 
-it('keeps the derived text colours when none are chosen or a value is not a hex colour', function (array $colors): void {
+it('keeps the default text colours when none are chosen or a value is not a hex colour', function (array $colors): void {
     $css = textColorTokenDeclarations($colors);
 
-    expect(textColorValue($css, ':root', '--foundation-body-fg'))->toBe('color-mix(in srgb, var(--color-brand) 82%, #111827)')
-        ->and(textColorValue($css, ':root', '--foundation-heading-fg'))->toBe('color-mix(in srgb, var(--color-brand) 92%, #020617)')
-        ->and($css->where('selector', ':root:root:not(.dark)')->all())->toBe([])
-        ->and(textColorValue($css, '.dark:root', '--color-heading'))->toBe('248 250 252')
-        ->and(textColorValue($css, '.dark:root', '--color-base'))->toBe('248 250 252')
-        ->and(textColorValue($css, '.dark:root', '--color-muted'))->toBe('203 213 225');
+    expect(textColorValue($css, ':root', '--foundation-body-fg'))->toBe('#44403c')
+        ->and(textColorValue($css, ':root', '--foundation-heading-fg'))->toBe('#1c1917')
+        ->and(textColorValue($css, ':root:root:not(.dark)', '--color-base'))->toBe('68 64 60')
+        ->and(textColorValue($css, ':root:root:not(.dark)', '--color-heading'))->toBe('28 25 23')
+        ->and(textColorValue($css, '.dark:root', '--color-heading'))->toBe('245 245 244')
+        ->and(textColorValue($css, '.dark:root', '--color-base'))->toBe('214 211 209')
+        ->and(textColorValue($css, '.dark:root', '--color-muted'))->toBe('168 162 158');
 })->with([
     'nothing chosen' => [[]],
     'unsafe or non-hex values' => [[
@@ -83,7 +84,7 @@ it('keeps dark body text at its default when only the dark heading colour is cho
     $css = textColorTokenDeclarations(['dark_heading_text_color' => '#fbbf24']);
 
     expect(textColorValue($css, '.dark:root', '--color-heading'))->toBe('251 191 36')
-        ->and(textColorValue($css, '.dark:root', '--color-base'))->toBe('248 250 252');
+        ->and(textColorValue($css, '.dark:root', '--color-base'))->toBe('214 211 209');
 });
 
 it('adds the text colour settings empty without overwriting saved choices', function (): void {

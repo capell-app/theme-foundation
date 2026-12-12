@@ -12,7 +12,7 @@
         class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.6fr)] lg:py-16"
     >
         <div>
-            <p class="mb-3 text-base font-semibold text-[var(--theme-primary)] dark:text-[var(--foundation-primary-action)]">
+            <p class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]">
                 {{ __('capell-theme-foundation::generic.contact') }}
             </p>
             <h2
@@ -52,7 +52,7 @@
         <aside class="grid content-start gap-5">
             @if ($addressLines !== [])
                 <address
-                    class="rounded-[var(--theme-radius-value)] border border-[var(--foundation-border)] bg-white dark:bg-[var(--foundation-card-bg)] p-6 text-sm leading-7 text-[var(--foundation-muted-fg)] not-italic"
+                    class="rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] p-6 text-sm leading-7 text-[var(--foundation-muted-fg)] not-italic"
                 >
                     @foreach ($addressLines as $line)
                         <div>{{ $line }}</div>

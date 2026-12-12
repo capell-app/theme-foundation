@@ -38,6 +38,24 @@ it('registers both theme generators under their own names', function (): void {
         ->and($commands['capell:make-foundation-theme'] ?? null)->toBeInstanceOf(MakeFoundationThemeCommand::class);
 });
 
+it('keeps the monorepo theme catalogue commands out of artisan list and points to the Core command', function (): void {
+    $this->artisan('list', ['namespace' => 'capell'])
+        ->expectsOutputToContain('capell:make:theme')
+        ->doesntExpectOutputToContain('capell:make-foundation-theme')
+        ->doesntExpectOutputToContain('capell:validate-themes')
+        ->assertSuccessful();
+
+    $this->artisan('capell:make-foundation-theme', [
+        'slug' => 'Not A Slug!',
+        '--name' => 'Broken',
+        '--tier' => 'premium',
+        '--family' => 'service-business',
+        '--path' => $this->scaffoldBasePath,
+    ])
+        ->expectsOutputToContain('For a theme in a site, run capell:make:theme.')
+        ->assertFailed();
+});
+
 it('scaffolds a catalogue theme through its distinct Artisan command', function (): void {
     $this->artisan('capell:make-foundation-theme', [
         'slug' => 'business',

@@ -67,7 +67,7 @@ it('loads the prepared Foundation enquiry through the real HTTP Livewire endpoin
         $xpath = new DOMXPath($document);
         expect($xpath->query('//form[.//input[@name="name"] and .//input[@name="email"] and .//textarea[@name="message"]]'))->toHaveCount(1)
             ->and($xpath->query('//*[contains(@class, "capell-form-element__fallback")]'))->toHaveCount(0)
-            ->and($html)->not->toContain('data-capell-editor', 'signed-editor', 'fixture');
+            ->and($html)->not->toContain('data-capell-editor')->not->toContain('signed-editor')->not->toContain('fixture');
     } finally {
         foreach ($previousEnvironment as $name => $value) {
             putenv($value === false ? $name : $name . '=' . $value);

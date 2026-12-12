@@ -27,7 +27,7 @@
                     $safeItemImage = PublicUrlSanitizer::sanitize($item['image'] ?? null);
                 @endphp
                 <figure
-                    class="overflow-hidden rounded-[var(--theme-radius-value)] border border-white/10 bg-white/[0.04]"
+                    class="overflow-hidden rounded-[var(--foundation-radius-lg)] border border-white/10 bg-white/[0.04]"
                 >
                     @if (! empty($safeItemImage))
                         <x-capell::image-source

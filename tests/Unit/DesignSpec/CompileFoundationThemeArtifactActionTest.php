@@ -37,7 +37,7 @@ it('compiles byte-identical ordinary theme artifacts for identical canonical inp
         ->and($first->artifactBytes)->toBe($second->artifactBytes)
         ->and($first->artifactSha256)->toBe($second->artifactSha256)
         ->and($first->contentSha256)->toBe($second->contentSha256)
-        ->and($first->artifactSha256)->toBe('15dd28d9ec51a5b546da904d2afdccd0fe2e423f42defa41cf08ba5e00285ec7');
+        ->and($first->artifactSha256)->toBe('214e95bedb5b2c93bceeb7c66e9d808c49971cc75ca27f4ffa2cc8ec52eff8c6');
 });
 
 it('emits only reviewed allowlisted package paths and server-owned asset selections', function (): void {
@@ -104,4 +104,14 @@ it('round trips the complete closed artifact through its validator', function ()
         ->and($validated->contentSha256)->toBe($compiled->contentSha256)
         ->and($validated->designSpecSha256)->toBe($compiled->designSpecSha256)
         ->and($validated->files)->toHaveCount(6);
+});
+
+it('writes density as a multiplier and radius as a length, the forms blocks calculate with', function (): void {
+    $css = compiledThemeFilesByPath()['resources/css/design-tokens.css']->contents;
+
+    // The canonical fixture chooses comfortable density and medium radius.
+    expect($css)->toContain('--capell-density:1;')
+        ->toContain('--capell-radius:0.625rem;')
+        ->not->toContain('--capell-density:comfortable')
+        ->not->toContain('--capell-radius:medium');
 });

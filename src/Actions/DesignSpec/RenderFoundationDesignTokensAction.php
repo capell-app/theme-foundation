@@ -16,14 +16,26 @@ final class RenderFoundationDesignTokensAction
     use AsFake;
     use AsObject;
 
+    /** Public token contract: density is a unitless multiplier blocks scale spacing by. */
+    public const array DENSITY_VALUES = ['compact' => '0.85', 'comfortable' => '1', 'spacious' => '1.15'];
+
+    /** Public token contract: radius is a length blocks use directly. */
+    public const array RADIUS_VALUES = ['none' => '0rem', 'small' => '0.375rem', 'medium' => '0.625rem', 'large' => '1rem'];
+
     public function handle(DesignSpecData $specification): string
     {
         return ":root{\n" . $this->colorTokens($specification->palette->light)
             . "  --capell-container:{$specification->layout->container};\n"
-            . "  --capell-density:{$specification->layout->density};\n"
+            . "  --capell-density:{$this->contractValue(self::DENSITY_VALUES, $specification->layout->density)};\n"
             . "  --capell-spacing:{$specification->layout->spacing};\n"
-            . "  --capell-radius:{$specification->layout->radius};\n"
+            . "  --capell-radius:{$this->contractValue(self::RADIUS_VALUES, $specification->layout->radius)};\n"
             . "}\n.dark{\n" . $this->colorTokens($specification->palette->dark) . "}\n";
+    }
+
+    /** @param array<string, string> $values */
+    private function contractValue(array $values, string $choice): string
+    {
+        return $values[$choice] ?? throw new LogicException("Unknown DesignSpec layout choice [{$choice}].");
     }
 
     private function colorTokens(DesignSpecColorModeData $colors): string

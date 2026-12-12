@@ -11,5 +11,5 @@ it('renders logical asset component keys through the registered renderer', funct
     ]);
 
     expect($html)->toContain('Prepared asset 1', 'Prepared asset 2')
-        ->not->toContain('fixture.asset', 'asset_type');
+        ->not->toContain('fixture.asset')->not->toContain('asset_type');
 })->with(['index', 'widgets']);

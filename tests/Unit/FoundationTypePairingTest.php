@@ -45,15 +45,16 @@ it('emits the chosen pairing as font stacks that outrank the brand profile', fun
         ->toContain('--foundation-statement-size: ' . FoundationThemeSettings::HEADING_SCALE_OPTIONS['expressive']['statement'] . ';');
 });
 
-it('leaves the brand profile fonts alone when no pairing is chosen', function (?string $pairing): void {
+it('leaves the brand profile fonts alone when neither a pairing nor a display font is chosen', function (?string $pairing): void {
     $settings = new FoundationThemeSettings;
     $settings->type_pairing = $pairing;
+    $settings->display_font = null;
 
     $html = typePairingHead($settings);
 
     expect($html)
-        ->not->toContain('--theme-heading-font')
-        ->not->toContain('--theme-body-font')
+        ->not->toContain('--theme-heading-font: ')
+        ->not->toContain('--theme-body-font: ')
         ->toContain('--foundation-heading-tracking: ' . FoundationThemeSettings::DEFAULT_HEADING_TRACKING . ';');
 })->with([
     'no pairing' => [null],
@@ -64,7 +65,7 @@ it('emits default tokens when settings cannot be resolved', function (): void {
     $html = typePairingHead(null);
 
     expect($html)
-        ->not->toContain('--theme-heading-font')
+        ->not->toContain('--theme-heading-font: ')
         ->toContain('--foundation-statement-size: ' . FoundationThemeSettings::HEADING_SCALE_OPTIONS['balanced']['statement'] . ';');
 });
 
