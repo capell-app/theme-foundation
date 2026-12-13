@@ -8,6 +8,7 @@ use Capell\Core\Contracts\RegistersTailwindAssets;
 use Capell\Core\Data\VendorAssetData;
 use Capell\Core\Enums\VendorAssetEnum;
 use Capell\Core\Facades\CapellCore;
+use Capell\Core\Support\Packages\PackageInstallRoot;
 use Capell\Core\Support\Tailwind\TailwindAssetsRegistry;
 use Capell\FoundationTheme\Actions\ResolveFoundationThemeTokensAction;
 use Capell\Frontend\Support\Tailwind\TailwindAssetsGenerator as FrontendTailwindAssetsGenerator;
@@ -16,6 +17,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
+use Override;
 use Symfony\Component\Filesystem\Path;
 use Throwable;
 
@@ -45,6 +47,7 @@ class TailwindAssetsGenerator extends FrontendTailwindAssetsGenerator
     public function __construct(private readonly Filesystem $files) {}
 
     /** Build and return the aggregated registry without writing files, using the default theme for colors. */
+    #[Override]
     public function collect(): TailwindAssetsRegistry
     {
         $targetPath = $this->targetPath();
@@ -62,6 +65,7 @@ class TailwindAssetsGenerator extends FrontendTailwindAssetsGenerator
      *
      * @return array<string>
      */
+    #[Override]
     public function generate(?string $absoluteBaseTargetPath = null): array
     {
         $baseTargetPath = $this->targetPath($absoluteBaseTargetPath);
@@ -71,7 +75,7 @@ class TailwindAssetsGenerator extends FrontendTailwindAssetsGenerator
         $paths = [$baseTargetPath];
 
         if ($this->shouldSplitThemeCss()) {
-            $paths = [...$paths, ...$this->generateThemeCssFiles($baseTargetPath)];
+            return [...$paths, ...$this->generateThemeCssFiles()];
         }
 
         return $paths;
@@ -93,7 +97,7 @@ class TailwindAssetsGenerator extends FrontendTailwindAssetsGenerator
         $directories = [dirname($baseTargetPath)];
 
         if ($this->shouldSplitThemeCss()) {
-            $directories[] = dirname($this->themeCssTargetPath('theme', $baseTargetPath));
+            $directories[] = dirname($this->themeCssTargetPath('theme'));
         }
 
         foreach ($directories as $directory) {
@@ -132,12 +136,11 @@ class TailwindAssetsGenerator extends FrontendTailwindAssetsGenerator
     /**
      * @return array<string>
      */
-    private function generateThemeCssFiles(string $baseTargetPath): array
+    private function generateThemeCssFiles(): array
     {
         $paths = [];
-
-        foreach ($this->themeCssImportsByKey($baseTargetPath) as $themeKey => $imports) {
-            $targetPath = $this->themeCssTargetPath($themeKey, $baseTargetPath);
+        foreach ($this->themeCssImportsByKey() as $themeKey => $imports) {
+            $targetPath = $this->themeCssTargetPath($themeKey);
 
             $registry = new TailwindAssetsRegistry;
 
@@ -160,12 +163,11 @@ class TailwindAssetsGenerator extends FrontendTailwindAssetsGenerator
     /**
      * @return array<string, array<int, string>>
      */
-    private function themeCssImportsByKey(string $baseTargetPath): array
+    private function themeCssImportsByKey(): array
     {
         $grouped = [];
-
         $this->installedVendorAssetsForType(VendorAssetEnum::TailwindImport)
-            ->each(function (VendorAssetData $asset) use ($baseTargetPath, &$grouped): void {
+            ->each(function (VendorAssetData $asset) use (&$grouped): void {
                 $themeKey = $this->themeCssConditionKey($asset);
 
                 if ($themeKey === null) {
@@ -178,7 +180,7 @@ class TailwindAssetsGenerator extends FrontendTailwindAssetsGenerator
                     return;
                 }
 
-                $themeTargetPath = $this->themeCssTargetPath($themeKey, $baseTargetPath);
+                $themeTargetPath = $this->themeCssTargetPath($themeKey);
 
                 $resolved = $this->isNodeModuleImport($import, $asset)
                     ? $import
@@ -205,7 +207,7 @@ class TailwindAssetsGenerator extends FrontendTailwindAssetsGenerator
         return $key !== '' ? $key : null;
     }
 
-    private function themeCssTargetPath(string $themeKey, string $baseTargetPath): string
+    private function themeCssTargetPath(string $themeKey): string
     {
         $directory = config('capell-theme-foundation.tailwind.theme_css_output_directory', 'resources/css/capell/themes');
         $directory = is_string($directory) && $directory !== '' ? $directory : 'resources/css/capell/themes';
@@ -574,12 +576,7 @@ class TailwindAssetsGenerator extends FrontendTailwindAssetsGenerator
 
     private function resolveVendorPackageAbsolute(string $packageName, string $relativePackagePath): string
     {
-        $inner = ltrim($relativePackagePath, '/');
-
-        // Build absolute path pointing into application vendor directory using composer package name
-        $absolute = rtrim(base_path(''), '/') . '/vendor/' . $packageName . '/' . $inner;
-
-        return $absolute;
+        return PackageInstallRoot::absolute($packageName) . '/' . ltrim($relativePackagePath, '/');
     }
 
     /** @return Collection<int, VendorAssetData> */
