@@ -12,21 +12,21 @@ it('lists each image once in a borrowing pool', function (): void {
 });
 
 it('hands successive windows disjoint photographs', function (): void {
-    $first = ThemeDemoMedia::window('onepage', 1, 3)['listing'];
-    $second = ThemeDemoMedia::window('onepage', 4, 3)['listing'];
+    $first = ThemeDemoMedia::window('platform', 1, 3)['listing'];
+    $second = ThemeDemoMedia::window('platform', 4, 3)['listing'];
 
     expect($first)->toHaveCount(3)
         ->and(array_intersect($first, $second))->toBe([])
-        ->and(ThemeDemoMedia::window('onepage', 1, 3)['hero'])->toBe($first);
+        ->and(ThemeDemoMedia::window('platform', 1, 3)['hero'])->toBe($first);
 });
 
 it('keeps other themes on their own pool when windows borrow photography', function (): void {
-    expect(ThemeDemoMedia::groupedForTheme('bistro'))->toBe(ThemeDemoMedia::groupedForTheme('bistro'))
-        ->and(ThemeDemoMedia::distinctPool('bistro'))->toHaveCount(6);
+    expect(ThemeDemoMedia::groupedForTheme('business'))->toBe(ThemeDemoMedia::groupedForTheme('business'))
+        ->and(ThemeDemoMedia::distinctPool('business'))->toHaveCount(10);
 });
 
 it('serves every pool image from the site origin', function (): void {
-    $themes = ['agency', 'bistro', 'brutalist', 'business', 'catalogue', 'default', 'directory', 'events', 'knowledge', 'liquid-glass', 'magazine', 'onepage', 'paperdesk', 'portfolio', 'saas', 'submissions'];
+    $themes = ['blog', 'business', 'default', 'knowledge', 'platform'];
 
     foreach ($themes as $theme) {
         foreach (array_merge(ThemeDemoMedia::distinctPool($theme), ThemeDemoMedia::forTheme($theme)) as $url) {

@@ -31,12 +31,6 @@ it('keeps theme CSS free of new physical inline-axis properties (RTL logical-pro
     $physicalPattern = '/(?<!-)\b(margin|padding|border)-(left|right)\b\s*:|(?<!-)\btext-align\s*:\s*(left|right)\b|^\s*(left|right)\s*:/m';
 
     $allowlist = [
-        // theme-showreel & theme-editorial: CSS-triangle
-        // play glyphs — direction-fixed by icon convention, not text flow.
-        'border-left: 0.85rem solid var(--mva-ink);',
-        'margin-left: 0.25rem;',
-        'border-left: 0.62rem solid #f6f3ec;',
-        'margin-left: 0.12rem;',
         // theme-foundation: billing-toggle-dot's paired "off" state lives
         // in Blade/Tailwind utilities outside this CSS file; deferred
         // pending that verification, not an oversight.

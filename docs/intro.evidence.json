@@ -41,23 +41,6 @@
         ]
     },
     {
-        "claim": "Developers get a command that moves sites off a retired theme onto its replacement.",
-        "evidence": [
-            "src/Console/Commands/MigrateThemeCommand.php",
-            "src/Support/Themes/RetiredThemeSuccessors.php",
-            "src/Actions/MigrateSitesToThemeAction.php"
-        ]
-    },
-    {
-        "claim": "It shows a preview first and writes a report that can undo the move, though custom CSS, hero media and differing theme settings are not carried over.",
-        "evidence": [
-            "src/Console/Commands/MigrateThemeCommand.php",
-            "src/Actions/MigrateSitesToThemeAction.php",
-            "src/Actions/RollbackThemeMigrationAction.php",
-            "src/Actions/PlanThemeMigrationAction.php"
-        ]
-    },
-    {
         "claim": "The dark version is a warm near-black page with light buttons.",
         "evidence": [
             "src/Actions/ResolveFoundationThemeTokensAction.php",

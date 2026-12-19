@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Blade;
 const FOUNDATION_PUBLIC_TOKENS = [
     '--capell-surface', '--capell-surface-muted', '--capell-line', '--capell-ink', '--capell-ink-muted',
     '--capell-accent', '--capell-accent-ink', '--capell-radius', '--capell-font-display', '--capell-density',
+    '--capell-font-body', '--capell-measure', '--capell-shadow', '--capell-heading-tracking',
 ];
 
 const FOUNDATION_LOOK_PRESETS = [
@@ -50,6 +51,9 @@ function foundationSchemeProperties(FoundationThemeTokensData $tokens, string $s
             }
         }
     }
+
+    // The brand profile, not Foundation's head tokens, supplies the body face a look or setting does not name.
+    $properties['--theme-body-font'] ??= "'Inter', system-ui, sans-serif";
 
     $resolve = static function (string $value) use (&$resolve, $properties): string {
         return (string) preg_replace_callback(
@@ -101,7 +105,7 @@ it('registers the eight looks as Foundation Theme Studio presets', function (): 
         ->and($presets->pluck('description')->filter(fn (mixed $description): bool => ! is_string($description) || trim($description) === '')->all())->toBe([]);
 });
 
-it('sets all ten public tokens in light and dark for every look, away from the default where the look needs it', function (string $presetKey, string $scheme): void {
+it('sets all fourteen public tokens in light and dark for every look, away from the default where the look needs it', function (string $presetKey, string $scheme): void {
     $defaults = new FoundationThemeSettings(foundationLookSettingDefaults());
     $default = foundationSchemeProperties(ResolveFoundationThemeTokensAction::run(settings: $defaults, presetKey: 'default'), $scheme);
     $look = foundationSchemeProperties(ResolveFoundationThemeTokensAction::run(resolveSettings: false, presetKey: $presetKey), $scheme);
@@ -127,7 +131,24 @@ it('sets all ten public tokens in light and dark for every look, away from the d
     if ($presetKey === 'terminal') {
         expect($look['--capell-font-display'])->toContain('monospace');
     }
+
+    // Elevation reads poorly on dark surfaces, so no look carries a shadow into the dark scheme.
+    if ($scheme === 'dark') {
+        expect($look['--capell-shadow'])->toBe('none');
+    }
 })->with(array_keys(FOUNDATION_LOOK_PRESETS))->with(['light', 'dark']);
+
+it('sets reading width, elevation and heading tracking only for the looks that need them', function (): void {
+    $light = static fn (string $presetKey): array => foundationSchemeProperties(ResolveFoundationThemeTokensAction::run(resolveSettings: false, presetKey: $presetKey), 'light');
+
+    expect($light('zine')['--capell-shadow'])->toBe(FoundationThemeSettings::SHADOW_OPTIONS['crisp'])
+        ->and($light('terminal')['--capell-shadow'])->toBe('none')
+        ->and($light('terminal')['--capell-heading-tracking'])->toBe('0em')
+        ->and($light('edition')['--capell-measure'])->toBe(FoundationThemeSettings::MEASURE_OPTIONS['narrow'])
+        ->and($light('edition')['--capell-font-body'])->toContain('Newsreader')
+        ->and($light('studio')['--capell-measure'])->toBe(FoundationThemeSettings::MEASURE_OPTIONS['standard'])
+        ->and($light('studio')['--capell-shadow'])->toBe(FoundationThemeSettings::SHADOW_OPTIONS['soft']);
+});
 
 it('meets every contrast pair Foundation declares for every look in both schemes', function (string $presetKey, string $scheme): void {
     $document = foundationThemeJsonObjectDocument((string) file_get_contents(dirname(__DIR__, 2) . '/contrast-pairs.json'));

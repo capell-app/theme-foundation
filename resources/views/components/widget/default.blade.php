@@ -64,7 +64,7 @@ $theme = Frontend::theme();
             <x-capell::actions
                 class="mt-4"
                 :actions="$widget->getMeta('actions')"
-                :align="$align"
+                :align="$align ?? 'start'"
             />
         @endif
     </div>

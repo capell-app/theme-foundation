@@ -149,7 +149,9 @@ it('discovers every child theme definition', function (): void {
     // 28 -> 27 on 2026-08-31: PR #782 retired the Photography theme into Brutalist's
     // `magazine-masthead` preset, leaving 28 theme packages of which 27 are child themes
     // (theme-foundation itself ships no child definition).
-    expect(identityControlThemeDefinitions())->toHaveCount(27);
+    // 27 -> 4 on 2026-12-10: the range was cut to Foundation plus Blog, Business,
+    // Knowledge and Platform.
+    expect(identityControlThemeDefinitions())->toHaveCount(4);
 });
 
 it('gives every child theme at least one configurable control', function (): void {

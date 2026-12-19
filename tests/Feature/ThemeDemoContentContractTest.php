@@ -51,22 +51,10 @@ const FLEET_DEMO_CONTRACT_EXCLUSIONS = [
  *
  * @var list<string>
  */
-const FLEET_FORM_BUILDER_THEMES = [
-    'foundation',
-    'agency',
-    'almanac',
-    'brutalist',
-    'catalogue',
-    'directory',
-    'knowledge',
-    'onepage',
-    'portfolio',
-    'showreel',
-    'submissions',
-];
+const FLEET_FORM_BUILDER_THEMES = ['foundation', 'knowledge'];
 
 /** @var list<string> */
-const SEARCH_LED_RESULTS_THEMES = ['curated', 'directory', 'knowledge', 'catalogue', 'almanac'];
+const SEARCH_LED_RESULTS_THEMES = ['knowledge'];
 
 /**
  * The demo content provider FQCN for a theme slug.
@@ -237,14 +225,7 @@ it('search-led themes separate curated landing content from dedicated results', 
         ->and($results->layout)->toBe(LayoutEnum::Results)
         ->and($resultsListingWidgets)->not->toBeEmpty();
 
-    if ($slug === 'directory') {
-        // Directory deliberately ships a populated creator results fixture.
-        $items = $resultsListingWidgets->pluck('args.3.items')->flatten(1);
-        expect($items->pluck('title')->all())->toBe(['Aria Wells', 'Mira Sol', 'Devon Park Studio', 'Jonas Reff', 'Lena Okafor'])
-            ->and($items->pluck('url')->unique()->values()->all())->toBe(['/theme-directory-detail']);
-    } else {
-        expect($resultsListingWidgets->every(static fn (array $widget): bool => data_get($widget, 'args.3.items') === []))->toBeTrue();
-    }
+    expect($resultsListingWidgets->every(static fn (array $widget): bool => data_get($widget, 'args.3.items') === []))->toBeTrue();
 })->with(collect(SEARCH_LED_RESULTS_THEMES)->mapWithKeys(
     static fn (string $slug): array => [$slug => [$slug]],
 )->all());

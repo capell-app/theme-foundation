@@ -16,10 +16,9 @@ require_once dirname(__DIR__, 4) . '/tests/Packages/Support/ThemeLayoutNativeSup
 
 dataset('footer widget rendering seams', [
     'Foundation fallback chrome' => ['default'],
-    'Agency legacy footer section' => ['agency'],
-    'Folio Foundation fallback chrome' => ['folio'],
-    'Grounds custom footer chrome' => ['grounds'],
-    'Switchboard custom footer chrome' => ['switchboard'],
+    'Blog legacy footer section' => ['blog'],
+    'Knowledge custom footer chrome' => ['knowledge'],
+    'Platform custom footer chrome' => ['platform'],
 ]);
 
 it('renders a stored footer-area widget through each footer seam on a real public route', function (string $themeKey): void {
@@ -97,7 +96,7 @@ it('renders a stored footer-area widget through each footer seam on a real publi
     }
     $footerContainerOffset = strpos($html, 'id="layout-container-4a6022fe62353cad"');
 
-    // Themes may emit `<footer>` page furniture inside content (folio spreads do),
+    // Themes may emit `<footer>` page furniture inside content,
     // so anchor on the footer element that actually wraps the layout container.
     $footerOffset = is_int($footerContainerOffset)
         ? strrpos(substr($html, 0, $footerContainerOffset), '<footer')

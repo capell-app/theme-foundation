@@ -18,10 +18,7 @@ declare(strict_types=1);
 function themeCatalogueViolationsExcludingKnownScreenshotSurfaceGap(string $themeKey, array $violations): array
 {
     $themesPendingScreenshotSurfaceCapture = [
-        'default', 'directory', 'magazine', 'catalogue',
-        'curated', 'agency', 'awards', 'editorial', 'saas',
-        'events', 'platform', 'brutalist', 'onepage', 'portfolio',
-        'showreel', 'minimalist', 'submissions',
+        'default', 'platform',
     ];
 
     if (! in_array($themeKey, $themesPendingScreenshotSurfaceCapture, true)) {

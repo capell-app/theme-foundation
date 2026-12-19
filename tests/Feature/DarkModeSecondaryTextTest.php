@@ -112,7 +112,7 @@ function darkFoundationRgb(string $value, array $tokens): array
 
 it('pairs widget card text with a readable dark surface, including showcase cards', function (string $widget, string $selector): void {
     $tokens = darkFoundationWidgetTokens();
-    $css = (string) file_get_contents(dirname(__DIR__, 3) . '/widget-' . $widget . '/resources/dist/widget.css');
+    $css = (string) file_get_contents(dirname(__DIR__, 3) . '/extra-widgets/resources/modules/' . $widget . '/dist/widget.css');
     $card = darkFoundationCssDeclarations($css, $selector);
     $background = darkFoundationRgb($card['background'], $tokens);
     $typography = (string) file_get_contents(dirname(__DIR__, 4) . '/vendor/capell-app/frontend/resources/css/base/typography.css');
@@ -132,7 +132,7 @@ it('pairs widget card text with a readable dark surface, including showcase card
 
 it('keeps text links readable when widget cards switch to dark surfaces', function (string $widget, string $cardSelector, string $linkSelector): void {
     $tokens = darkFoundationWidgetTokens();
-    $css = (string) file_get_contents(dirname(__DIR__, 3) . '/widget-' . $widget . '/resources/dist/widget.css');
+    $css = (string) file_get_contents(dirname(__DIR__, 3) . '/extra-widgets/resources/modules/' . $widget . '/dist/widget.css');
     $card = darkFoundationCssDeclarations($css, $cardSelector);
     $typography = (string) file_get_contents(dirname(__DIR__, 4) . '/vendor/capell-app/frontend/resources/css/base/typography.css');
     $link = [...darkFoundationCssDeclarations($typography, '.content-component :where(a)'), ...darkFoundationCssDeclarations($css, $linkSelector)];
@@ -147,7 +147,7 @@ it('keeps text links readable when widget cards switch to dark surfaces', functi
 it('gives chart patterns non-text contrast on the page and revealed dark surfaces', function (): void {
     $tokens = darkFoundationWidgetTokens();
     $root = dirname(__DIR__, 3);
-    $css = (string) file_get_contents($root . '/widget-data-chart/resources/dist/widget.css');
+    $css = (string) file_get_contents($root . '/extra-widgets/resources/modules/data-chart/dist/widget.css');
     $chart = darkFoundationCssDeclarations($css, '.capell-data-chart svg');
     $foreground = darkFoundationRgb($chart['color'], $tokens);
     $svg = DataChartRenderData::from([
@@ -170,7 +170,7 @@ it('gives chart patterns non-text contrast on the page and revealed dark surface
 
 it('pairs widget action text and backgrounds with contrast on dark cards', function (string $widget, string $selector): void {
     $tokens = darkFoundationWidgetTokens();
-    $css = (string) file_get_contents(dirname(__DIR__, 3) . '/widget-' . $widget . '/resources/dist/widget.css');
+    $css = (string) file_get_contents(dirname(__DIR__, 3) . '/extra-widgets/resources/modules/' . $widget . '/dist/widget.css');
     $action = darkFoundationCssDeclarations($css, $selector);
     $background = darkFoundationRgb($action['background'], $tokens);
     $foreground = darkFoundationRgb($action['color'], $tokens);

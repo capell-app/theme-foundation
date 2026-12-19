@@ -62,13 +62,13 @@ it('contributes the active split theme stylesheet', function (): void {
     $filesystem = resolve(Filesystem::class);
     $directory = storage_path('framework/testing/capell-theme-foundation-split-' . uniqid());
     $filesystem->ensureDirectoryExists($directory);
-    $filesystem->put($directory . '/showreel.css', '.showreel {}');
+    $filesystem->put($directory . '/blog.css', '.blog {}');
 
     config()->set('capell-theme-foundation.tailwind.split_theme_css', true);
     config()->set('capell-theme-foundation.tailwind.theme_css_output_directory', $directory);
 
     try {
-        $theme = Theme::factory()->create(['key' => 'showreel']);
+        $theme = Theme::factory()->create(['key' => 'blog']);
         $context = new FrontendResourceContextData(
             null,
             null,
@@ -80,7 +80,7 @@ it('contributes the active split theme stylesheet', function (): void {
         $resources = resolve(FoundationThemeAssetContributor::class)->resources($context);
 
         expect(collect($resources)->pluck('resource.handle')->all())
-            ->toContain('capell-app/theme-foundation:theme-showreel');
+            ->toContain('capell-app/theme-foundation:theme-blog');
     } finally {
         $filesystem->deleteDirectory($directory);
     }
@@ -90,8 +90,8 @@ it('uses the current preview stylesheet when the contributor outlives a syntheti
     $filesystem = resolve(Filesystem::class);
     $directory = storage_path('framework/testing/capell-theme-foundation-preview-' . uniqid());
     $filesystem->ensureDirectoryExists($directory);
-    $filesystem->put($directory . '/brutalist.css', '.brutalist {}');
-    $filesystem->put($directory . '/showreel.css', '.showreel {}');
+    $filesystem->put($directory . '/platform.css', '.platform {}');
+    $filesystem->put($directory . '/blog.css', '.blog {}');
 
     config()->set('capell-theme-foundation.tailwind.split_theme_css', true);
     config()->set('capell-theme-foundation.tailwind.theme_css_output_directory', $directory);
@@ -104,13 +104,13 @@ it('uses the current preview stylesheet when the contributor outlives a syntheti
     $contributor = resolve(FoundationThemeAssetContributor::class);
 
     app()->instance(ThemePreviewContext::class, new ThemePreviewContext(
-        themeKey: 'brutalist',
-        presetKey: 'brutalist',
+        themeKey: 'platform',
+        presetKey: 'platform',
         previewing: true,
     ));
 
     try {
-        $theme = Theme::factory()->create(['key' => 'showreel']);
+        $theme = Theme::factory()->create(['key' => 'blog']);
         $context = new FrontendResourceContextData(
             null,
             null,
@@ -122,8 +122,8 @@ it('uses the current preview stylesheet when the contributor outlives a syntheti
         $resources = $contributor->resources($context);
 
         expect(collect($resources)->pluck('resource.handle')->all())
-            ->toContain('capell-app/theme-foundation:theme-brutalist')
-            ->not->toContain('capell-app/theme-foundation:theme-showreel');
+            ->toContain('capell-app/theme-foundation:theme-platform')
+            ->not->toContain('capell-app/theme-foundation:theme-blog');
     } finally {
         $filesystem->deleteDirectory($directory);
     }
@@ -158,14 +158,14 @@ it('keeps a previously generated split stylesheet live during a rollback transit
 
     $filesystem->ensureDirectoryExists($directory);
     $filesystem->put($frontendPath, '@import "tailwindcss";' . PHP_EOL);
-    $filesystem->put($directory . '/showreel.css', '.showreel {}');
+    $filesystem->put($directory . '/blog.css', '.blog {}');
 
     config()->set('capell-theme-foundation.tailwind.split_theme_css', false);
     config()->set('capell-theme-foundation.tailwind.output_css', $relativeFrontendPath);
     config()->set('capell-theme-foundation.tailwind.theme_css_output_directory', $directory);
 
     try {
-        $theme = Theme::factory()->create(['key' => 'showreel']);
+        $theme = Theme::factory()->create(['key' => 'blog']);
         $context = new FrontendResourceContextData(
             null,
             null,
@@ -177,7 +177,7 @@ it('keeps a previously generated split stylesheet live during a rollback transit
         $contributor = resolve(FoundationThemeAssetContributor::class);
 
         expect(collect($contributor->resources($context))->pluck('resource.handle')->all())
-            ->toContain('capell-app/theme-foundation:theme-showreel');
+            ->toContain('capell-app/theme-foundation:theme-blog');
 
         $filesystem->put(
             $frontendPath,
@@ -186,7 +186,7 @@ it('keeps a previously generated split stylesheet live during a rollback transit
         );
 
         expect(collect($contributor->resources($context))->pluck('resource.handle')->all())
-            ->not->toContain('capell-app/theme-foundation:theme-showreel');
+            ->not->toContain('capell-app/theme-foundation:theme-blog');
     } finally {
         $filesystem->deleteDirectory($directory);
     }
@@ -202,16 +202,16 @@ it('recognizes an unmarked legacy combined bundle during rollback', function ():
     $filesystem->put(
         $frontendPath,
         '@import "resources/css/theme-foundation.css";' . PHP_EOL
-            . '@import "resources/css/theme-showreel.css";' . PHP_EOL,
+            . '@import "resources/css/theme-blog.css";' . PHP_EOL,
     );
-    $filesystem->put($directory . '/showreel.css', '.showreel {}');
+    $filesystem->put($directory . '/blog.css', '.blog {}');
 
     config()->set('capell-theme-foundation.tailwind.split_theme_css', false);
     config()->set('capell-theme-foundation.tailwind.output_css', $relativeFrontendPath);
     config()->set('capell-theme-foundation.tailwind.theme_css_output_directory', $directory);
 
     try {
-        $theme = Theme::factory()->create(['key' => 'showreel']);
+        $theme = Theme::factory()->create(['key' => 'blog']);
         $context = new FrontendResourceContextData(
             null,
             null,
@@ -223,7 +223,7 @@ it('recognizes an unmarked legacy combined bundle during rollback', function ():
 
         expect(collect(resolve(FoundationThemeAssetContributor::class)->resources($context))
             ->pluck('resource.handle')->all())
-            ->not->toContain('capell-app/theme-foundation:theme-showreel');
+            ->not->toContain('capell-app/theme-foundation:theme-blog');
     } finally {
         $filesystem->deleteDirectory($directory);
     }
@@ -237,14 +237,14 @@ it('keeps split output for an unmarked legacy split bundle with Foundation CSS o
 
     $filesystem->ensureDirectoryExists($directory);
     $filesystem->put($frontendPath, '@import "resources/css/theme-foundation.css";' . PHP_EOL);
-    $filesystem->put($directory . '/showreel.css', '.showreel {}');
+    $filesystem->put($directory . '/blog.css', '.blog {}');
 
     config()->set('capell-theme-foundation.tailwind.split_theme_css', false);
     config()->set('capell-theme-foundation.tailwind.output_css', $relativeFrontendPath);
     config()->set('capell-theme-foundation.tailwind.theme_css_output_directory', $directory);
 
     try {
-        $theme = Theme::factory()->create(['key' => 'showreel']);
+        $theme = Theme::factory()->create(['key' => 'blog']);
         $context = new FrontendResourceContextData(
             null,
             null,
@@ -256,7 +256,7 @@ it('keeps split output for an unmarked legacy split bundle with Foundation CSS o
 
         expect(collect(resolve(FoundationThemeAssetContributor::class)->resources($context))
             ->pluck('resource.handle')->all())
-            ->toContain('capell-app/theme-foundation:theme-showreel');
+            ->toContain('capell-app/theme-foundation:theme-blog');
     } finally {
         $filesystem->deleteDirectory($directory);
     }

@@ -26,6 +26,7 @@ class FoundationThemeSettingsMigrationProvider implements SettingsMigrationProvi
             '2026_11_30_233000_add_theme_foundation_footer_shadow',
             '2026_12_01_000001_add_theme_foundation_text_colors',
             '2026_12_07_000001_refresh_theme_foundation_neutral_palette',
+            '2026_12_13_000001_add_theme_foundation_body_font_measure_shadow_tracking',
         ];
     }
 

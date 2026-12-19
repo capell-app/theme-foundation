@@ -22,10 +22,26 @@
 
 @layer base {
     /* One restrained elevation for cards, panels and controls; the theme
-       reads as clean and businesslike rather than floating. */
+       reads as clean and businesslike rather than floating. The public
+       shadow token sets it, and the fallback is the same soft shadow. */
     :root {
-        --foundation-shadow-soft:
-            0 1px 2px rgb(28 25 23 / 5%), 0 1px 1px rgb(28 25 23 / 3%);
+        --foundation-shadow-soft: var(
+            --foundation-shadow-chosen,
+            var(
+                --capell-shadow,
+                0 1px 2px rgb(28 25 23 / 5%),
+                0 1px 1px rgb(28 25 23 / 3%)
+            )
+        );
+    }
+
+    /* The hairline card style (Foundation's own preset) draws cards with
+       their border alone, so the soft elevation is dropped, unless a shadow
+       is chosen in settings or a look: a chosen shadow always wins. */
+    @container style(--theme-card-style: hairline) {
+        .site-theme-shell {
+            --foundation-shadow-soft: var(--foundation-shadow-chosen, none);
+        }
     }
 
     html {
@@ -847,7 +863,9 @@
 
     .capell-product-dropdown-item:focus-visible {
         background: var(--foundation-muted-bg);
-        box-shadow: inset 0 0 0 2px var(--foundation-focus-ring);
+        box-shadow:
+            inset 0 0 0 3px var(--foundation-surface-bg),
+            inset 0 0 0 6px var(--foundation-focus-ring);
         color: var(--foundation-heading-fg);
         outline: none;
     }

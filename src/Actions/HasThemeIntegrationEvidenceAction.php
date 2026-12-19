@@ -37,11 +37,11 @@ final class HasThemeIntegrationEvidenceAction
             'capell-app/search' => str_contains($source, 'SearchAvailability'),
             'capell-app/bookings' => str_contains($source, 'BookingsAvailability'),
             'capell-app/knowledge-base' => str_contains($source, 'KnowledgeBaseIntegration'),
-            'capell-app/widget-slideshow' => str_contains($source, 'WidgetSlideshowAvailability'),
-            'capell-app/widget-live-poll' => str_contains($source, 'LivePollIntegration'),
-            'capell-app/widget-countdown' => str_contains($source, 'CountdownAvailability'),
-            'capell-app/widget-data-chart' => str_contains($source, 'DataChartAvailability'),
-            'capell-app/widget-location-map' => str_contains($source, 'LocationMapAvailability'),
+            'capell-app/extra-widgets' => str_contains($source, 'WidgetSlideshowAvailability')
+                || str_contains($source, 'LivePollIntegration')
+                || str_contains($source, 'CountdownAvailability')
+                || str_contains($source, 'DataChartAvailability')
+                || str_contains($source, 'LocationMapAvailability'),
             default => false,
         };
     }

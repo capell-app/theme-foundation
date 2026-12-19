@@ -70,6 +70,14 @@ final readonly class FoundationThemeTokensData
         public ?string $displayFontStack = null,
         public string $radius = '0.625rem',
         public string $density = '1.15',
+        /** Body face the editor chose, which outranks a type pairing's body face. Null leaves it to the pairing or brand profile. */
+        public ?string $bodyFontChoiceStack = null,
+        /** Width of a line of reading text, a CSS length in ch. */
+        public string $measure = '68ch',
+        /** Card elevation in the light scheme, a CSS box-shadow value. */
+        public string $shadow = '0 1px 2px rgb(28 25 23 / 5%), 0 1px 1px rgb(28 25 23 / 3%)',
+        /** True when a shadow is chosen in settings or a look, so the hairline card style does not drop it. */
+        public bool $shadowChosen = false,
         /** True when a Foundation preset look is active, so the page shell takes the look's page colour. */
         public bool $presetLook = false,
     ) {}

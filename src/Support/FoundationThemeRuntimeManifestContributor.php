@@ -11,6 +11,7 @@ use Capell\Core\Models\Media;
 use Capell\Core\Models\Site;
 use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Frontend\Contracts\FrontendRuntimeManifestContributor;
+use Capell\LayoutBuilder\Support\LayoutContainerVisibility;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -70,7 +71,8 @@ final class FoundationThemeRuntimeManifestContributor implements FrontendRuntime
 
     private function usesAuthMenu(?Layout $layout): bool
     {
-        return $this->containsAuthMenu($layout?->containers);
+        // A hidden container renders nothing, so its sign-in menu needs no script.
+        return $this->containsAuthMenu(LayoutContainerVisibility::visible($layout?->containers));
     }
 
     private function containsAuthMenu(mixed $value): bool

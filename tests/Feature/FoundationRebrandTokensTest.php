@@ -124,6 +124,71 @@ it('maps radius and density choices and falls back on unknown values', function 
     'unknown values' => ['pill', 'huge', '0.625rem', '1.15'],
 ]);
 
+it('aliases the body font, reading width, elevation and heading tracking as public tokens in both schemes', function (): void {
+    $css = rebrandTokenDeclarations();
+
+    expect(rebrandTokenValue($css, ':root', '--capell-font-body'))->toBe('var(--theme-body-font)')
+        ->and(rebrandTokenValue($css, ':root', '--capell-measure'))->toBe('68ch')
+        ->and(rebrandTokenValue($css, ':root', '--capell-shadow'))->toBe('0 1px 2px rgb(28 25 23 / 5%), 0 1px 1px rgb(28 25 23 / 3%)')
+        ->and(rebrandTokenValue($css, ':root', '--capell-heading-tracking'))->toBe('var(--foundation-heading-tracking)')
+        // Elevation reads poorly on dark surfaces, so the dark scheme drops it; the other three carry through from :root.
+        ->and(rebrandTokenValue($css, '.dark:root', '--capell-shadow'))->toBe('none')
+        ->and(rebrandTokenValue($css, '.dark:root', '--capell-measure'))->toBeNull();
+});
+
+it('lets the public shadow token reach the cards, panels and controls the theme stylesheet draws', function (): void {
+    $css = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/css/theme/theme.css');
+
+    expect($css)->toMatch('/--foundation-shadow-soft:\s*var\(\s*--foundation-shadow-chosen\s*,\s*var\(\s*--capell-shadow\b/');
+});
+
+it('lets a chosen shadow win over the hairline card style, which only drops the default shadow', function (): void {
+    $css = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/css/theme/theme.css');
+
+    // Both the root fallback and the hairline rule read the chosen shadow first; the hairline rule used to set none outright.
+    expect($css)->toMatch('/--foundation-shadow-soft:\s*var\(\s*--foundation-shadow-chosen\s*,\s*none\s*\)/')
+        ->and($css)->not->toMatch('/--foundation-shadow-soft:\s*none\s*;/');
+
+    $unchosen = rebrandTokenDeclarations();
+    expect(rebrandTokenValue($unchosen, ':root', '--foundation-shadow-chosen'))->toBeNull()
+        ->and(rebrandTokenValue($unchosen, ':root', '--capell-shadow'))->toBe(FoundationThemeSettings::SHADOW_OPTIONS['soft']);
+
+    foreach (['soft', 'crisp', 'none'] as $choice) {
+        $chosen = rebrandTokenDeclarations(['shadow' => $choice]);
+        expect(rebrandTokenValue($chosen, ':root', '--foundation-shadow-chosen'))->toBe(FoundationThemeSettings::SHADOW_OPTIONS[$choice])
+            // The dark scheme never draws a shadow, chosen or not.
+            ->and(rebrandTokenValue($chosen, '.dark:root', '--foundation-shadow-chosen'))->toBe('none');
+    }
+
+    // An unknown key is not a choice, so the card style still decides.
+    expect(rebrandTokenValue(rebrandTokenDeclarations(['shadow' => 'glow']), ':root', '--foundation-shadow-chosen'))->toBeNull();
+});
+
+it('maps the reading width, elevation, tracking and body font choices to CSS values', function (): void {
+    $css = rebrandTokenDeclarations(['measure' => 'wide', 'shadow' => 'crisp', 'heading_tracking' => 'loose', 'body_font' => 'source-serif']);
+
+    expect(rebrandTokenValue($css, ':root', '--capell-measure'))->toBe('80ch')
+        ->and(rebrandTokenValue($css, ':root', '--capell-shadow'))->toBe(FoundationThemeSettings::SHADOW_OPTIONS['crisp'])
+        ->and(rebrandTokenValue($css, ':root', '--foundation-heading-tracking'))->toBe('0.02em')
+        ->and(rebrandTokenValue($css, ':root:root:root', '--theme-body-font'))->toBe('"Source Serif 4", Georgia, serif')
+        ->and(rebrandTokenValue($css, '.dark:root', '--capell-shadow'))->toBe('none');
+
+    // A body font or tracking chosen in settings outranks the type pairing, which only fills what is left empty.
+    $paired = rebrandTokenDeclarations(['type_pairing' => 'grotesk', 'heading_tracking' => 'normal', 'body_font' => 'manrope']);
+    expect(rebrandTokenValue($paired, ':root', '--foundation-heading-tracking'))->toBe('0em')
+        ->and(rebrandTokenValue($paired, ':root:root:root', '--theme-body-font'))->toBe('"Manrope", "Inter", system-ui, sans-serif');
+    expect(rebrandTokenValue(rebrandTokenDeclarations(['type_pairing' => 'grotesk']), ':root', '--foundation-heading-tracking'))->toBe('-0.04em');
+});
+
+it('falls back to the defaults for an unknown reading width, elevation, tracking or body font', function (): void {
+    $css = rebrandTokenDeclarations(['measure' => '999ch;}', 'shadow' => 'glow', 'heading_tracking' => '9em', 'body_font' => 'ibm-plex-mono']);
+
+    expect(rebrandTokenValue($css, ':root', '--capell-measure'))->toBe('68ch')
+        ->and(rebrandTokenValue($css, ':root', '--capell-shadow'))->toBe(FoundationThemeSettings::SHADOW_OPTIONS['soft'])
+        ->and(rebrandTokenValue($css, ':root', '--foundation-heading-tracking'))->toBe('-0.03em')
+        ->and($css->where('selector', ':root:root:root')->where('property', '--theme-body-font')->all())->toBe([]);
+});
+
 it('moves untouched teal defaults to the neutral palette and keeps chosen colours', function (): void {
     $migrationName = '2026_12_07_000001_refresh_theme_foundation_neutral_palette';
     expect((new FoundationThemeSettingsMigrationProvider)->getSettingMigrations())->toContain($migrationName);

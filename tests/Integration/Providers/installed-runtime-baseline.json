@@ -5,11 +5,11 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "953e8fd8080881ce1256048384d8ae4a32dbd56b",
+                "commit": "6520cf88b50c011cd3bc69e1527866d10437a21b",
                 "providers": {
                     "Providers/ConsoleServiceProvider.php": "7b6ab3803e67e2c3d80ae23856b783f462b4cf410bcb5db844cc06ae7e90d59c",
                     "Providers/FoundationSharedFragmentServiceProvider.php": "7063bc32126695fda1ca9029c70d8f4ba193e09371534b45f84b739cb00e9e81",
-                    "Providers/FoundationThemeServiceProvider.php": "9aa7231d6e1e46f0ad0d1145424068bb042235ebd07bfd3859dad50cf2014963",
+                    "Providers/FoundationThemeServiceProvider.php": "bbca73c2f2162a0d4991fbbfba3e1147b04509f176e114614c288c6c2fd8bfda",
                     "Providers/FoundationThemeSiteSpecServiceProvider.php": "153ffe018acec8144fe6f662ff0cd9fa666f07954bd9b773eefb6fb58c8c1c00",
                     "Support/Providers/AbstractThemeServiceProvider.php": "28d166b2c28a2db2c161965df34ff1370a944bc314fffa583de2368d208b1dd9"
                 },
@@ -166,7 +166,6 @@
                     "capell:theme-catalogue-report": "Capell\\FoundationTheme\\Console\\Commands\\ThemeCatalogueReportCommand",
                     "capell:theme-foundation-demo": "Capell\\FoundationTheme\\Console\\Commands\\DemoCommand",
                     "capell:theme-foundation-setup": "Capell\\FoundationTheme\\Console\\Commands\\SetupCommand",
-                    "capell:theme-migrate": "Capell\\FoundationTheme\\Console\\Commands\\MigrateThemeCommand",
                     "capell:validate-themes": "Capell\\FoundationTheme\\Console\\Commands\\ValidateThemesCommand"
                 },
                 "config-defaults": {
@@ -233,6 +232,12 @@
                     "media-library.url_generator": "Capell\\FoundationTheme\\Support\\Media\\CapellUrlGenerator"
                 },
                 "listeners": {
+                    "Capell\\Core\\Events\\CapellInstallationCompleted": [
+                        [
+                            "Capell\\FoundationTheme\\Listeners\\SeedStarterHomepageOnInstallCompleted",
+                            "handle"
+                        ]
+                    ],
                     "Capell\\Core\\Events\\PackageInstalled": [
                         [
                             "<package>/src/Providers/FoundationThemeServiceProvider.php",
@@ -267,7 +272,7 @@
                     "Spatie\\LaravelSettings\\Events\\SettingsSaved": [
                         [
                             "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                            "Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Spatie\\LaravelSettings\\Events\\SettingsSaved $event):void bound=Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider source=fe4d0778cdb374f1a853df6b52b75f4a",
+                            "Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Spatie\\LaravelSettings\\Events\\SettingsSaved $event):void bound=Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider source=36caad16e60e8ff0d05327034920f747",
                             []
                         ]
                     ],
@@ -397,7 +402,7 @@
                             ],
                             "entry": [
                                 "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                "Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Spatie\\LaravelSettings\\Events\\SettingsSaved $event):void bound=Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider source=fe4d0778cdb374f1a853df6b52b75f4a",
+                                "Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Spatie\\LaravelSettings\\Events\\SettingsSaved $event):void bound=Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider source=36caad16e60e8ff0d05327034920f747",
                                 []
                             ]
                         }
@@ -1065,7 +1070,7 @@
                                                     "neutralColor": "#3b4a5e",
                                                     "primaryColor": "#17140f",
                                                     "radius": "none",
-                                                    "spacing": "tight",
+                                                    "spacing": "compact",
                                                     "surfaceColor": "#faf7f1"
                                                 },
                                                 "version": 1
@@ -1085,7 +1090,7 @@
                                                     "accentColor": "#c42200",
                                                     "bodyFont": "inter",
                                                     "cardDensity": "compact",
-                                                    "cardStyle": "raw",
+                                                    "cardStyle": "flat",
                                                     "foregroundColor": "#0a0a0a",
                                                     "headingFont": "archivo",
                                                     "headingScale": "balanced",
@@ -1115,7 +1120,7 @@
                                                     "accentColor": "#56634f",
                                                     "bodyFont": "inter",
                                                     "cardDensity": "spacious",
-                                                    "cardStyle": "understated",
+                                                    "cardStyle": "hairline",
                                                     "foregroundColor": "#252525",
                                                     "headingFont": "inter",
                                                     "headingScale": "balanced",
@@ -1125,7 +1130,7 @@
                                                     "neutralColor": "#595954",
                                                     "primaryColor": "#252525",
                                                     "radius": "md",
-                                                    "spacing": "relaxed",
+                                                    "spacing": "airy",
                                                     "surfaceColor": "#f3f3f0"
                                                 },
                                                 "version": 1
@@ -1145,7 +1150,7 @@
                                                     "accentColor": "#1b7339",
                                                     "bodyFont": "inter",
                                                     "cardDensity": "compact",
-                                                    "cardStyle": "outlined",
+                                                    "cardStyle": "bordered",
                                                     "foregroundColor": "#0f1a12",
                                                     "headingFont": "ibm-plex-mono",
                                                     "headingScale": "compact",
@@ -1155,7 +1160,7 @@
                                                     "neutralColor": "#4c574f",
                                                     "primaryColor": "#0f1a12",
                                                     "radius": "none",
-                                                    "spacing": "tight",
+                                                    "spacing": "compact",
                                                     "surfaceColor": "#f4f5f2"
                                                 },
                                                 "version": 1
@@ -1275,7 +1280,7 @@
                                                     "neutralColor": "#b5a795",
                                                     "primaryColor": "#f5eee3",
                                                     "radius": "sm",
-                                                    "spacing": "generous",
+                                                    "spacing": "airy",
                                                     "surfaceColor": "#171310"
                                                 },
                                                 "version": 1
@@ -1705,16 +1710,6 @@
                             "condition": null,
                             "packageName": "capell-app/theme-foundation",
                             "secondaryValue": null,
-                            "type": "tailwind_source",
-                            "value": "resources/views/**/*.blade.php"
-                        }
-                    ],
-                    [
-                        "Capell\\Core\\Data\\VendorAssetData",
-                        {
-                            "condition": null,
-                            "packageName": "capell-app/theme-foundation",
-                            "secondaryValue": null,
                             "type": "tailwind_import",
                             "value": "resources/css/theme-foundation.css"
                         }
@@ -1767,6 +1762,16 @@
                             "secondaryValue": null,
                             "type": "tailwind_import",
                             "value": "swiper/css/navigation"
+                        }
+                    ],
+                    [
+                        "Capell\\Core\\Data\\VendorAssetData",
+                        {
+                            "condition": null,
+                            "packageName": "capell-app/theme-foundation",
+                            "secondaryValue": null,
+                            "type": "tailwind_source",
+                            "value": "resources/views/**/*.blade.php"
                         }
                     ]
                 ],
@@ -1892,7 +1897,6 @@
                     "capell:theme-catalogue-report": "Capell\\FoundationTheme\\Console\\Commands\\ThemeCatalogueReportCommand",
                     "capell:theme-foundation-demo": "Capell\\FoundationTheme\\Console\\Commands\\DemoCommand",
                     "capell:theme-foundation-setup": "Capell\\FoundationTheme\\Console\\Commands\\SetupCommand",
-                    "capell:theme-migrate": "Capell\\FoundationTheme\\Console\\Commands\\MigrateThemeCommand",
                     "capell:validate-themes": "Capell\\FoundationTheme\\Console\\Commands\\ValidateThemesCommand"
                 },
                 "config-defaults": {
@@ -1958,6 +1962,12 @@
                     ]
                 },
                 "listeners": {
+                    "Capell\\Core\\Events\\CapellInstallationCompleted": [
+                        [
+                            "Capell\\FoundationTheme\\Listeners\\SeedStarterHomepageOnInstallCompleted",
+                            "handle"
+                        ]
+                    ],
                     "Capell\\Core\\Events\\PackageInstalled": [
                         [
                             "<package>/src/Providers/FoundationThemeServiceProvider.php",
@@ -1968,7 +1978,7 @@
                     "Spatie\\LaravelSettings\\Events\\SettingsSaved": [
                         [
                             "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                            "Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Spatie\\LaravelSettings\\Events\\SettingsSaved $event):void bound=Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider source=fe4d0778cdb374f1a853df6b52b75f4a",
+                            "Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Spatie\\LaravelSettings\\Events\\SettingsSaved $event):void bound=Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider source=36caad16e60e8ff0d05327034920f747",
                             []
                         ]
                     ],
@@ -2084,7 +2094,7 @@
                             ],
                             "entry": [
                                 "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                "Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Spatie\\LaravelSettings\\Events\\SettingsSaved $event):void bound=Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider source=fe4d0778cdb374f1a853df6b52b75f4a",
+                                "Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Spatie\\LaravelSettings\\Events\\SettingsSaved $event):void bound=Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider source=36caad16e60e8ff0d05327034920f747",
                                 []
                             ]
                         }

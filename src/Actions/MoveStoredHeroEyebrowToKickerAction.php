@@ -11,8 +11,7 @@ use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
- * The Platform, Editorial and Portfolio heroes label themselves from the
- * `kicker` field. Sites built before that stored the label under `eyebrow`,
+ * The Platform hero labels itself from the `kicker` field. Sites built before that stored the label under `eyebrow`,
  * so this moves the stored value across. A hero that already has a kicker
  * keeps it, and running it again changes nothing.
  */
@@ -22,7 +21,7 @@ final class MoveStoredHeroEyebrowToKickerAction
     use AsObject;
 
     /** @var list<string> */
-    private const array THEME_KEYS = ['platform', 'editorial', 'portfolio'];
+    private const array THEME_KEYS = ['platform'];
 
     /** @return int the number of widgets and pages rewritten */
     public function handle(): int

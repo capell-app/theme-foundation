@@ -6,11 +6,11 @@ A documentation site or a general publishing site gets a warm off-white page wit
 
 This is the plain starting theme that other Capell themes build on, and they bring it with them when you install them. Pages are put together from ready-made sections. One is a hero, the large opening area at the top, and another is a call to action, which asks visitors to do something. Others cover features, content lists and search results. A form section is there too, and it needs the Form Builder package. You set an accent colour, heading font, corner radius and spacing, as well as colours, on the theme's settings page.
 
-Developers get a command that moves sites off a retired theme onto its replacement. It shows a preview first and writes a report that can undo the move, though custom CSS, hero media and differing theme settings are not carried over. The dark version is a warm near-black page with light buttons. It appears when a visitor presses the dark button in the header, and not from the device's own dark setting. The browser remembers the choice for later visits.
+The dark version is a warm near-black page with light buttons. It appears when a visitor presses the dark button in the header, and not from the device's own dark setting. The browser remembers the choice for later visits.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/theme-foundation).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.66`, `capell-app/core ^1.0.93`, `capell-app/frontend ^1.0.79`, `capell-app/layout-builder ^1.0`, `capell-app/navigation ^1.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.0`, `spatie/laravel-package-tools ^1.0`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.66`, `capell-app/core ^1.0.93`, `capell-app/frontend ^1.0.79`, `capell-app/layout-builder ^1.0.65`, `capell-app/navigation ^1.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.0`, `spatie/laravel-package-tools ^1.0`.
 - **Install:** `composer require capell-app/theme-foundation`.
 
 ## Quick Start
@@ -28,11 +28,11 @@ The package centralizes theme registration, token resolution, layout defaults, a
 
 - **Configuration files:** `config/capell-theme-foundation.php`.
 - **Admin settings:** `Capell\FoundationTheme\Settings\FoundationThemeSettings`.
-- **Commands:** `php artisan capell:frontend-tailwind-assets`, `php artisan capell:make-foundation-theme`, `php artisan capell:theme-catalogue-report`, `php artisan capell:theme-foundation-demo`, `php artisan capell:theme-foundation-setup`, `php artisan capell:theme-migrate`, `php artisan capell:validate-themes`.
+- **Commands:** `php artisan capell:frontend-tailwind-assets`, `php artisan capell:make-foundation-theme`, `php artisan capell:theme-catalogue-report`, `php artisan capell:theme-foundation-demo`, `php artisan capell:theme-foundation-setup`, `php artisan capell:validate-themes`.
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.66`, `capell-app/core ^1.0.93`, `capell-app/frontend ^1.0.79`, `capell-app/layout-builder ^1.0`, `capell-app/navigation ^1.0`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.66`, `capell-app/core ^1.0.93`, `capell-app/frontend ^1.0.79`, `capell-app/layout-builder ^1.0.65`, `capell-app/navigation ^1.0`.
 - Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
 - Custom write integrations must preserve invalidation for `theme-foundation` cache tags.
 
@@ -75,7 +75,7 @@ Stable contract points:
 - Settings: `Capell\FoundationTheme\Settings\FoundationThemeSettings`.
 - Queues or schedules: none declared.
 - Cache tags: `theme-foundation`.
-- Commands: `capell:frontend-tailwind-assets`, `capell:make-foundation-theme`, `capell:theme-catalogue-report`, `capell:theme-foundation-demo`, `capell:theme-foundation-setup`, `capell:theme-migrate`, `capell:validate-themes`.
+- Commands: `capell:frontend-tailwind-assets`, `capell:make-foundation-theme`, `capell:theme-catalogue-report`, `capell:theme-foundation-demo`, `capell:theme-foundation-setup`, `capell:validate-themes`.
 
 ## Troubleshooting
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\FoundationTheme\Settings;
 
 use Capell\Core\Contracts\SettingsContract;
+use Capell\Core\ThemeStudio\Typography\ThemeFontCatalogue;
 use Capell\FoundationTheme\Filament\Settings\FoundationThemeSettingsSchema;
 use Capell\LayoutBuilder\Enums\ResponsiveLayoutPattern;
 use Spatie\LaravelSettings\Settings;
@@ -95,6 +96,41 @@ class FoundationThemeSettings extends Settings implements SettingsContract
         'ibm-plex-mono' => "'IBM Plex Mono', ui-monospace, monospace",
         'jetbrains-mono' => "'JetBrains Mono', ui-monospace, monospace",
         'system' => 'system-ui, -apple-system, sans-serif',
+    ];
+
+    /**
+     * Width of a line of reading text, in characters. Blocks that set long text stop at this width.
+     *
+     * @var array<string, string>
+     */
+    public const array MEASURE_OPTIONS = [
+        'narrow' => '60ch',
+        'standard' => '68ch',
+        'wide' => '80ch',
+    ];
+
+    /**
+     * Elevation for cards and panels in the light scheme. The dark scheme never draws a shadow. Soft is the shadow
+     * Foundation has always used.
+     *
+     * @var array<string, string>
+     */
+    public const array SHADOW_OPTIONS = [
+        'none' => 'none',
+        'soft' => '0 1px 2px rgb(28 25 23 / 5%), 0 1px 1px rgb(28 25 23 / 3%)',
+        'crisp' => '0 2px 0 rgb(28 25 23 / 14%)',
+    ];
+
+    /**
+     * Letter spacing for headings. Choosing none lets a type pairing, then the default, decide.
+     *
+     * @var array<string, string>
+     */
+    public const array HEADING_TRACKING_OPTIONS = [
+        'tight' => '-0.03em',
+        'snug' => '-0.015em',
+        'normal' => '0em',
+        'loose' => '0.02em',
     ];
 
     /**
@@ -245,6 +281,17 @@ class FoundationThemeSettings extends Settings implements SettingsContract
 
     public string $density = 'comfortable';
 
+    /** Body face key from ThemeFontCatalogue (see bodyFontOptions). Null lets a type pairing, then the brand profile, decide. */
+    public ?string $body_font = null;
+
+    public string $measure = 'standard';
+
+    /** Shadow key from SHADOW_OPTIONS. Null follows the card style: soft, or none for the hairline card style. */
+    public ?string $shadow = null;
+
+    /** Heading tracking key from HEADING_TRACKING_OPTIONS. Null lets a type pairing, then the default, decide. */
+    public ?string $heading_tracking = null;
+
     public string $section_spacing = 'relaxed';
 
     public string $widget_gap = 'balanced';
@@ -329,6 +376,75 @@ class FoundationThemeSettings extends Settings implements SettingsContract
     public static function displayFontStackFor(?string $displayFont): ?string
     {
         return $displayFont === null ? null : (self::DISPLAY_FONT_OPTIONS[$displayFont] ?? null);
+    }
+
+    /**
+     * The faces a site can choose for body text, keyed by font catalogue key: every catalogue face that ships with
+     * Foundation's font bundle or is the system font, except the mono faces, which are for code.
+     *
+     * @return array<string, string>
+     */
+    public static function bodyFontOptions(): array
+    {
+        $options = [];
+
+        foreach (ThemeFontCatalogue::all() as $key => $entry) {
+            if ($entry['role'] === 'mono' || ($entry['file'] === null && $entry['role'] !== 'system')) {
+                continue;
+            }
+
+            $options[$key] = $entry['family'];
+        }
+
+        return $options;
+    }
+
+    /** The body font stack for a chosen face. Null (no choice, or a key bodyFontOptions does not offer) leaves body text to the type pairing, then the brand profile. */
+    public static function bodyFontStackFor(?string $bodyFont): ?string
+    {
+        return $bodyFont !== null && array_key_exists($bodyFont, self::bodyFontOptions()) ? ThemeFontCatalogue::stack($bodyFont) : null;
+    }
+
+    public static function measureCssValueFor(?string $measure): string
+    {
+        return self::MEASURE_OPTIONS[$measure ?? 'standard'] ?? self::MEASURE_OPTIONS['standard'];
+    }
+
+    public static function shadowCssValueFor(?string $shadow): string
+    {
+        return self::SHADOW_OPTIONS[$shadow ?? 'soft'] ?? self::SHADOW_OPTIONS['soft'];
+    }
+
+    /** The chosen tracking, or null when none is chosen (or the key is unknown) so a type pairing can decide. */
+    public static function headingTrackingCssValueFor(?string $headingTracking): ?string
+    {
+        return $headingTracking === null ? null : (self::HEADING_TRACKING_OPTIONS[$headingTracking] ?? null);
+    }
+
+    public function bodyFontStack(): ?string
+    {
+        return self::bodyFontStackFor($this->body_font);
+    }
+
+    public function measureCssValue(): string
+    {
+        return self::measureCssValueFor($this->measure);
+    }
+
+    /** True when a shadow is chosen, so the card style no longer decides it. */
+    public function shadowChosen(): bool
+    {
+        return $this->shadow !== null && isset(self::SHADOW_OPTIONS[$this->shadow]);
+    }
+
+    public function shadowCssValue(): string
+    {
+        return self::shadowCssValueFor($this->shadow);
+    }
+
+    public function headingTrackingCssValue(): ?string
+    {
+        return self::headingTrackingCssValueFor($this->heading_tracking);
     }
 
     public function radiusCssValue(): string

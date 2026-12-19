@@ -9,7 +9,6 @@ use Capell\Frontend\Facades\Frontend;
 use Capell\Frontend\Support\Render\RenderHookRegistry;
 use Capell\Socials\Data\PreparedSocialSiteData;
 use Capell\Socials\Support\SocialsFrontendRuntimeManifestContributor;
-use Capell\ThemeLiquidGlass\LiquidGlassThemeServiceProvider;
 use Livewire\Blaze\Blaze;
 
 use function Pest\Laravel\get;
@@ -84,5 +83,5 @@ it('renders real layout-builder widget content in the main landmark for a layout
     CapellCore::clearPackages();
 })->with([
     'Foundation sections' => ['default', 'Find a useful field note', 'Notes from the field'],
-    'Liquid Glass widgets' => [LiquidGlassThemeServiceProvider::THEME_KEY, 'Teams that ship on the glass', 'One glass system, three token-driven presets'],
+    'Platform widgets' => ['platform', 'The operating surface your product team runs on', 'A workspace built around how teams actually ship'],
 ]);

@@ -6,17 +6,17 @@ use Capell\Core\ThemeStudio\Preview\ThemePreviewSigner;
 
 it('creates a preview context from a signed theme token', function (): void {
     $signer = new ThemePreviewSigner(secretKey: 'theme-secret');
-    $token = $signer->generate(themeKey: 'agency', presetKey: 'signal');
+    $token = $signer->generate(themeKey: 'platform', presetKey: 'signal');
     $context = $signer->contextFromToken($token);
 
     expect($context->previewing)->toBeTrue()
-        ->and($context->themeKey)->toBe('agency')
+        ->and($context->themeKey)->toBe('platform')
         ->and($context->presetKey)->toBe('signal');
 });
 
 it('rejects tampered preview tokens', function (): void {
     $signer = new ThemePreviewSigner(secretKey: 'theme-secret');
-    $token = $signer->generate(themeKey: 'agency', presetKey: 'signal') . 'tampered';
+    $token = $signer->generate(themeKey: 'platform', presetKey: 'signal') . 'tampered';
 
     expect($signer->contextFromToken($token)->previewing)->toBeFalse();
 });

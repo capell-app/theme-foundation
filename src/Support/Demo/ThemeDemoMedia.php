@@ -8,27 +8,10 @@ final class ThemeDemoMedia
 {
     /** @var array<string, string> */
     private const array MEDIA_POOL_BY_THEME = [
-        'agency' => 'agency',
-        'awards' => 'corporate',
         'blog' => 'knowledge',
-        'bistro' => 'bistro',
-        'brutalist' => 'corporate',
         'business' => 'local-services',
-        'catalogue' => 'portfolio',
-        'curated' => 'portfolio',
-        'directory' => 'agency',
-        'editorial' => 'knowledge',
-        'events' => 'nonprofit',
         'knowledge' => 'knowledge',
-        'liquid-glass' => 'saas',
-        'magazine' => 'knowledge',
-        'minimalist' => 'portfolio',
-        'onepage' => 'agency',
         'platform' => 'saas',
-        'portfolio' => 'portfolio',
-        'saas' => 'saas',
-        'showreel' => 'portfolio',
-        'submissions' => 'commerce',
     ];
 
     /**

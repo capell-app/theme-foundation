@@ -76,12 +76,12 @@ final class StandardThemeEditorSchema
                 'media' => ['overlayTreatment'],
             ],
             'tokens' => [
-                'spacing' => ['options' => ['compact', 'snug', 'tight', 'balanced', 'relaxed', 'generous', 'airy', 'spacious']],
-                'layoutPresentation' => ['options' => ['structured', 'editorial', 'grid', 'full-bleed']],
-                'cardStyle' => ['options' => ['flat', 'outlined', 'raised', 'bordered', 'elevated', 'hairline', 'raw', 'scoreboard', 'sharp', 'understated']],
+                'spacing' => ['options' => ['compact', 'balanced', 'airy']],
+                'layoutPresentation' => ['options' => ['structured', 'editorial', 'full-bleed']],
+                'cardStyle' => ['options' => ['flat', 'bordered', 'hairline']],
                 'cardDensity' => ['options' => ['compact', 'comfortable', 'spacious']],
                 'headingScale' => ['options' => ['compact', 'balanced', 'expressive']],
-                'overlayTreatment' => ['options' => ['none', 'subtle', 'strong', 'scrim', 'gradient']],
+                'overlayTreatment' => ['options' => ['none', 'subtle', 'strong']],
             ],
         ];
     }
@@ -89,7 +89,7 @@ final class StandardThemeEditorSchema
     /**
      * Returns the standard schema with theme-specific controls merged in — a
      * new group and its token definitions — for themes whose identity demands
-     * controls beyond the shared set (e.g. liquid-glass depth tiers). Each
+     * controls beyond the shared set (e.g. extra depth tiers). Each
      * extra token must be consumed by that theme's own CSS, or the
      * editor-schema consumption guard will fail.
      *

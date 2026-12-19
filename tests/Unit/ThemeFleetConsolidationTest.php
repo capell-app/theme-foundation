@@ -12,62 +12,22 @@ use Capell\FoundationTheme\Tests\Support\FooterContentFixture;
 use function Capell\FoundationTheme\Tests\Support\preparePublicChrome;
 
 use Capell\Frontend\Facades\Frontend;
-use Capell\ThemeBistro\View\Components\ReservationPath;
-use Capell\ThemeEvents\Data\EventsChromeData;
-use Capell\ThemeEvents\Data\EventsFooterData;
-use Capell\ThemeEvents\Data\EventsNavigationData;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\View\ComponentAttributeBag;
 use Livewire\Blaze\Blaze;
 
 const THEMES_USING_SHARED_PAGE_SHELL = [
-    'agency',
-    'awards',
-    'brutalist',
-    'catalogue',
-    'curated',
-    'directory',
-    'editorial',
-    'magazine',
-    'minimalist',
-    'onepage',
     'platform',
-    'portfolio',
-    'saas',
-    'showreel',
-    'submissions',
 ];
 
 const THEME_FOOTER_CHROME_VIEWS = [
-    'broadsheet' => 'footer.blade.php',
     'business' => 'components/business-footer.blade.php',
-    'events' => 'footer.blade.php',
-    'grounds' => 'footer.blade.php',
     'knowledge' => 'footer.blade.php',
-    'liquid-glass' => 'footer.blade.php',
-    'paperdesk' => 'components/paperdesk-footer.blade.php',
     'platform' => 'footer.blade.php',
-    'switchboard' => 'footer.blade.php',
 ];
 
 const THEME_LEGACY_FOOTER_SECTION_VIEWS = [
-    'agency' => 'sections/footer.blade.php',
-    'almanac' => 'sections/footer.blade.php',
-    'awards' => 'sections/footer.blade.php',
-    'bistro' => 'sections/footer.blade.php',
     'blog' => 'sections/footer.blade.php',
-    'brutalist' => 'sections/footer.blade.php',
-    'catalogue' => 'sections/footer.blade.php',
-    'curated' => 'sections/footer.blade.php',
-    'directory' => 'sections/footer.blade.php',
-    'editorial' => 'sections/footer.blade.php',
-    'magazine' => 'sections/footer.blade.php',
-    'minimalist' => 'sections/footer.blade.php',
-    'onepage' => 'sections/footer.blade.php',
-    'portfolio' => 'sections/footer.blade.php',
-    'saas' => 'sections/footer.blade.php',
-    'showreel' => 'sections/footer.blade.php',
-    'submissions' => 'sections/footer.blade.php',
 ];
 
 it('owns the repeated child-theme page structure in one Foundation component', function (): void {
@@ -126,7 +86,7 @@ it('ships only current theme views and reports healthy view diagnostics', functi
             }
         }
     }
-    expect($checked)->toBeGreaterThanOrEqual(23);
+    expect($checked)->toBeGreaterThanOrEqual(5);
 });
 
 it('renders installed content through every active footer seam', function (): void {
@@ -134,8 +94,6 @@ it('renders installed content through every active footer seam', function (): vo
     $site = preparePublicChrome(footerWidgets: true);
     $layout = Frontend::layout();
     Blade::component(FooterContentFixture::class, 'capell::layout.area');
-    Blade::component(ReservationPath::class, 'capell-theme-bistro::reservation-path');
-    Blade::componentNamespace('Capell\\ThemePaperdesk\\View\\Components', 'capell-theme-paperdesk');
     $wasBlazeEnabled = Blaze::isEnabled();
     Blaze::disable();
     try {
@@ -146,9 +104,8 @@ it('renders installed content through every active footer seam', function (): vo
             Blade::anonymousComponentPath($viewsPath . '/components', 'capell-theme-' . $themeKey);
             app('translator')->addNamespace('capell-theme-' . $themeKey, $packagesRoot . '/theme-' . $themeKey . '/resources/lang');
             $html = view()->file($viewsPath . '/' . $footerView, [
-                'brand' => in_array($themeKey, ['business', 'paperdesk'], true) ? 'Public site' : new BrandProfileData,
+                'brand' => $themeKey === 'business' ? 'Public site' : new BrandProfileData,
                 'summary' => 'Footer summary', 'hasFooterWidgets' => true, 'layout' => $layout,
-                'chrome' => new EventsChromeData($layout, false, true, new EventsNavigationData('Public site', '/', [], null, null), new EventsFooterData('Public site', 'Footer summary', [])),
                 'section' => ['columns' => [], 'links' => [], 'summary' => 'Footer summary'],
                 'site' => $site, 'footerWidgets' => [['key' => 'footer-content']],
                 'attributes' => new ComponentAttributeBag,

@@ -22,7 +22,7 @@ it('previews current content privately then applies and restores the selected si
     $this->authenticatedUser()->givePermissionTo('View:ThemeExtensionPage', ExtensionsPage::MANAGE_PERMISSION);
 
     $registry = resolve(CapellPackageRegistry::class);
-    foreach (['theme-agency', 'theme-awards'] as $slug) {
+    foreach (['theme-blog', 'theme-business'] as $slug) {
         $json = file_get_contents(dirname(__DIR__, 3) . '/' . $slug . '/capell.json');
         throw_unless(is_string($json));
         $manifest = CapellManifestData::fromArray(foundationThemeJsonObjectDocument($json));
@@ -30,13 +30,13 @@ it('previews current content privately then applies and restores the selected si
         $registry->fill([...$registry->all(), $manifest->name => $manifest]);
     }
 
-    $previous = Theme::factory()->create(['key' => 'agency', 'status' => true]);
+    $previous = Theme::factory()->create(['key' => 'blog', 'status' => true]);
     $site = Site::factory()->theme($previous)->withTranslations()->create();
     $other = Site::factory()->theme($previous)->create();
     $content = Page::factory()->site($site)->home()->create();
     $before = $content->refresh()->getAttributes();
     $page = resolve(ThemeExtensionPage::class);
-    $page->mount('awards');
+    $page->mount('business');
     $page->scope = 'site';
     $page->siteId = $site->id;
 
@@ -46,10 +46,10 @@ it('previews current content privately then applies and restores the selected si
         ->and($content->refresh()->getAttributes())->toBe($before);
 
     $page->applyTheme();
-    expect($site->refresh()->theme?->key)->toBe('awards')
+    expect($site->refresh()->theme?->key)->toBe('business')
         ->and($other->refresh()->theme_id)->toBe($previous->id);
 
-    $page->mount('agency');
+    $page->mount('blog');
     $page->applyTheme();
     expect($site->refresh()->theme_id)->toBe($previous->id)
         ->and($content->refresh()->getAttributes())->toBe($before);

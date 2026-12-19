@@ -31,6 +31,18 @@ final class ResolveFoundationThemeTokensAction
     private const array PAIRED_LOOK_SETTINGS = ['accent_color', 'primary_action_color'];
 
     /**
+     * Foundation's light-scheme settings for each colour the visual editor's theme rail edits, matching how
+     * FoundationPresetLooks fills the rail from a look. A colour saved in the rail outranks these settings.
+     */
+    private const array RAIL_COLOUR_SETTINGS = [
+        'primaryColor' => ['primary_action_color'],
+        'accentColor' => ['accent_color'],
+        'neutralColor' => ['muted_text_color'],
+        'surfaceColor' => ['page_background_color', 'header_background_color', 'band_background_color'],
+        'foregroundColor' => ['heading_text_color', 'body_text_color'],
+    ];
+
+    /**
      * @param  string|null  $presetKey  The Theme Studio preset to resolve; null reads the active preset.
      */
     public function handle(
@@ -45,6 +57,7 @@ final class ResolveFoundationThemeTokensAction
         $settings ??= $resolveSettings ? $this->resolveSettings() : null;
         $look = FoundationPresetLooks::settingsFor($presetKey ?? $this->activePresetKey($theme));
         $settings = $this->withLook($settings, $look);
+        $settings = $resolveSettings ? $this->withRailColours($settings, $theme) : $settings;
 
         $brandColorMeta = $site instanceof Site ? $site->getMeta('brand_color') : null;
         $linkColorMeta = $theme instanceof Theme ? $theme->getMeta('link_color') : null;
@@ -111,7 +124,9 @@ final class ResolveFoundationThemeTokensAction
             headingSizeH3: $headingScale['h3'],
             headingLineHeight: $headingScale['lineHeight'],
             statementSize: $headingScale['statement'],
-            headingTracking: $typePairing['tracking'] ?? FoundationThemeSettings::DEFAULT_HEADING_TRACKING,
+            headingTracking: ($settings instanceof FoundationThemeSettings ? $settings->headingTrackingCssValue() : null)
+                ?? $typePairing['tracking']
+                ?? FoundationThemeSettings::DEFAULT_HEADING_TRACKING,
             headingFontStack: $typePairing === null ? null : ThemeFontCatalogue::stack($typePairing['heading']),
             bodyFontStack: $typePairing === null ? null : ThemeFontCatalogue::stack($typePairing['body']),
             motionIntensity: $motionIntensityKey,
@@ -140,6 +155,14 @@ final class ResolveFoundationThemeTokensAction
             density: $settings instanceof FoundationThemeSettings
                 ? $settings->densityCssValue()
                 : FoundationThemeSettings::densityCssValueFor(null),
+            bodyFontChoiceStack: $settings instanceof FoundationThemeSettings ? $settings->bodyFontStack() : null,
+            measure: $settings instanceof FoundationThemeSettings
+                ? $settings->measureCssValue()
+                : FoundationThemeSettings::measureCssValueFor(null),
+            shadow: $settings instanceof FoundationThemeSettings
+                ? $settings->shadowCssValue()
+                : FoundationThemeSettings::shadowCssValueFor(null),
+            shadowChosen: $settings instanceof FoundationThemeSettings && $settings->shadowChosen(),
             presetLook: $look !== [],
         );
     }
@@ -185,7 +208,7 @@ final class ResolveFoundationThemeTokensAction
     private function activePresetKey(?Theme $theme): ?string
     {
         try {
-            $runtime = app()->bound(ThemeRuntimeSettings::class) ? app(ThemeRuntimeSettings::class) : null;
+            $runtime = app()->bound(ThemeRuntimeSettings::class) ? resolve(ThemeRuntimeSettings::class) : null;
             $runtimeTheme = $runtime?->activeTheme();
             $themeKey = $theme instanceof Theme ? $theme->key : $runtimeTheme;
             $preview = resolve(ThemePreviewContext::class);
@@ -230,7 +253,7 @@ final class ResolveFoundationThemeTokensAction
                 return false;
             }
 
-            $default = (new ReflectionProperty(FoundationThemeSettings::class, $property))->getDefaultValue();
+            $default = new ReflectionProperty(FoundationThemeSettings::class, $property)->getDefaultValue();
 
             return array_key_exists($property, $values) && ! $this->sameSetting($values[$property], $default);
         };
@@ -250,13 +273,82 @@ final class ResolveFoundationThemeTokensAction
             $values[$property] = $value;
         }
 
-        foreach ((new ReflectionClass(FoundationThemeSettings::class))->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
+        foreach (new ReflectionClass(FoundationThemeSettings::class)->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
             if (! $property->isStatic() && $property->hasDefaultValue() && ! array_key_exists($property->getName(), $values)) {
                 $values[$property->getName()] = $property->getDefaultValue();
             }
         }
 
         return new FoundationThemeSettings($values);
+    }
+
+    /**
+     * Lay the colours someone changed in the visual editor's theme rail over Foundation's own settings. Only colours
+     * saved for Foundation count: the rail stores just the values that differ from the preset, so a site nobody has
+     * changed there keeps its look, and clearing a colour there hands it back to Foundation's setting.
+     */
+    private function withRailColours(?FoundationThemeSettings $settings, ?Theme $theme): ?FoundationThemeSettings
+    {
+        $colours = $this->railColours($theme);
+
+        if ($colours === []) {
+            return $settings;
+        }
+
+        try {
+            $values = $settings instanceof FoundationThemeSettings ? $settings->toArray() : [];
+        } catch (Throwable) {
+            $values = [];
+        }
+
+        foreach (new ReflectionClass(FoundationThemeSettings::class)->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
+            if (! $property->isStatic() && $property->hasDefaultValue() && ! array_key_exists($property->getName(), $values)) {
+                $values[$property->getName()] = $property->getDefaultValue();
+            }
+        }
+
+        foreach ($colours as $railKey => $colour) {
+            foreach (self::RAIL_COLOUR_SETTINGS[$railKey] as $property) {
+                $values[$property] = $colour;
+            }
+        }
+
+        return new FoundationThemeSettings($values);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function railColours(?Theme $theme): array
+    {
+        try {
+            $runtime = app()->bound(ThemeRuntimeSettings::class) ? resolve(ThemeRuntimeSettings::class) : null;
+            $themeKey = $theme instanceof Theme ? $theme->key : $runtime?->activeTheme();
+
+            if ($themeKey !== FoundationThemeServiceProvider::THEME_KEY || ! $runtime instanceof ThemeRuntimeSettings) {
+                return [];
+            }
+
+            $saved = $runtime->themeOverrides()[$themeKey] ?? null;
+        } catch (Throwable) {
+            return [];
+        }
+
+        if (! is_array($saved)) {
+            return [];
+        }
+
+        $colours = [];
+
+        foreach (array_keys(self::RAIL_COLOUR_SETTINGS) as $railKey) {
+            $value = $saved[$railKey] ?? null;
+
+            if (is_string($value) && FoundationThemeTokensData::rgbChannels(trim($value)) !== null) {
+                $colours[$railKey] = strtolower(trim($value));
+            }
+        }
+
+        return $colours;
     }
 
     private function sameSetting(mixed $current, mixed $default): bool

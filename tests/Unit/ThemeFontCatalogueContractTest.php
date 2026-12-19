@@ -58,18 +58,26 @@ it('loads a font file for every catalogued family that ships one', function (): 
 });
 
 it('self-hosts every catalogued family without a bundled file in the theme that names it', function (): void {
+    $declared = declaredThemeFontKeys();
+    $notSelfHosted = [];
+
     foreach (ThemeFontCatalogue::all() as $key => $entry) {
-        if ($entry['file'] !== null || $key === 'system') {
+        // A family no shipped theme names has no theme to self-host it.
+        if ($entry['file'] !== null || $key === 'system' || ! array_key_exists($key, $declared)) {
             continue;
         }
 
-        $stylesheets = array_map(
+        $stylesheets = implode("\n", array_map(
             fn (string $package): string => themeFontStylesheet($package),
-            array_unique(array_map(fn (string $theme): string => $theme, declaredThemeFontKeys()[$key] ?? [])),
-        );
+            array_unique($declared[$key]),
+        ));
 
-        expect(implode("\n", $stylesheets))->toContain("font-family: '{$entry['family']}';");
+        if (! str_contains($stylesheets, "font-family: '{$entry['family']}';")) {
+            $notSelfHosted[] = $key;
+        }
     }
+
+    expect($notSelfHosted)->toBe([], 'These families are named by a theme, have no bundled file and are not self-hosted by it.');
 });
 
 it('keeps font loading non-blocking and every bundled face swap-displayed', function (): void {

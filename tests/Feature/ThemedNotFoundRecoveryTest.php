@@ -31,4 +31,4 @@ it('renders one heading and the recovery suggestions before the footer', functio
         ->and($xpath->query('//main[@id="main"]//*[contains(concat(" ", @class, " "), " content-component ")]//h2'))->toHaveCount(0, $themeKey . ' adds a second heading in the page content')
         ->and($xpath->query('//main[@id="main"]//section[@id="capell-smart-404"]'))->toHaveCount(1, $themeKey . ' renders suggestions outside main content')
         ->and($xpath->query('//section[@id="capell-smart-404"]/preceding::footer'))->toHaveCount(0, $themeKey . ' renders suggestions after the footer');
-})->with(['default', 'platform', 'business', 'editorial', 'portfolio']);
+})->with(['default', 'platform', 'business', 'blog']);

@@ -12,11 +12,7 @@ use Illuminate\Support\Facades\Blade;
 | RegistersLayoutNativeThemeDefaults trait test
 |--------------------------------------------------------------------------
 |
-| This is the shared theme-provider boilerplate extracted out of
-| LiquidGlassThemeServiceProvider for reuse by future theme conversions.
-| Liquid Glass's own tests (e.g. LiquidGlassVisualProofTest) exercise this
-| trait indirectly through a real HTTP render of a page using both the
-| chrome-override seam and the header/footer layout areas it registers.
+| This is the shared theme-provider boilerplate for layout-native themes.
 | This test exercises the trait directly and in isolation, against a
 | minimal throwaway ServiceProvider, so the trait's own contract is pinned
 | down independently of any one theme's usage of it.

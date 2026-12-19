@@ -17,6 +17,7 @@ use Capell\Core\Enums\FrontendRuntime;
 use Capell\Core\Enums\PackageTypeEnum;
 use Capell\Core\Enums\PageOrderEnum;
 use Capell\Core\Enums\PresentationLoadingStrategy;
+use Capell\Core\Events\CapellInstallationCompleted;
 use Capell\Core\Events\PackageInstalled;
 use Capell\Core\Events\PackageUninstalled;
 use Capell\Core\Facades\CapellCore;
@@ -31,6 +32,7 @@ use Capell\Core\Support\Renderables\RenderableRegistry;
 use Capell\Core\Support\Themes\ThemeChromeRegistry;
 use Capell\Core\ThemeStudio\Data\ThemeDefinitionData;
 use Capell\Core\ThemeStudio\Data\ThemePresetData;
+use Capell\Core\ThemeStudio\Settings\ThemeStudioSettings;
 use Capell\Core\ThemeStudio\Theme\ThemeRegistry;
 use Capell\FoundationTheme\Actions\PrepareFoundationPageWidgetDataAction;
 use Capell\FoundationTheme\Actions\ResolveAuthMenuPayloadsAction;
@@ -40,7 +42,6 @@ use Capell\FoundationTheme\Actions\SiteSpec\ApplyFoundationThemeSiteSpecAction;
 use Capell\FoundationTheme\Console\Commands\DemoCommand;
 use Capell\FoundationTheme\Console\Commands\GenerateTailwindAssetsCommand;
 use Capell\FoundationTheme\Console\Commands\MakeFoundationThemeCommand;
-use Capell\FoundationTheme\Console\Commands\MigrateThemeCommand;
 use Capell\FoundationTheme\Console\Commands\SetupCommand;
 use Capell\FoundationTheme\Console\Commands\ThemeCatalogueReportCommand;
 use Capell\FoundationTheme\Console\Commands\ValidateThemesCommand;
@@ -56,6 +57,7 @@ use Capell\FoundationTheme\Filament\Extenders\FoundationLayoutContainerSchemaExt
 use Capell\FoundationTheme\Filament\Extenders\SectionVariantSchemaExtender;
 use Capell\FoundationTheme\Filament\Settings\FoundationThemeSettingsSchema;
 use Capell\FoundationTheme\Listeners\RunTailwindAssetsOnPackageChange;
+use Capell\FoundationTheme\Listeners\SeedStarterHomepageOnInstallCompleted;
 use Capell\FoundationTheme\Livewire\Assets\Table\PageAssets;
 use Capell\FoundationTheme\Livewire\Widget\Pages;
 use Capell\FoundationTheme\Settings\FoundationThemeSettings;
@@ -223,7 +225,6 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
                 SetupCommand::class,
                 ThemeCatalogueReportCommand::class,
                 MakeFoundationThemeCommand::class,
-                MigrateThemeCommand::class,
                 ValidateThemesCommand::class,
             ]);
     }
@@ -258,6 +259,9 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
                 $this->bootSharedRendering();
             }
         });
+
+        // Listened for whether or not the theme is installed yet: an install activates it part way through.
+        Event::listen(CapellInstallationCompleted::class, [SeedStarterHomepageOnInstallCompleted::class, 'handle']);
 
         $this->app->tag([FoundationThemeProjectBuildArtifactHandler::class], ProjectBuildArtifactHandler::TAG);
         $this->app->scoped(FoundationThemeAssetContributor::class);
@@ -406,7 +410,8 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         $this->registerPublishCommands();
         $this->registerFrontendRuntimeManifestContributors();
         Event::listen(SettingsSaved::class, function (SettingsSaved $event): void {
-            if (! $event->settings instanceof FoundationThemeSettings) {
+            // Theme Studio settings hold the colours saved in the visual editor's theme rail, which Foundation follows.
+            if (! $event->settings instanceof FoundationThemeSettings && ! $event->settings instanceof ThemeStudioSettings) {
                 return;
             }
 

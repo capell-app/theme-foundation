@@ -87,15 +87,7 @@ uses(AssertsPublicThemeOutputSafety::class);
  * callout-admonition-system, feedback-footer, each with an inline
  * `variant`-key branch rather than a sidecar view, since layout-native
  * themes have no `VariantViewSectionRenderer` seam, plus its header/footer
- * chrome) added a new entry at 13, moving the sum to 631. Wave 7's new
- * events/conference theme, events (layout-native; eight bespoke
- * capell.widget.events.* widgets: agenda-grid-days-tracks-rooms,
- * speaker-wall-hover-bios, ticket-tier-comparison, countdown-band,
- * venue-travel-panels, sponsor-tier-walls, live-now-replay-state,
- * past-editions-archive, each with an inline `variant`-key branch rather
- * than a sidecar view, since layout-native themes have no
- * `VariantViewSectionRenderer` seam, plus its header/footer chrome) added a
- * new entry at 10, moving the sum to 641. Wave 5's new local-services
+ * chrome) added a new entry at 13, moving the sum to 631. Wave 5's new local-services
  * theme, business (layout-native; eight bespoke capell.widget.business.*
  * widgets: service-area-map-grid, before-after-comparison,
  * emergency-availability-banner, quote-path-stepper,
@@ -127,16 +119,17 @@ uses(AssertsPublicThemeOutputSafety::class);
  * whole 19-block entry from the frozen snapshot, but the paired total below
  * was left at 745 — so this cross-check, not the ratchet, is what went red:
  * 745 - 19 = 726. No Blade block changed. Future changes still ratchet only
- * downward from these reconciled values.
+ * downward from these reconciled values. The theme cut of 2026-12-10
+ * dropped the removed themes' entries (726 to 262); no kept count changed.
  */
-it('confirms the frozen baseline snapshot sums to the programme-verified total of 726', function (): void {
-    expect(array_sum(ThemePhpBlockBaselineCounts::FROZEN_BASELINE_COUNTS))->toBe(726);
+it('confirms the frozen baseline snapshot sums to the programme-verified total of 262', function (): void {
+    expect(array_sum(ThemePhpBlockBaselineCounts::FROZEN_BASELINE_COUNTS))->toBe(262);
 });
 
 it('keeps each theme package within its frozen @php block baseline', function (): void {
     $repositoryRoot = dirname(__DIR__, 4);
 
-    // theme-foundation, theme-platform, and theme-liquid-glass render
+    // theme-foundation and theme-platform render
     // live-pipeline chrome (app shell, header/footer, shared components)
     // whose @php blocks legitimately call Frontend:: — the same call this
     // trait's DB-query checks already carve out as safe for that class of
@@ -193,10 +186,8 @@ it('keeps each theme package within its frozen @php block baseline', function ()
             'SlotComponent',
             'WidgetComponentEnum',
         ],
-        'platform' => ['Frontend'],
-        'liquid-glass' => ['Frontend'],
-        'events' => ['Frontend'],
-        'knowledge' => ['Frontend'],
+        'platform' => ['Frontend', 'LayoutContainerVisibility'],
+        'knowledge' => ['Frontend', 'LayoutContainerVisibility'],
     ];
 
     foreach (ThemePhpBlockBaselineCounts::FROZEN_BASELINE_COUNTS as $themeSlug => $frozenBaselineCount) {

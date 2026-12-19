@@ -18,9 +18,9 @@ beforeEach(function (): void {
         File::put($directory . '/demo-assets.json', json_encode(['assets' => [['id' => $id, 'file' => $file]]], JSON_THROW_ON_ERROR));
     };
 
-    $record('theme-foundation', 'pool/portfolio/listing-1', 'publishes/demo-media/portfolio/listing-1.webp');
-    $record('theme-minimalist', 'first-screen/minimalist', 'publishes/demo-media/first-screen.webp');
-    $record('theme-portfolio', 'first-screen/portfolio', 'publishes/demo-media/first-screen.webp');
+    $record('theme-foundation', 'pool/knowledge/listing-1', 'publishes/demo-media/knowledge/listing-1.webp');
+    $record('theme-blog', 'first-screen/blog', 'publishes/demo-media/first-screen.webp');
+    $record('theme-knowledge', 'first-screen/knowledge', 'publishes/demo-media/first-screen.webp');
 
     SelfHostedDemoMedia::usePackagesDirectory($this->packages);
 });
@@ -31,30 +31,30 @@ afterEach(function (): void {
 });
 
 it('serves recorded pool images and first screens from the site origin', function (): void {
-    expect(SelfHostedDemoMedia::poolUrl('portfolio', 'listing', 1))
-        ->toBe('/vendor/capell-theme-foundation/demo-media/portfolio/listing-1.webp')
-        ->and(SelfHostedDemoMedia::firstScreenUrl('minimalist'))
-        ->toBe('/vendor/capell-theme-foundation/demo-media/first-screen/minimalist.webp');
+    expect(SelfHostedDemoMedia::poolUrl('knowledge', 'listing', 1))
+        ->toBe('/vendor/capell-theme-foundation/demo-media/knowledge/listing-1.webp')
+        ->and(SelfHostedDemoMedia::firstScreenUrl('blog'))
+        ->toBe('/vendor/capell-theme-foundation/demo-media/first-screen/blog.webp');
 });
 
 it('resolves nothing for unrecorded slots or recorded files that do not ship', function (): void {
-    File::delete($this->packages . '/theme-portfolio/publishes/demo-media/first-screen.webp');
+    File::delete($this->packages . '/theme-knowledge/publishes/demo-media/first-screen.webp');
     SelfHostedDemoMedia::usePackagesDirectory($this->packages);
 
-    expect(SelfHostedDemoMedia::poolUrl('portfolio', 'listing', 2))->toBeNull()
-        ->and(SelfHostedDemoMedia::firstScreenUrl('portfolio'))->toBeNull()
-        ->and(SelfHostedDemoMedia::firstScreenUrl('catalogue'))->toBeNull();
+    expect(SelfHostedDemoMedia::poolUrl('knowledge', 'listing', 2))->toBeNull()
+        ->and(SelfHostedDemoMedia::firstScreenUrl('knowledge'))->toBeNull()
+        ->and(SelfHostedDemoMedia::firstScreenUrl('platform'))->toBeNull();
 });
 
 it('opens themes that share a pool on their own first screen and swaps recorded pool images', function (): void {
-    $minimalist = ThemeDemoMedia::groupedForTheme('minimalist');
-    $curated = ThemeDemoMedia::groupedForTheme('curated');
-    $selfHostedListing = '/vendor/capell-theme-foundation/demo-media/portfolio/listing-1.webp';
+    $blog = ThemeDemoMedia::groupedForTheme('blog');
+    $knowledge = ThemeDemoMedia::groupedForTheme('knowledge');
+    $selfHostedListing = '/vendor/capell-theme-foundation/demo-media/knowledge/listing-1.webp';
 
-    expect($minimalist['hero'])->toBe(['/vendor/capell-theme-foundation/demo-media/first-screen/minimalist.webp'])
-        ->and($curated['hero'])->not->toBe($minimalist['hero'])
-        ->and($minimalist['listing'][0])->toBe($selfHostedListing)
-        ->and(ThemeDemoMedia::distinctPool('minimalist')[0])->toBe($minimalist['hero'][0]);
+    expect($blog['hero'])->toBe(['/vendor/capell-theme-foundation/demo-media/first-screen/blog.webp'])
+        ->and($knowledge['hero'])->not->toBe($blog['hero'])
+        ->and($blog['listing'][0])->toBe($selfHostedListing)
+        ->and(ThemeDemoMedia::distinctPool('blog')[0])->toBe($blog['hero'][0]);
 });
 
 it('serves a pool a theme ships itself at the URL Foundation would use', function (): void {
@@ -90,17 +90,15 @@ it('publishes the pools themes ship beside Foundation demo media', function (): 
 
     expect($published)->toMatchArray([
         'theme-business:local-services/proof-1.webp' => $target . '/local-services/proof-1.webp',
-        'theme-bistro:bistro/listing-1.webp' => $target . '/bistro/listing-1.webp',
-        'theme-paperdesk:paperdesk/detail-5.webp' => $target . '/paperdesk/detail-5.webp',
     ]);
 });
 
 it('keeps a pool slot Foundation records when a theme records it too', function (): void {
-    $file = $this->packages . '/theme-rogue/publishes/demo-media/portfolio/listing-1.webp';
+    $file = $this->packages . '/theme-rogue/publishes/demo-media/knowledge/listing-1.webp';
     File::ensureDirectoryExists(dirname($file));
     File::put($file, 'rogue');
     File::put($this->packages . '/theme-rogue/demo-assets.json', json_encode(['assets' => [
-        ['id' => 'pool/portfolio/listing-1', 'file' => 'publishes/demo-media/portfolio/listing-1.webp'],
+        ['id' => 'pool/knowledge/listing-1', 'file' => 'publishes/demo-media/knowledge/listing-1.webp'],
     ]], JSON_THROW_ON_ERROR));
     SelfHostedDemoMedia::usePackagesDirectory($this->packages);
 

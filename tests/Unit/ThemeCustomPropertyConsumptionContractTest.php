@@ -124,8 +124,8 @@ function themeContractTopLevelArrayKeys(string $arrayBody): array
 function themeContractThemeEditorExtraTokens(): array
 {
     $packagesRoot = dirname(__DIR__, 3);
-    // Not `*ThemeServiceProvider.php`: theme-bistro names its provider `ThemeBistroServiceProvider`,
-    // so the narrower glob skipped it entirely and lost its declared editor tokens.
+    // Not `*ThemeServiceProvider.php`: that narrower glob skips a provider named
+    // `Theme*ServiceProvider` and loses its declared editor tokens.
     $providerFiles = glob($packagesRoot . '/theme-*/src/*ServiceProvider.php') ?: [];
 
     $tokens = [];
@@ -209,7 +209,9 @@ it('only consumes emitted theme custom properties', function (): void {
     // 29 -> 28 on 2026-08-31: PR #782 retired the Photography theme, consolidating it into
     // Brutalist as the `magazine-masthead` preset. One package, one stylesheet, intentionally
     // removed — the census follows the shipped fleet, which is now 28 theme packages.
-    expect($themeStylesheets)->toHaveLength(28);
+    // 28 -> 5 on 2026-12-10: the theme range was cut to Foundation, Blog, Business, Knowledge
+    // and Platform; the other 23 packages were removed with their stylesheets.
+    expect($themeStylesheets)->toHaveLength(5);
 
     foreach ($themeStylesheets as $themeDirectory => $themeStylesheet) {
         $consumedTokens = themeContractExtractCustomProperties($themeStylesheet);

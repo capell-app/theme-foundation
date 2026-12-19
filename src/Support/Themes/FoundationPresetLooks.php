@@ -16,7 +16,8 @@ use Capell\Core\ThemeStudio\Data\ThemePresetData;
  * every setting the editor has left at its default, so a setting the editor
  * changed still wins over the look.
  *
- * A scheme lists its page, surface, muted surface, line, strong line, accent
+ * A look also sets the body font, reading width, elevation or heading tracking when its character needs it;
+ * the others keep Foundation's defaults. A scheme lists its page, surface, muted surface, line, strong line, accent
  * band, heading ink, body ink, muted ink and accent. The header, cards, bands,
  * image borders and primary action repeat those colours.
  */
@@ -47,7 +48,7 @@ final class FoundationPresetLooks
                 'ink' => '#f6f1e7', 'body' => '#ddd5c7', 'inkMuted' => '#a7bad1', 'accent' => '#ff7f73',
             ],
             'settings' => ['display_font' => 'sora', 'radius' => 'none', 'image_radius' => '0rem', 'density' => 'compact', 'heading_scale' => 'compact'],
-            'brand' => ['headingFont' => 'sora', 'bodyFont' => 'inter', 'spacing' => 'tight', 'cardStyle' => 'bordered', 'radius' => 'none', 'headingScale' => 'compact', 'cardDensity' => 'compact'],
+            'brand' => ['headingFont' => 'sora', 'bodyFont' => 'inter', 'spacing' => 'compact', 'cardStyle' => 'bordered', 'radius' => 'none', 'headingScale' => 'compact', 'cardDensity' => 'compact'],
         ],
         'zine' => [
             'name' => 'Zine',
@@ -60,8 +61,8 @@ final class FoundationPresetLooks
                 'page' => '#0d0d0c', 'surface' => '#151514', 'muted' => '#1e1e1c', 'line' => '#f2f0e8', 'lineStrong' => '#f2f0e8', 'bandAccent' => '#262624',
                 'ink' => '#f2f0e8', 'body' => '#dcdad2', 'inkMuted' => '#a8a7a0', 'accent' => '#ff6a4d',
             ],
-            'settings' => ['display_font' => 'archivo', 'radius' => 'none', 'image_radius' => '0rem', 'density' => 'compact'],
-            'brand' => ['headingFont' => 'archivo', 'bodyFont' => 'inter', 'spacing' => 'balanced', 'cardStyle' => 'raw', 'radius' => 'none', 'headingScale' => 'balanced', 'cardDensity' => 'compact'],
+            'settings' => ['display_font' => 'archivo', 'radius' => 'none', 'image_radius' => '0rem', 'density' => 'compact', 'shadow' => 'crisp'],
+            'brand' => ['headingFont' => 'archivo', 'bodyFont' => 'inter', 'spacing' => 'balanced', 'cardStyle' => 'flat', 'radius' => 'none', 'headingScale' => 'balanced', 'cardDensity' => 'compact'],
         ],
         'gallery' => [
             'name' => 'Gallery',
@@ -75,7 +76,7 @@ final class FoundationPresetLooks
                 'ink' => '#ecece8', 'body' => '#d0d0ca', 'inkMuted' => '#a3a39b', 'accent' => '#a9b8a3',
             ],
             'settings' => ['display_font' => 'inter', 'radius' => 'soft', 'density' => 'comfortable', 'section_spacing' => 'spacious', 'widget_gap' => 'airy'],
-            'brand' => ['headingFont' => 'inter', 'bodyFont' => 'inter', 'spacing' => 'relaxed', 'cardStyle' => 'understated', 'radius' => 'md', 'headingScale' => 'balanced', 'cardDensity' => 'spacious'],
+            'brand' => ['headingFont' => 'inter', 'bodyFont' => 'inter', 'spacing' => 'airy', 'cardStyle' => 'hairline', 'radius' => 'md', 'headingScale' => 'balanced', 'cardDensity' => 'spacious'],
         ],
         'terminal' => [
             'name' => 'Terminal',
@@ -88,8 +89,8 @@ final class FoundationPresetLooks
                 'page' => '#0e1210', 'surface' => '#141a16', 'muted' => '#1b221d', 'line' => '#2a332c', 'lineStrong' => '#56635a', 'bandAccent' => '#202822',
                 'ink' => '#e6f2e8', 'body' => '#c8d6cb', 'inkMuted' => '#93a597', 'accent' => '#5fd38a',
             ],
-            'settings' => ['display_font' => 'ibm-plex-mono', 'radius' => 'none', 'image_radius' => '0rem', 'density' => 'compact', 'heading_scale' => 'compact'],
-            'brand' => ['headingFont' => 'ibm-plex-mono', 'bodyFont' => 'inter', 'spacing' => 'tight', 'cardStyle' => 'outlined', 'radius' => 'none', 'headingScale' => 'compact', 'cardDensity' => 'compact'],
+            'settings' => ['display_font' => 'ibm-plex-mono', 'radius' => 'none', 'image_radius' => '0rem', 'density' => 'compact', 'heading_scale' => 'compact', 'shadow' => 'none', 'heading_tracking' => 'normal'],
+            'brand' => ['headingFont' => 'ibm-plex-mono', 'bodyFont' => 'inter', 'spacing' => 'compact', 'cardStyle' => 'bordered', 'radius' => 'none', 'headingScale' => 'compact', 'cardDensity' => 'compact'],
         ],
         'edition' => [
             'name' => 'Edition',
@@ -102,7 +103,7 @@ final class FoundationPresetLooks
                 'page' => '#15130f', 'surface' => '#1d1a15', 'muted' => '#25211b', 'line' => '#383229', 'lineStrong' => '#6e6556', 'bandAccent' => '#2b261f',
                 'ink' => '#f5efe3', 'body' => '#ddd3c1', 'inkMuted' => '#ab9f8c', 'accent' => '#ec8a77',
             ],
-            'settings' => ['display_font' => 'source-serif', 'radius' => 'none', 'image_radius' => '0rem', 'density' => 'standard', 'heading_scale' => 'expressive'],
+            'settings' => ['display_font' => 'source-serif', 'radius' => 'none', 'image_radius' => '0rem', 'density' => 'standard', 'heading_scale' => 'expressive', 'body_font' => 'newsreader', 'measure' => 'narrow'],
             'brand' => ['headingFont' => 'source-serif', 'bodyFont' => 'newsreader', 'spacing' => 'balanced', 'cardStyle' => 'flat', 'radius' => 'none', 'headingScale' => 'expressive', 'cardDensity' => 'comfortable'],
         ],
         'night-stage' => [
@@ -145,7 +146,7 @@ final class FoundationPresetLooks
                 'ink' => '#f5eee3', 'body' => '#e3d8c8', 'inkMuted' => '#b5a795', 'accent' => '#e3ac5f',
             ],
             'settings' => ['display_font' => 'playfair', 'radius' => 'subtle', 'density' => 'comfortable', 'heading_scale' => 'expressive'],
-            'brand' => ['headingFont' => 'playfair', 'bodyFont' => 'inter', 'spacing' => 'generous', 'cardStyle' => 'flat', 'radius' => 'sm', 'headingScale' => 'expressive', 'cardDensity' => 'spacious'],
+            'brand' => ['headingFont' => 'playfair', 'bodyFont' => 'inter', 'spacing' => 'airy', 'cardStyle' => 'flat', 'radius' => 'sm', 'headingScale' => 'expressive', 'cardDensity' => 'spacious'],
         ],
     ];
 

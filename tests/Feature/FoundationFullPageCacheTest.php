@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Capell\FoundationTheme\Tests\Feature;
 
 use Capell\Admin\Actions\Extensions\ResolveExtensionAssetPathAction;
+use Capell\Admin\Actions\PersistMissingSettingsDefaultsAction;
 use Capell\Admin\Filament\Pages\ExtensionsPage;
 use Capell\AIOrchestrator\Providers\AIOrchestratorServiceProvider;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\Page;
 use Capell\Core\Settings\CoreSettings;
 use Capell\Core\Support\Packages\InstalledRuntimeLifecycle;
+use Capell\Core\ThemeStudio\Settings\ThemeStudioSettings;
 use Capell\FoundationTheme\Actions\InstallFoundationThemeDemoAction;
 use Capell\FoundationTheme\Data\ThemeDemoInstallData;
 use Capell\FoundationTheme\Enums\FoundationSectionWidgetComponentEnum;
@@ -26,6 +28,7 @@ use Capell\LayoutBuilder\Support\LayoutWidgetData;
 use Capell\SeoSuite\Providers\SeoSuiteServiceProvider;
 use Capell\Tests\Packages\PackagesTestCase;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
+use Capell\Tests\Support\Concerns\WithoutCampaignStudio;
 use Capell\Tests\Support\RenderedHtml;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -45,6 +48,7 @@ use Spatie\LaravelSettings\Migrations\SettingsMigration;
 final class FoundationFullPageCacheTest extends PackagesTestCase
 {
     use CreatesAdminUser;
+    use WithoutCampaignStudio;
 
     public function test_saved_loading_policy_invalidates_warm_full_page_html(): void
     {
@@ -62,34 +66,40 @@ final class FoundationFullPageCacheTest extends PackagesTestCase
         CapellCore::forcePackageInstalled(FoundationThemeServiceProvider::$packageName);
         $provider = new FoundationThemeServiceProvider(app());
         $provider->register();
+
         resolve(InstalledRuntimeLifecycle::class)->refresh(FoundationThemeServiceProvider::$packageName);
         foreach (glob(dirname(__DIR__, 2) . '/database/settings/*.php') ?: [] as $path) {
             $migration = require $path;
             throw_unless($migration instanceof SettingsMigration, RuntimeException::class, 'Expected a real Foundation settings migration.');
             $migration->up();
         }
+
         app()->forgetInstance(FoundationThemeSettings::class);
         InstallFoundationThemeDemoAction::run(new ThemeDemoInstallData(siteNames: ['Image policy'], languageCodes: ['en'], baseUrl: 'http://image-policy.test'));
         $page = Page::query()->where('meta->theme_demo->theme_key', 'default')->where('meta->theme_demo->surface', 'homepage')->firstOrFail();
         $page->loadMissing(['layout', 'pageUrl.siteDomain']);
+
         $keys = [];
         foreach ($page->layout->containers ?? [] as $container) {
             foreach (LayoutWidgetData::fromContainer(is_array($container) ? $container : []) as $placement) {
                 $keys[] = LayoutWidgetData::key($placement);
             }
         }
+
         foreach (Widget::query()->whereIn('key', $keys)->get() as $widget) {
             $meta = $widget->meta ?? [];
             if ($widget->getMetaComponent() === FoundationSectionWidgetComponentEnum::Features->value) {
                 $meta['items'] = [['title' => 'Secondary image', 'image' => '/media/policy-secondary.jpg']];
                 $widget->update(['meta' => $meta]);
             }
+
             if ($widget->getMetaComponent() === FoundationSectionWidgetComponentEnum::Hero->value) {
                 $meta['mediaUrl'] = '/media/policy-hero.jpg';
                 $meta['mediaAlt'] = 'Priority image';
                 $widget->update(['meta' => $meta]);
             }
         }
+
         $url = $page->pageUrl?->full_url;
         throw_unless(is_string($url), RuntimeException::class, 'The real public page needs a URL.');
         Queue::fake();
@@ -116,6 +126,7 @@ final class FoundationFullPageCacheTest extends PackagesTestCase
                     ->and($document->count('//img[@src="/media/policy-hero.jpg"][@loading="eager"][@fetchpriority="high"]'))->toBe(1);
             }
         }
+
         Queue::assertPushed(UniqueJobDecorator::class, static function (JobDecorator $job): bool {
             $purge = $job->getParameters()[0] ?? null;
 
@@ -129,12 +140,14 @@ final class FoundationFullPageCacheTest extends PackagesTestCase
         CapellCore::forcePackageInstalled(FoundationThemeServiceProvider::$packageName);
         $provider = new FoundationThemeServiceProvider(app());
         $provider->register();
+
         resolve(InstalledRuntimeLifecycle::class)->refresh(FoundationThemeServiceProvider::$packageName);
         foreach (glob(dirname(__DIR__, 2) . '/database/settings/*.php') ?: [] as $path) {
             $migration = require $path;
             throw_unless($migration instanceof SettingsMigration, RuntimeException::class);
             $migration->up();
         }
+
         app()->forgetInstance(FoundationThemeSettings::class);
         $invalidator = Mockery::spy(FrontendOutputCacheInvalidator::class);
         app()->instance(FrontendOutputCacheInvalidator::class, $invalidator);
@@ -149,6 +162,10 @@ final class FoundationFullPageCacheTest extends PackagesTestCase
         $invalidator->shouldHaveReceived('invalidateAll')->once();
         resolve(CoreSettings::class)->save();
         $invalidator->shouldHaveReceived('invalidateAll')->once();
+        // The visual editor's theme rail saves its colours to Theme Studio settings, which Foundation follows.
+        PersistMissingSettingsDefaultsAction::run(ThemeStudioSettings::class);
+        resolve(ThemeStudioSettings::class)->save();
+        $invalidator->shouldHaveReceived('invalidateAll')->twice();
     }
 
     /** @return array<int, class-string> */

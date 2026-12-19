@@ -48,5 +48,5 @@ it('keeps the current colour when white text would be unreadable, the colour is 
     'too light as text on the surface' => ['#3b82f6', 'default'],
     'not a hex colour' => ['red; background: url(x)', 'default'],
     'missing' => [null, 'default'],
-    'another theme' => ['#1d4ed8', 'editorial'],
+    'another theme' => ['#1d4ed8', 'blog'],
 ]);

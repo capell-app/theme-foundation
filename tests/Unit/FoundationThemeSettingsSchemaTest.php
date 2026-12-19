@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Capell\Core\ThemeStudio\Typography\ThemeFontCatalogue;
 use Capell\FoundationTheme\Filament\Settings\FoundationThemeSettingsSchema;
 use Capell\FoundationTheme\Settings\FoundationThemeSettings;
 use Filament\Forms\Components\Field;
@@ -37,6 +38,45 @@ it('attaches the translated heading scale helper to the live settings field', fu
 
     expect(foundationThemeHelperText($headingScale))
         ->toBe('Controls the relative sizes and line heights of h1, h2 and h3 headings in the Foundation theme.');
+});
+
+it('offers the body font, reading width, elevation and heading tracking with every catalogue choice in plain words', function (): void {
+    $livewire = new class extends LivewireComponent implements HasSchemas
+    {
+        use InteractsWithSchemas;
+    };
+    $schema = Schema::make($livewire);
+    /** @var array<int, Htmlable|string> $settingsComponents */
+    $settingsComponents = FoundationThemeSettingsSchema::make($schema);
+    $schema->components($settingsComponents);
+
+    $fields = collect(flattenFoundationThemeSettingsComponents(array_values(array_filter(
+        $schema->getComponents(withHidden: true),
+        static fn (mixed $component): bool => $component instanceof Component,
+    ))))->filter(static fn (Component $component): bool => $component instanceof Field)->keyBy(static fn (Field $field): string => $field->getName());
+
+    $expected = [
+        'body_font' => FoundationThemeSettings::bodyFontOptions(),
+        'measure' => FoundationThemeSettings::MEASURE_OPTIONS,
+        'shadow' => FoundationThemeSettings::SHADOW_OPTIONS,
+        'heading_tracking' => FoundationThemeSettings::HEADING_TRACKING_OPTIONS,
+    ];
+
+    foreach ($expected as $name => $options) {
+        $field = $fields->get($name);
+        Assert::assertInstanceOf(Select::class, $field, "{$name} has no select");
+
+        expect(array_keys($field->getOptions()))->toEqualCanonicalizing(array_keys($options))
+            ->and($field->getOptions())->each->not->toStartWith('capell-theme-foundation::')
+            ->and(foundationThemeHelperText($field))->not->toBeEmpty()->not->toStartWith('capell-theme-foundation::');
+    }
+
+    // Body type is offered from the font catalogue, never as a code face, and every key is a real catalogue entry.
+    foreach (array_keys(FoundationThemeSettings::bodyFontOptions()) as $key) {
+        expect(ThemeFontCatalogue::has($key))->toBeTrue()
+            ->and(ThemeFontCatalogue::role($key))->not->toBe('mono');
+    }
+    expect(array_values(FoundationThemeSettings::MEASURE_OPTIONS))->each->toMatch('/^(6\d|7\d|80)ch$/');
 });
 
 /**

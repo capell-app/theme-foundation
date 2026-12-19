@@ -15,9 +15,9 @@ use SplFileInfo;
  * {@see PublicAccessibilityContract}.
  *
  * This is the accessibility counterpart of
- * {@see AssertsPublicThemeOutputSafety}. Capell ships 30 `theme-*` packages
- * and 11 `widget-*` packages but only a handful of hand-rolled accessibility
- * tests, each asserting a different theme-specific token
+ * {@see AssertsPublicThemeOutputSafety}. Capell ships Foundation and four
+ * starter `theme-*` packages, plus the `widget-*` packages, but only a handful
+ * of hand-rolled accessibility tests, each asserting a different theme-specific token
  * (`expect($blade)->toContain('aria-label=')`). Those tests prove a token is
  * *present somewhere*; they cannot prove the theme's markup actually satisfies
  * an invariant. Core's contract states the invariants once; this trait is the

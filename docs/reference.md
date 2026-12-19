@@ -45,6 +45,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `packages/theme-foundation/database/settings/2026_11_30_233000_add_theme_foundation_footer_shadow.php`
 - `packages/theme-foundation/database/settings/2026_12_01_000001_add_theme_foundation_text_colors.php`
 - `packages/theme-foundation/database/settings/2026_12_07_000001_refresh_theme_foundation_neutral_palette.php`
+- `packages/theme-foundation/database/settings/2026_12_13_000001_add_theme_foundation_body_font_measure_shadow_tracking.php`
 
 ### Settings classes
 
@@ -78,6 +79,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 ### Listeners
 
 - `RunTailwindAssetsOnPackageChange`
+- `SeedStarterHomepageOnInstallCompleted`
 
 ### Actions
 
@@ -103,11 +105,8 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `HasThemeIntegrationEvidenceAction`
 - `InstallFoundationThemeDemoAction`
 - `InstallFoundationThemeLayoutDefaultsAction`
-- `MigrateSitesToThemeAction`
 - `MoveStoredHeroEyebrowToKickerAction`
-- `PlanThemeMigrationAction`
 - `PrepareFoundationPageWidgetDataAction`
-- `RefreshMigratedThemeOutputAction`
 - `RemoveUnavailableThemeDemoSectionsAction`
 - `ResolveAuthMenuPayloadsAction`
 - `ResolveFoundationImageLoadingAction`
@@ -126,7 +125,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `ResolveThemeFrontendScriptDataAction`
 - `ResolveThemeOptionalSectionAvailabilityAction`
 - `ResolveWidgetBackgroundImageUrlAction`
-- `RollbackThemeMigrationAction`
+- `SeedStarterHomepageAction`
 - `SetupFoundationThemePackageAction`
 - `ApplyFoundationThemeSiteSpecAction`
 - `ValidateThemeCatalogueEntryAction`
@@ -174,8 +173,6 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `ThemeDemoInstallData`
 - `ThemeFormEmbedData`
 - `ThemeFrontendScriptData`
-- `ThemeMigrationPlanData`
-- `ThemeMigrationResultData`
 - `ThemeScaffoldRequestData`
 - `ThemeValidationResultData`
 - `WidgetAssetRenderData`
@@ -187,7 +184,6 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `capell:theme-catalogue-report`
 - `capell:theme-foundation-demo`
 - `capell:theme-foundation-setup`
-- `capell:theme-migrate`
 - `capell:validate-themes`
 
 ### Manifest action API
@@ -200,7 +196,6 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `DemoCommand`
 - `GenerateTailwindAssetsCommand`
 - `MakeFoundationThemeCommand`
-- `MigrateThemeCommand`
 - `SetupCommand`
 - `ThemeCatalogueReportCommand`
 - `ValidateThemesCommand`

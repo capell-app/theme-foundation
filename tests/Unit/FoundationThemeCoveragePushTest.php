@@ -255,7 +255,7 @@ it('declares foundation settings schema and settings migrations', function (): v
     capell_expect($components)->toHaveCount(5)
         ->and($components[4])->toBeInstanceOf(Section::class)
         ->and(array_map(static fn (object $component): ?string => method_exists($component, 'getName') ? $component->getName() : null, $brandComponents))
-        ->toBe(['accent_color', 'dark_accent_color', 'display_font', 'radius', 'density'])
+        ->toBe(['accent_color', 'dark_accent_color', 'display_font', 'radius', 'density', 'body_font', 'shadow'])
         ->and($components[0])->toBeInstanceOf(Section::class)
         ->and($components[1])->toBeInstanceOf(Section::class)
         ->and($components[2])->toBeInstanceOf(Section::class)
@@ -265,7 +265,7 @@ it('declares foundation settings schema and settings migrations', function (): v
         ->and($performanceComponents)->toHaveCount(2)
         ->and($performanceComponents[0])->toBeInstanceOf(Checkbox::class)
         ->and($performanceComponents[1])->toBeInstanceOf(Text::class)
-        ->and($designTokenComponents)->toHaveCount(23)
+        ->and($designTokenComponents)->toHaveCount(25)
         ->and($designTokenComponents[0])->toBeInstanceOf(ColorPicker::class)
         ->and($designTokenComponents[15])->toBeInstanceOf(ColorPicker::class)
         ->and($designTokenComponents[16])->toBeInstanceOf(Select::class)
@@ -275,6 +275,8 @@ it('declares foundation settings schema and settings migrations', function (): v
         ->and($designTokenComponents[20])->toBeInstanceOf(Select::class)
         ->and($designTokenComponents[21])->toBeInstanceOf(Select::class)
         ->and($designTokenComponents[22])->toBeInstanceOf(Select::class)
+        ->and($designTokenComponents[23])->toBeInstanceOf(Select::class)
+        ->and($designTokenComponents[24])->toBeInstanceOf(Select::class)
         ->and($darkDesignTokenComponents)->toHaveCount(16)
         ->and($darkDesignTokenComponents[0])->toBeInstanceOf(ColorPicker::class)
         ->and($darkDesignTokenComponents[15])->toBeInstanceOf(ColorPicker::class)
@@ -294,6 +296,7 @@ it('declares foundation settings schema and settings migrations', function (): v
             '2026_11_30_233000_add_theme_foundation_footer_shadow',
             '2026_12_01_000001_add_theme_foundation_text_colors',
             '2026_12_07_000001_refresh_theme_foundation_neutral_palette',
+            '2026_12_13_000001_add_theme_foundation_body_font_measure_shadow_tracking',
         ])
         ->and($provider->migrations())->toBe([
             '2026_05_10_190850_01_create_theme_foundation_settings',
@@ -311,6 +314,7 @@ it('declares foundation settings schema and settings migrations', function (): v
             '2026_11_30_233000_add_theme_foundation_footer_shadow',
             '2026_12_01_000001_add_theme_foundation_text_colors',
             '2026_12_07_000001_refresh_theme_foundation_neutral_palette',
+            '2026_12_13_000001_add_theme_foundation_body_font_measure_shadow_tracking',
         ])
         ->and(FoundationThemeSettings::group())->toBe('theme_foundation')
         ->and(FoundationThemeSettings::schema())->toBe(FoundationThemeSettingsSchema::class)

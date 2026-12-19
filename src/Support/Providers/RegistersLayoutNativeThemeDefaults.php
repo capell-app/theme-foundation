@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Blade;
  * a legacy section-rendering pipeline).
  *
  * Intended to be used by a theme's `ServiceProvider` (e.g.
- * `LiquidGlassThemeServiceProvider`), not by Core or by
+ * `BusinessThemeServiceProvider`), not by Core or by
  * `FoundationThemeServiceProvider` itself — Foundation is the original,
  * hand-rolled implementation this trait was extracted from, and stays on its
  * own hand-rolled registration so this extraction can be verified against a

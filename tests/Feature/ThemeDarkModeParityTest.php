@@ -320,7 +320,6 @@ const DARK_MODE_PARITY_FROZEN_HEX_VIOLATIONS = [
     '/theme-foundation/resources/views/components/layout/index.blade.php',
     '/theme-foundation/resources/views/components/layout/main.blade.php',
     '/theme-foundation/resources/views/theme/sections/content-listing.blade.php',
-    '/theme-catalogue/resources/views/sections/hero.blade.php',
 ];
 
 it('keeps the theme fleet free of new hardcoded hex colours in Blade markup', function (): void {

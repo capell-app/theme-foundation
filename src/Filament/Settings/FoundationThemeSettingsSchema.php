@@ -100,6 +100,32 @@ class FoundationThemeSettingsSchema implements HasSchema
                                 ->default('comfortable')
                                 ->in(array_keys(FoundationThemeSettings::DENSITY_OPTIONS))
                                 ->required(),
+                            Select::make('body_font')
+                                ->label(self::translate('capell-theme-foundation::form.body_font'))
+                                ->helperText(self::translate('capell-theme-foundation::form.body_font_helper'))
+                                ->placeholder(self::translate('capell-theme-foundation::form.body_font_placeholder'))
+                                ->options(array_combine(
+                                    array_keys(FoundationThemeSettings::bodyFontOptions()),
+                                    array_map(
+                                        static fn (string $choice): string => self::translate('capell-theme-foundation::form.body_font_options.' . $choice),
+                                        array_keys(FoundationThemeSettings::bodyFontOptions()),
+                                    ),
+                                ))
+                                ->in(array_keys(FoundationThemeSettings::bodyFontOptions()))
+                                ->nullable(),
+                            Select::make('shadow')
+                                ->label(self::translate('capell-theme-foundation::form.shadow'))
+                                ->helperText(self::translate('capell-theme-foundation::form.shadow_helper'))
+                                ->options(array_combine(
+                                    array_keys(FoundationThemeSettings::SHADOW_OPTIONS),
+                                    array_map(
+                                        static fn (string $choice): string => self::translate('capell-theme-foundation::form.shadow_options.' . $choice),
+                                        array_keys(FoundationThemeSettings::SHADOW_OPTIONS),
+                                    ),
+                                ))
+                                ->placeholder(self::translate('capell-theme-foundation::form.shadow_placeholder'))
+                                ->in(array_keys(FoundationThemeSettings::SHADOW_OPTIONS))
+                                ->nullable(),
                         ]),
                 ]),
             Section::make(self::translate('capell-theme-foundation::form.design_tokens'))
@@ -245,6 +271,32 @@ class FoundationThemeSettingsSchema implements HasSchema
                                 ->default(ResponsiveLayoutPattern::DesktopGridMobileCarousel->value)
                                 ->in(FoundationThemeSettings::RESPONSIVE_REPEATABLE_LAYOUT_OPTIONS)
                                 ->required(),
+                            Select::make('measure')
+                                ->label(self::translate('capell-theme-foundation::form.measure'))
+                                ->helperText(self::translate('capell-theme-foundation::form.measure_helper'))
+                                ->options(array_combine(
+                                    array_keys(FoundationThemeSettings::MEASURE_OPTIONS),
+                                    array_map(
+                                        static fn (string $choice): string => self::translate('capell-theme-foundation::form.measure_options.' . $choice),
+                                        array_keys(FoundationThemeSettings::MEASURE_OPTIONS),
+                                    ),
+                                ))
+                                ->in(array_keys(FoundationThemeSettings::MEASURE_OPTIONS))
+                                ->default('standard')
+                                ->required(),
+                            Select::make('heading_tracking')
+                                ->label(self::translate('capell-theme-foundation::form.heading_tracking'))
+                                ->helperText(self::translate('capell-theme-foundation::form.heading_tracking_helper'))
+                                ->placeholder(self::translate('capell-theme-foundation::form.heading_tracking_placeholder'))
+                                ->options(array_combine(
+                                    array_keys(FoundationThemeSettings::HEADING_TRACKING_OPTIONS),
+                                    array_map(
+                                        static fn (string $choice): string => self::translate('capell-theme-foundation::form.heading_tracking_options.' . $choice),
+                                        array_keys(FoundationThemeSettings::HEADING_TRACKING_OPTIONS),
+                                    ),
+                                ))
+                                ->in(array_keys(FoundationThemeSettings::HEADING_TRACKING_OPTIONS))
+                                ->nullable(),
                         ]),
                 ]),
             Section::make(self::translate('capell-theme-foundation::form.dark_design_tokens'))

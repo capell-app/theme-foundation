@@ -10,13 +10,12 @@ use Capell\FoundationTheme\Support\Upgrade\MoveHeroEyebrowToKickerUpgradeStep;
 use Capell\LayoutBuilder\Models\Widget;
 
 /*
- * Bug caught: the Platform, Editorial and Portfolio heroes stopped reading the
- * `eyebrow` field, so a label an owner saved there vanished from the page.
+ * Bug caught: the Platform hero stopped reading the `eyebrow` field, so a label an owner saved there vanished from the page.
  */
 it('keeps a hero label saved under the old field, once', function (): void {
     $stored = Widget::factory()->create([
         'key' => 'owner-hero',
-        'component' => 'capell.widget.editorial.hero',
+        'component' => 'capell.widget.platform.hero',
         'meta' => ['type' => 'hero', 'heading' => 'Owner headline', 'eyebrow' => 'Owner label'],
     ]);
     $alreadyLabelled = Widget::factory()->create([
@@ -26,11 +25,11 @@ it('keeps a hero label saved under the old field, once', function (): void {
     ]);
     $otherTheme = Widget::factory()->create([
         'key' => 'other-theme-hero',
-        'component' => 'capell.widget.agency.hero',
+        'component' => 'capell.widget.business.hero',
         'meta' => ['type' => 'hero', 'heading' => 'Owner headline', 'eyebrow' => 'Stays put'],
     ]);
     $page = Page::factory()->site(Site::factory()->create())->create([
-        'meta' => ['theme_demo' => ['theme_key' => 'portfolio', 'render_data' => ['sections' => [
+        'meta' => ['theme_demo' => ['theme_key' => 'platform', 'render_data' => ['sections' => [
             ['type' => 'hero', 'heading' => 'Owner headline', 'eyebrow' => 'Page label'],
             ['type' => 'proof', 'eyebrow' => 'Not a hero'],
         ]]]],
@@ -56,7 +55,7 @@ it('keeps a hero label saved under the old field, once', function (): void {
 it('leaves the stored label alone on a dry run', function (): void {
     $stored = Widget::factory()->create([
         'key' => 'dry-run-hero',
-        'component' => 'capell.widget.portfolio.hero',
+        'component' => 'capell.widget.platform.hero',
         'meta' => ['type' => 'hero', 'eyebrow' => 'Owner label'],
     ]);
 

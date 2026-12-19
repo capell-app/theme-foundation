@@ -11,7 +11,7 @@ use Override;
 
 /**
  * Keeps hero labels stored under the old `eyebrow` field visible once the
- * Platform, Editorial and Portfolio heroes read `kicker` only. It runs only
+ * Platform hero reads `kicker` only. It runs only
  * while such a stored label remains.
  */
 final class MoveHeroEyebrowToKickerUpgradeStep extends AbstractUpgradeStep

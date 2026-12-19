@@ -115,3 +115,28 @@ it('writes density as a multiplier and radius as a length, the forms blocks calc
         ->not->toContain('--capell-density:comfortable')
         ->not->toContain('--capell-radius:medium');
 });
+
+it('writes every density option as a multiplier and every radius option as a length', function (string $density, string $radius, string $densityCss, string $radiusCss): void {
+    $specification = foundationThemeJsonObjectDocument(compilerDesignSpecFixture('v1-canonical'));
+    $layout = foundationThemeJsonObject($specification['layout'] ?? null);
+    $specification['layout'] = [...$layout, 'density' => $density, 'radius' => $radius];
+
+    $tokens = '';
+    foreach (CompileFoundationThemeArtifactAction::run($specification)->files as $file) {
+        if ($file->path === 'resources/css/design-tokens.css') {
+            $tokens = $file->contents;
+        }
+    }
+
+    expect($tokens)->toContain("--capell-density:{$densityCss};")
+        ->toContain("--capell-radius:{$radiusCss};")
+        ->not->toContain("--capell-density:{$density};")
+        ->not->toContain("--capell-radius:{$radius};")
+        ->and($densityCss)->toMatch('/^\d+(\.\d+)?$/')
+        ->and($radiusCss)->toMatch('/^\d+(\.\d+)?rem$/');
+})->with([
+    'compact and none' => ['compact', 'none', '0.85', '0rem'],
+    'comfortable and small' => ['comfortable', 'small', '1', '0.375rem'],
+    'spacious and medium' => ['spacious', 'medium', '1.15', '0.625rem'],
+    'comfortable and large' => ['comfortable', 'large', '1', '1rem'],
+]);

@@ -75,6 +75,13 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
         --capell-radius: var(--foundation-radius);
         --capell-font-display: var(--theme-heading-font);
         --capell-density: var(--foundation-density);
+        --capell-font-body: var(--theme-body-font);
+        --capell-measure: {{ $tokens->measure }};
+        --capell-shadow: {{ $tokens->shadow }};
+        @if ($tokens->shadowChosen)
+        --foundation-shadow-chosen: {{ $tokens->shadow }};
+        @endif
+        --capell-heading-tracking: var(--foundation-heading-tracking);
         --foundation-motion-duration: {{ $tokens->motionDuration }};
         --foundation-motion-ease: {{ $tokens->motionEase }};
         --foundation-motion-stagger: {{ $tokens->motionStagger }};
@@ -93,6 +100,13 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
     /* The display font setting (or Foundation's default face) sets every heading, after any pairing. */
     :root:root:root {
         --theme-heading-font: {!! $tokens->displayFontStack !!};
+    }
+    @endif
+
+    @if ($tokens->bodyFontChoiceStack !== null)
+    /* The body font setting sets the body face after any pairing. */
+    :root:root:root {
+        --theme-body-font: {!! $tokens->bodyFontChoiceStack !!};
     }
     @endif
 
@@ -132,6 +146,9 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
         --foundation-band-accent-bg: {{ $tokens->darkBandAccentBackground }};
         --foundation-band-border: {{ $tokens->darkBandBorder }};
         --foundation-image-border: {{ $tokens->darkImageBorder }};
+        /* Elevation reads poorly on dark surfaces. */
+        --capell-shadow: none;
+        --foundation-shadow-chosen: none;
     }
     @media (prefers-reduced-motion: reduce) {
         :root {

@@ -4,13 +4,13 @@ All notable changes to `capell-app/theme-foundation` will be documented in this 
 
 ## Unreleased
 
+- Colours changed in the visual editor's theme rail now apply to Foundation sites and take priority over the matching Foundation colour settings. Only colours someone has changed in the rail count, so a site nobody has changed there keeps its look. Clearing a colour in the rail returns it to the Foundation setting, and saving the rail clears cached pages.
+- A container hidden in Layout Builder no longer loads the sign-in menu script for the page.
+- Removed `capell:theme-migrate`, its rollback reports and the retired-theme doctor check. The 23 themes it moved sites off have been deleted, and no site used them.
+
 - Eight new Theme Studio presets for Foundation: Newsprint, Zine, Gallery, Terminal, Edition, Night stage, Studio and Supper. Each sets the light and dark colours, display font, corner radius and density, and every text colour meets WCAG AA in both schemes. A preset fills in only the settings left at their defaults, so colours and fonts a site chose stay. The display font setting also offers Sora, Playfair Display, IBM Plex Mono and JetBrains Mono, which Foundation already ships.
 - Foundation has a new default look: warm neutral greys in place of the teal palette, Schibsted Grotesk headings over Inter, one quiet button style with a tonal partner, crisp 1px borders and calmer type and spacing. Dark mode has its own warm near-black palette. Articles read in a centred column, an image that opens an article becomes a full-width lead image, and the header no longer breaks a one-word site name across two lines.
 - Five Brand settings rebrand a site: light and dark accent colours (buttons, links, focus and highlights, with a readable label and a lighter dark-mode shade worked out for you), display font, corner radius and density (button and control height). Colours still on the old teal defaults move to the neutral palette when the settings migrate; colours a site chose stay.
-
-- `capell:theme-migrate --from curated --to minimalist` no longer blocks on Curated's `form` and `lightbox-carousel-viewer` sections: they map onto Minimalist's new `form` and `gallery` sections, the preview lists the fields they do not show, and rollback restores them.
-
-- `capell:theme-migrate` now maps the retired Showreel, Submissions, Magazine, Curated and SaaS sections that have no same-named section onto the closest section of their successor (Awards, Editorial, Minimalist and Catalogue). Saved data stays, the preview lists the fields the new section does not show, and rollback restores the original section. A coverage test checks every retired theme's sections, Agency and Onepage included.
 
 - A SiteSpec that chooses the Foundation theme now sets the primary action colour from its primary brand colour, when that colour keeps white button text and surface text readable.
 

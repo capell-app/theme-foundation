@@ -21,6 +21,7 @@ use Capell\LayoutBuilder\Enums\WidgetComponentEnum;
 use Capell\LayoutBuilder\Models\Widget;
 use Capell\LayoutBuilder\Support\CapellLayoutManager;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
+use Capell\Tests\Support\Concerns\WithoutCampaignStudio;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +34,7 @@ use function Pest\Laravel\get;
 require_once dirname(__DIR__, 4) . '/tests/Packages/Support/ThemeLayoutNativeSupport.php';
 require_once dirname(__DIR__, 4) . '/tests/Packages/Support/PublicOutputSafety.php';
 
-uses(CreatesAdminUser::class);
+uses(CreatesAdminUser::class, WithoutCampaignStudio::class);
 
 it('renders saved blocks through the foundation blade consumer without editor internals', function (bool $pageContentWidget, bool $signedIn): void {
     [$pageUrl] = layoutNativeThemeCreatePage('default', 'Saved blocks rendering');

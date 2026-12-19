@@ -14,14 +14,14 @@ it('stores token css under isolated theme preset and brand keys', function (): v
     $store = new ThemeTokenStore(storage_path('framework/testing/theme-tokens'));
 
     $firstPath = $store->put('corporate', 'boardroom', $brand);
-    $secondPath = $store->put('saas', 'launchpad', $brand);
+    $secondPath = $store->put('platform', 'launchpad', $brand);
 
     expect($firstPath)->not->toBe($secondPath)
         ->and(file_exists($firstPath))->toBeTrue()
         ->and(file_get_contents($firstPath))->toContain('--theme-primary: #123456;')
         ->and(basename($firstPath))->not->toContain('corporate')
         ->and(basename($firstPath))->not->toContain('boardroom')
-        ->and(basename($secondPath))->not->toContain('saas')
+        ->and(basename($secondPath))->not->toContain('platform')
         ->and(basename($secondPath))->not->toContain('launchpad');
 });
 

@@ -15,7 +15,9 @@ use Capell\LayoutBuilder\Support\WidgetExtensions\WidgetExtensionDefinitionAdapt
 use Capell\Tests\Support\InstalledRuntimeParity;
 use Capell\Tests\Support\InstalledRuntimeState;
 use Capell\Tests\Support\InstalledRuntimeTestCase;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\View\Factory as ViewFactory;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
@@ -50,7 +52,11 @@ it('registers installed Foundation assets across registry resolution order and r
         }
 
         if ($registryState === 'resolved') {
-            expect($app->make(AssetsRegistryInterface::class)->getAssets())->toBeEmpty();
+            // Installed dependencies may already have assets here; Foundation must not.
+            $resolved = $app->make(AssetsRegistryInterface::class);
+            foreach (FoundationThemeAssetEnum::cases() as $asset) {
+                expect($resolved->hasAsset($asset->getAsset()->name))->toBeFalse();
+            }
         }
 
         InstallPackageAction::run(CapellCore::getPackage(FoundationThemeServiceProvider::$packageName));
@@ -83,7 +89,7 @@ it('registers its own component namespace on boot when nothing is installed', fu
         // `view:cache` compiles other packages' views that use these components whatever the
         // database says is installed. Start from view services that know nothing of this package,
         // on a database where nothing is installed, so shared rendering returns early.
-        $app->instance('blade.compiler', new BladeCompiler($app->make('files'), $app->make('config')->string('view.compiled')));
+        $app->instance('blade.compiler', new BladeCompiler($app->make(Filesystem::class), $app->make(Repository::class)->string('view.compiled')));
         Blade::clearResolvedInstance('blade.compiler');
         $app->make(ViewFactory::class)->getFinder()->replaceNamespace('capell-theme-foundation', []);
         CapellCore::partialMock()->shouldReceive('isPackageInstalled')->andReturnFalse();

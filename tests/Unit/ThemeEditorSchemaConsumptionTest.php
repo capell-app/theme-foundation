@@ -80,9 +80,9 @@ function editorSchemaProviderPresetValues(): array
 {
     $packagesRoot = dirname(__DIR__, 3);
     $providerFiles = array_merge(
-        // Not *ThemeServiceProvider.php: theme-bistro names its provider
-        // ThemeBistroServiceProvider, so the narrower glob silently skipped it
-        // and its presets were never checked against the editor vocabulary.
+        // Not *ThemeServiceProvider.php: a provider named Theme*ServiceProvider
+        // would be skipped silently and its presets never checked against the
+        // editor vocabulary.
         glob($packagesRoot . '/theme-*/src/*ServiceProvider.php') ?: [],
         glob($packagesRoot . '/theme-*/src/Providers/*ServiceProvider.php') ?: [],
     );

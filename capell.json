@@ -7,7 +7,7 @@
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
     "launchStatus": "shipped",
-    "description": "Pale green theme for documentation and general publishing sites that developers can build on, with a dark version and a command for retired themes.",
+    "description": "Pale green theme for documentation and general publishing sites that developers can build on, with a dark version.",
     "product": {
         "group": "Capell Themes",
         "tier": "free",
@@ -54,7 +54,6 @@
                 "capell:theme-catalogue-report",
                 "capell:theme-foundation-demo",
                 "capell:theme-foundation-setup",
-                "capell:theme-migrate",
                 "capell:validate-themes"
             ],
             "commandClasses": [
@@ -63,7 +62,6 @@
                 "Capell\\FoundationTheme\\Console\\Commands\\ThemeCatalogueReportCommand",
                 "Capell\\FoundationTheme\\Console\\Commands\\DemoCommand",
                 "Capell\\FoundationTheme\\Console\\Commands\\SetupCommand",
-                "Capell\\FoundationTheme\\Console\\Commands\\MigrateThemeCommand",
                 "Capell\\FoundationTheme\\Console\\Commands\\ValidateThemesCommand"
             ]
         }
@@ -85,7 +83,6 @@
         "tailwindAssets": "capell:frontend-tailwind-assets",
         "catalogueReport": "capell:theme-catalogue-report",
         "makeTheme": "capell:make-foundation-theme",
-        "migrateTheme": "capell:theme-migrate",
         "validateThemes": "capell:validate-themes"
     },
     "actions": {
@@ -171,7 +168,7 @@
     },
     "marketplace": {
         "summary": "A header that stays in view, ready-made page sections and a settings page for colours and spacing.",
-        "description": "A plain starting theme for documentation and general publishing sites, with a very pale green-grey page, near-black text and deep green-teal links. A dark version switches on from a header button and not from the device setting. Other Capell themes are built on it and install it with them, and developers use its command to move sites off retired themes. Its form section needs the Form Builder package.",
+        "description": "A plain starting theme for documentation and general publishing sites, with a very pale green-grey page, near-black text and deep green-teal links. A dark version switches on from a header button and not from the device setting. Other Capell themes are built on it and install it with them. Its form section needs the Form Builder package.",
         "problem": "I want a plain, tidy theme for a documentation or general site without starting from nothing.",
         "outcome": "Your documentation or general site gets a pale green page, a header that stays put and ready-made sections to build pages from.",
         "faq": [
@@ -186,10 +183,6 @@
             {
                 "question": "Can the form section work without Form Builder?",
                 "answer": "No. The form section depends on the Form Builder package. The hero and call to action sections do not."
-            },
-            {
-                "question": "Can it move my sites off a retired theme?",
-                "answer": "Yes. A command previews the move before changing anything and saves a report that can reverse it. Anything that cannot be carried across is left behind."
             }
         ],
         "screenshots": [

@@ -28,7 +28,7 @@ use Capell\LayoutBuilder\Models\Widget;
 use Capell\LayoutBuilder\Support\CapellLayoutManager;
 use Capell\LayoutBuilder\Support\LayoutBuilderAdminRegistrar;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
-use Capell\ThemeEditorial\EditorialThemeServiceProvider;
+use Capell\ThemeBlog\BlogThemeServiceProvider;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -41,26 +41,26 @@ use Spatie\Permission\Models\Permission;
 
 uses(CreatesAdminUser::class);
 
-function bootEditorialSectionVariantLifecycle(): void
+function bootBlogSectionVariantLifecycle(): void
 {
     CapellCore::forcePackageInstalled(FoundationThemeServiceProvider::$packageName);
-    CapellCore::forcePackageInstalled(EditorialThemeServiceProvider::$packageName);
+    CapellCore::forcePackageInstalled(BlogThemeServiceProvider::$packageName);
 
     resolve(InstalledRuntimeLifecycle::class)->refresh(FoundationThemeServiceProvider::$packageName);
 
-    $editorialProvider = new EditorialThemeServiceProvider(app());
-    $editorialProvider->register();
-    $editorialProvider->boot(resolve(ThemeRegistry::class));
+    $blogProvider = new BlogThemeServiceProvider(app());
+    $blogProvider->register();
+    $blogProvider->boot(resolve(ThemeRegistry::class));
 }
 
-function activateEditorialTheme(): Theme
+function activateBlogTheme(): Theme
 {
     Theme::query()->update(['default' => false]);
 
     return Theme::query()->updateOrCreate(
-        ['key' => EditorialThemeServiceProvider::THEME_KEY],
+        ['key' => BlogThemeServiceProvider::THEME_KEY],
         [
-            'name' => EditorialThemeServiceProvider::definition()->name,
+            'name' => BlogThemeServiceProvider::definition()->name,
             'blueprint_id' => Blueprint::factory()->theme()->create()->getKey(),
             'default' => true,
             'status' => true,
@@ -69,7 +69,7 @@ function activateEditorialTheme(): Theme
 }
 
 it('is tagged as a widget schema extender once the theme is installed', function (): void {
-    bootEditorialSectionVariantLifecycle();
+    bootBlogSectionVariantLifecycle();
 
     $extenders = collect(app()->tagged(WidgetSchemaExtender::TAG));
 
@@ -91,16 +91,16 @@ it('appends a variant select bound to the meta state path', function (): void {
 });
 
 it('offers the active theme declared variants for the edited section type', function (): void {
-    bootEditorialSectionVariantLifecycle();
-    activateEditorialTheme();
+    bootBlogSectionVariantLifecycle();
+    activateBlogTheme();
 
-    expect(SectionVariantSchemaExtender::optionsFor('breaking-news-ribbon'))
-        ->toBe(['default' => 'Default', 'compact' => 'Compact']);
+    expect(SectionVariantSchemaExtender::optionsFor('essay-index'))
+        ->toBe(['default' => 'Default', 'marginalia' => 'Marginalia']);
 });
 
 it('offers nothing for a section type the active theme does not declare', function (): void {
-    bootEditorialSectionVariantLifecycle();
-    activateEditorialTheme();
+    bootBlogSectionVariantLifecycle();
+    activateBlogTheme();
 
     expect(SectionVariantSchemaExtender::optionsFor('hero'))->toBe([])
         ->and(SectionVariantSchemaExtender::optionsFor(null))->toBe([])
@@ -108,15 +108,15 @@ it('offers nothing for a section type the active theme does not declare', functi
 });
 
 it('offers nothing when the active theme declares no section variants', function (): void {
-    bootEditorialSectionVariantLifecycle();
+    bootBlogSectionVariantLifecycle();
     Theme::query()->update(['default' => false]);
 
-    expect(SectionVariantSchemaExtender::optionsFor('breaking-news-ribbon'))->toBe([]);
+    expect(SectionVariantSchemaExtender::optionsFor('essay-index'))->toBe([]);
 });
 
 it('persists the selected variant under the widget meta state path', function (): void {
-    bootEditorialSectionVariantLifecycle();
-    activateEditorialTheme();
+    bootBlogSectionVariantLifecycle();
+    activateBlogTheme();
 
     $this->app->register(CuratorServiceProvider::class);
     resolve(LayoutBuilderAdminRegistrar::class)->register();
@@ -139,7 +139,7 @@ it('persists the selected variant under the widget meta state path', function ()
     $widget = Widget::factory()->create([
         'blueprint_id' => $type->getKey(),
         'meta' => [
-            'type' => 'breaking-news-ribbon',
+            'type' => 'essay-index',
         ],
     ]);
 
@@ -147,19 +147,19 @@ it('persists the selected variant under the widget meta state path', function ()
         ->assertFormFieldVisible('meta.variant')
         ->assertFormFieldExists('meta.variant', fn (Select $field): bool => $field->getOptions() === [
             'default' => 'Default',
-            'compact' => 'Compact',
+            'marginalia' => 'Marginalia',
         ])
         ->fillForm([
             'meta' => [
-                'variant' => 'compact',
+                'variant' => 'marginalia',
             ],
         ])
         ->call('save')
         ->assertHasNoFormErrors();
 
     expect($widget->refresh()->meta)->toMatchArray([
-        'type' => 'breaking-news-ribbon',
-        'variant' => 'compact',
+        'type' => 'essay-index',
+        'variant' => 'marginalia',
     ]);
 
     Livewire::test(EditWidget::class, ['record' => $widget->getRouteKey()])
@@ -168,24 +168,24 @@ it('persists the selected variant under the widget meta state path', function ()
     expect($widget->refresh()->meta['variant'] ?? null)->toBe('default');
     Livewire::test(EditWidget::class, ['record' => $widget->getRouteKey()])
         ->assertFormSet(['meta.variant' => 'default']);
-    expect(SectionVariantViewResolver::resolve('capell-theme-editorial', $widget->meta ?? []))
-        ->toBe('breaking-news-ribbon');
+    expect(SectionVariantViewResolver::resolve('capell-theme-blog', $widget->meta ?? []))
+        ->toBe('essay-index');
 
 });
 
 it('uses the effective target theme through the real editor and renders the saved variant on its public route', function (bool $layoutOverride): void {
     require_once dirname(__DIR__, 4) . '/tests/Packages/Support/ThemeLayoutNativeSupport.php';
-    [$url] = layoutNativeThemeCreatePage('editorial', 'Variant context');
-    bootEditorialSectionVariantLifecycle();
-    $page = Page::query()->where('meta->theme_demo->theme_key', 'editorial')->where('meta->theme_demo->surface', 'homepage')->firstOrFail();
+    [$url] = layoutNativeThemeCreatePage('blog', 'Variant context');
+    bootBlogSectionVariantLifecycle();
+    $page = Page::query()->where('meta->theme_demo->theme_key', 'blog')->where('meta->theme_demo->surface', 'homepage')->firstOrFail();
     $page->loadMissing(['layout.theme', 'site']);
 
-    $globalDefinition = clone EditorialThemeServiceProvider::definition();
+    $globalDefinition = clone BlogThemeServiceProvider::definition();
     $globalDefinition->key = 'global-variant-context';
-    $globalDefinition->frontend['sectionVariants'] = ['breaking-news-ribbon' => ['default', 'wide']];
-    $siteDefinition = clone EditorialThemeServiceProvider::definition();
+    $globalDefinition->frontend['sectionVariants'] = ['essay-index' => ['default', 'wide']];
+    $siteDefinition = clone BlogThemeServiceProvider::definition();
     $siteDefinition->key = 'site-variant-context';
-    $siteDefinition->frontend['sectionVariants'] = ['breaking-news-ribbon' => ['default', 'stacked']];
+    $siteDefinition->frontend['sectionVariants'] = ['essay-index' => ['default', 'stacked']];
     resolve(ThemeRegistry::class)->register($globalDefinition);
     resolve(ThemeRegistry::class)->register($siteDefinition);
 
@@ -194,38 +194,42 @@ it('uses the effective target theme through the real editor and renders the save
     $siteTheme = Theme::factory()->create(['key' => $siteDefinition->key, 'default' => false]);
     $site = $page->site ?? throw new LogicException('Expected the demo page site.');
     $layout = $page->layout ?? throw new LogicException('Expected the demo page layout.');
-    $site->forceFill(['theme_id' => $layoutOverride ? $siteTheme->getKey() : Theme::query()->where('key', 'editorial')->sole()->getKey()])->save();
-    $layout->forceFill(['theme_id' => $layoutOverride ? Theme::query()->where('key', 'editorial')->sole()->getKey() : null])->save();
-    $widget = Widget::query()->where('meta->type', 'breaking-news-ribbon')->firstOrFail();
+    $site->forceFill(['theme_id' => $layoutOverride ? $siteTheme->getKey() : Theme::query()->where('key', 'blog')->sole()->getKey()])->save();
+    $layout->forceFill(['theme_id' => $layoutOverride ? Theme::query()->where('key', 'blog')->sole()->getKey() : null])->save();
+    $widget = Widget::query()->where('meta->type', 'essay-index')->firstOrFail();
+    // The demo essays carry no margin notes; the variant only differs when the featured essay has one.
+    $meta = $widget->meta ?? [];
+    data_set($meta, 'items.0.marginalia', ['A note in the margin']);
+    $widget->forceFill(['meta' => $meta])->save();
     $this->app->register(CuratorServiceProvider::class);
     resolve(LayoutBuilderAdminRegistrar::class)->register();
     test()->actingAsAdmin();
     auth()->user()?->givePermissionTo(Permission::findOrCreate(CapellPermission::ManageAdvancedPresentationSettings->name(), 'web'));
     Livewire::test(EditWidget::class, ['record' => $widget->getRouteKey()])
         ->assertFormFieldVisible('meta.variant')
-        ->assertFormFieldExists('meta.variant', fn (Select $field): bool => array_keys($field->getOptions()) === ['default', 'compact'])
-        ->fillForm(['meta' => ['variant' => 'compact']])->call('save')->assertHasNoFormErrors();
-    expect($widget->refresh()->meta['variant'] ?? null)->toBe('compact');
+        ->assertFormFieldExists('meta.variant', fn (Select $field): bool => array_keys($field->getOptions()) === ['default', 'marginalia'])
+        ->fillForm(['meta' => ['variant' => 'marginalia']])->call('save')->assertHasNoFormErrors();
+    expect($widget->refresh()->meta['variant'] ?? null)->toBe('marginalia');
     auth()->logout();
     CapellLayoutManager::clearContainerWidgets();
-    get($url->full_url)->assertOk()->assertSee('dnews-ribbon-compact', false)
+    get($url->full_url)->assertOk()->assertSee('eser-marginalia-note', false)
         ->assertDontSee('meta.variant')->assertDontSee('data-capell-editor');
 })->with(['layout override' => true, 'site fallback' => false]);
 
 it('offers the safe intersection for a shared widget and explains stale saved variants', function (bool $declared): void {
-    bootEditorialSectionVariantLifecycle();
-    activateEditorialTheme();
+    bootBlogSectionVariantLifecycle();
+    activateBlogTheme();
     $this->app->register(CuratorServiceProvider::class);
     resolve(LayoutBuilderAdminRegistrar::class)->register();
     test()->actingAsAdmin();
     auth()->user()?->givePermissionTo(Permission::findOrCreate(CapellPermission::ManageAdvancedPresentationSettings->name(), 'web'));
     $widget = Widget::factory()->create([
         'blueprint_id' => Blueprint::factory()->create(['type' => 'widget', 'admin' => ['type_configurator' => 'Widget', 'configurator' => 'Default']])->getKey(),
-        'meta' => ['type' => 'breaking-news-ribbon', 'variant' => 'stale-variant'],
+        'meta' => ['type' => 'essay-index', 'variant' => 'stale-variant'],
     ]);
-    $editorial = Theme::query()->where('key', 'editorial')->sole();
+    $blog = Theme::query()->where('key', 'blog')->sole();
     $other = Theme::factory()->create(['key' => 'default', 'default' => false]);
-    foreach ($declared ? [$editorial, $other] : [$other] as $theme) {
+    foreach ($declared ? [$blog, $other] : [$other] as $theme) {
         Layout::factory()->create([
             'theme_id' => $theme->getKey(),
             'containers' => ['main' => ['widgets' => [['widget_key' => $widget->key, 'occurrence' => 1]]]],
@@ -239,7 +243,7 @@ it('offers the safe intersection for a shared widget and explains stale saved va
         ->assertSee(__('capell-theme-foundation::form.section_variant_stale'))
         ->fillForm(['name' => 'Shared widget with preserved variant'])->call('save')->assertHasNoFormErrors();
     expect($widget->refresh()->meta['variant'] ?? null)->toBe('stale-variant');
-    expect(SectionVariantViewResolver::resolve('capell-theme-editorial', $widget->meta ?? []))->toBe('breaking-news-ribbon');
+    expect(SectionVariantViewResolver::resolve('capell-theme-blog', $widget->meta ?? []))->toBe('essay-index');
     Livewire::test(EditWidget::class, ['record' => $widget->getRouteKey()])
         ->fillForm(['meta' => ['variant' => 'new-unsupported-variant']])
         ->call('save')->assertHasFormErrors(['meta.variant' => 'in']);
@@ -253,8 +257,8 @@ it('offers the safe intersection for a shared widget and explains stale saved va
 })->with(['declared intersection' => true, 'no declarations' => false]);
 
 it('keeps the picker hidden for tracked widgets that are not declared sections', function (?string $sectionType): void {
-    bootEditorialSectionVariantLifecycle();
-    activateEditorialTheme();
+    bootBlogSectionVariantLifecycle();
+    activateBlogTheme();
     $this->app->register(CuratorServiceProvider::class);
     resolve(LayoutBuilderAdminRegistrar::class)->register();
     test()->actingAsAdmin();
@@ -264,7 +268,7 @@ it('keeps the picker hidden for tracked widgets that are not declared sections',
         'meta' => $sectionType === null ? [] : ['type' => $sectionType],
     ]);
     Layout::factory()->create([
-        'theme_id' => Theme::query()->where('key', 'editorial')->sole()->getKey(),
+        'theme_id' => Theme::query()->where('key', 'blog')->sole()->getKey(),
         'containers' => ['main' => ['widgets' => [['widget_key' => $widget->key, 'occurrence' => 1]]]],
     ]);
     Livewire::test(EditWidget::class, ['record' => $widget->getRouteKey()])->assertFormFieldHidden('meta.variant');
@@ -272,8 +276,8 @@ it('keeps the picker hidden for tracked widgets that are not declared sections',
 
 it('intersects every registered pageable consumer in the editor and public rendering', function (bool $event, bool $pageAsset): void {
     $consumerClass = $event ? Event::class : Article::class;
-    bootEditorialSectionVariantLifecycle();
-    $editorial = activateEditorialTheme();
+    bootBlogSectionVariantLifecycle();
+    $blog = activateBlogTheme();
     // Register through Core's public extension point; production must not depend on these packages.
     CapellCore::registerPageType(new PageTypeData('variant-consumer', $consumerClass));
     Relation::morphMap(['event' => Event::class]);
@@ -282,21 +286,21 @@ it('intersects every registered pageable consumer in the editor and public rende
         '--realpath' => true,
     ])->assertSuccessful();
 
-    $otherDefinition = clone EditorialThemeServiceProvider::definition();
+    $otherDefinition = clone BlogThemeServiceProvider::definition();
     $otherDefinition->key = 'other-variant-consumer';
-    $otherDefinition->frontend['sectionVariants'] = ['breaking-news-ribbon' => ['default', 'stacked']];
+    $otherDefinition->frontend['sectionVariants'] = ['essay-index' => ['default', 'stacked']];
     resolve(ThemeRegistry::class)->register($otherDefinition);
     $other = Theme::factory()->create(['key' => $otherDefinition->key, 'default' => false]);
     $widget = Widget::factory()->create([
         'blueprint_id' => Blueprint::factory()->create(['type' => 'widget', 'admin' => ['type_configurator' => 'Widget', 'configurator' => 'Default']])->getKey(),
-        'meta' => ['type' => 'breaking-news-ribbon', 'variant' => 'compact', 'state' => 'active', 'heading' => 'Shared breaking news'],
+        'meta' => ['type' => 'essay-index', 'variant' => 'marginalia', 'state' => 'active', 'heading' => 'Shared essay heading', 'items' => [['title' => 'Shared essay', 'image' => '/shared-essay.jpg', 'marginalia' => ['A note in the margin']]]],
     ]);
     // The layout's own site is deliberately different; consumers determine the frontend fallback.
     $layout = Layout::factory()->create([
         'theme_id' => null,
         'containers' => $pageAsset ? [] : ['main' => ['widgets' => [['widget_key' => $widget->key, 'occurrence' => 1]]]],
     ]);
-    $page = Page::factory()->create(['layout_id' => $layout->getKey(), 'site_id' => Site::factory()->create(['theme_id' => $editorial->getKey()])->getKey()]);
+    $page = Page::factory()->create(['layout_id' => $layout->getKey(), 'site_id' => Site::factory()->create(['theme_id' => $blog->getKey()])->getKey()]);
     $consumer = $consumerClass::factory()->create([
         'layout_id' => $layout->getKey(),
         'site_id' => Site::factory()->create(['theme_id' => $other->getKey()])->getKey(),
@@ -321,8 +325,8 @@ it('intersects every registered pageable consumer in the editor and public rende
     try {
         $scope = ResolveSectionVariantScopeAction::run($widget);
         expect($scope->hasTrackedUses)->toBeTrue()
-            ->and($scope->themeKeys)->toEqualCanonicalizing(['editorial', $other->key])
-            ->and(array_keys(SectionVariantSchemaExtender::optionsFor('breaking-news-ribbon', $scope->themeKeys)))->toBe(['default'])
+            ->and($scope->themeKeys)->toEqualCanonicalizing(['blog', $other->key])
+            ->and(array_keys(SectionVariantSchemaExtender::optionsFor('essay-index', $scope->themeKeys)))->toBe(['default'])
             ->and($hydratedConsumers)->toBe(0);
     } finally {
         Page::setEventDispatcher($events);
@@ -343,16 +347,16 @@ it('intersects every registered pageable consumer in the editor and public rende
         $work = new FrontendWork(Request::create('/'), new FrontendState(site: $owner->site, page: $owner));
         resolve(ThemeResolverStep::class)->handle($work, static fn (FrontendWork $work): FrontendWork => $work);
         expect($work->state->theme()?->key)->toBe($owner->site->theme->key);
-        // Both fixture definitions use Editorial's public section views.
-        $namespace = 'capell-theme-editorial';
+        // Both fixture definitions use Blog's public section views.
+        $namespace = 'capell-theme-blog';
         $view = SectionVariantViewResolver::resolve($namespace, $widget->meta ?? []);
-        expect($view)->toBe('breaking-news-ribbon');
+        expect($view)->toBe('essay-index');
         $viewName = $namespace . '::sections.' . $view;
         if (! view()->exists($viewName)) {
             throw new LogicException('Expected the resolved public section view to exist.');
         }
 
         $html = view($viewName, ['section' => $widget->meta])->render();
-        expect($html)->toContain('Shared breaking news')->not->toContain('dnews-ribbon-compact')->not->toContain('meta.variant')->not->toContain('data-capell-editor');
+        expect($html)->toContain('Shared essay heading')->not->toContain('eser-marginalia')->not->toContain('meta.variant')->not->toContain('data-capell-editor');
     }
 })->with(['article' => false, 'event' => true])->with(['layout reference' => false, 'page asset' => true]);

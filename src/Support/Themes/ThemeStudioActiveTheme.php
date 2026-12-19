@@ -8,9 +8,8 @@ use Capell\Core\ThemeStudio\Settings\ThemeStudioSettings;
 use Spatie\LaravelSettings\Exceptions\MissingSettings;
 
 /**
- * Reads and writes the Theme Studio's installation-wide active theme, which a
- * retired theme migration must move along with sites and layouts. An
- * installation without stored Theme Studio settings has nothing to move.
+ * Reads and writes the Theme Studio's installation-wide active theme. An
+ * installation without stored Theme Studio settings has none.
  */
 final class ThemeStudioActiveTheme
 {
