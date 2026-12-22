@@ -106,25 +106,26 @@
 
             @if ($hasFooterPrimaryContent)
                 <div
-                    class="capell-product-footer__content order-2 grid gap-10 lg:col-span-8 lg:grid-cols-2 xl:col-span-9 xl:grid-cols-3"
+                    class="capell-product-footer__content order-2 lg:col-span-8 xl:col-span-9"
                 >
-                    @if ($hasFooterMenu)
-                        <x-capell::footer.menu
-                            :$headingClass
-                            :items="$footerMenuItems"
-                            class="xl:col-span-2"
-                        />
-                    @endif
+                    <div class="capell-product-footer__blocks">
+                        @if ($hasFooterMenu)
+                            <x-capell::footer.menu
+                                :$headingClass
+                                :items="$footerMenuItems"
+                            />
+                        @endif
 
-                    @if ($hasLatestFooterPages)
-                        <x-capell::footer.latest-pages
-                            :$headingClass
-                            :pages="$latestFooterPages"
-                            :linked-pages="$latestFooterPageLinks"
-                        />
-                    @endif
+                        @if ($hasLatestFooterPages)
+                            <x-capell::footer.latest-pages
+                                :$headingClass
+                                :pages="$latestFooterPages"
+                                :linked-pages="$latestFooterPageLinks"
+                            />
+                        @endif
 
-                    {!! $footerRenderHooks !!}
+                        {!! $footerRenderHooks !!}
+                    </div>
                 </div>
             @endif
         </div>

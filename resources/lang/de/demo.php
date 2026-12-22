@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'foundation_help' => 'Verwenden Sie --site=Disposable, um ein geprüftes Demo-Ziel auszuwählen, --language=en für jede gewünschte Sprache und --base-url=https://demo.test für die zugehörige Domain. Die vorhandene Site-Konfiguration bleibt erhalten, sofern nicht --force angegeben wird. Bei einem expliziten Ziel wählt --force Foundation aus, aktiviert die Site und ersetzt die angeforderten Site-Übersetzungen und Domains. Die gezielte Einrichtung setzt Demo-Seiten, Widgets und Demo-Layouts erneut auf, auch bei Wiederholungen; verwenden Sie für vorhandene Inhalte eine Wegwerf-Site oder die private Theme-Vorschau.',
     'target_required' => 'Die Demo-Einrichtung benötigt ein explizites Ziel, wenn bereits Sites vorhanden sind: --sites (Foundation verwendet --site). Verwenden Sie die private Theme-Vorschau für vorhandene Inhalte oder benennen Sie eine Wegwerf-Demo-Site. Die vorhandene Site-Konfiguration bleibt erhalten, sofern Sie nicht bewusst ein explizites Ziel mit --force kombinieren.',
+    'skipped_on_install' => 'Die Foundation-Beispielseiten werden einer neuen Site nicht hinzugefügt. Führen Sie capell:theme-foundation-demo auf einer Wegwerf-Site aus, um sie zu sehen.',
     'contact_label' => 'Kontakt',
     'contact_heading' => 'Das richtige Gespräch beginnen',
     'contact_lede' => 'Erzählen Sie uns, was Sie planen, beheben, umziehen oder gemeinsam mit Partnern umsetzen möchten. Eine Kontaktseite leitet Projektplanung, technischen Support, Migrationen und Partnerschaften an das richtige Capell-Team weiter.',

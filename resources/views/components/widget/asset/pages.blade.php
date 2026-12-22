@@ -128,9 +128,14 @@
 
                             <article
                                 @class([
-                                'latest-articles-page-item group/latest grid min-w-0 first:pt-0 last:pb-0',
-                                'gap-3 py-4 @3xl:py-5' => $containerKey !== 'sidebar',
-                                'gap-2.5 py-5' => $containerKey === 'sidebar',
+                                'latest-articles-page-item group/latest grid min-w-0',
+                                'gap-3' => $containerKey !== 'sidebar',
+                                'gap-2.5' => $containerKey === 'sidebar',
+                                // Cards beside each other are spaced by the grid gap: padding that only the first
+                                // card drops would push the others down.
+                                'first:pt-0 last:pb-0' => $columns <= 1,
+                                'py-4 @3xl:py-5' => $columns <= 1 && $containerKey !== 'sidebar',
+                                'py-5' => $columns <= 1 && $containerKey === 'sidebar',
                             ])
                             >
                                 @if ($itemImage)

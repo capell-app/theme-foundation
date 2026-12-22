@@ -36,6 +36,7 @@
         page: $page instanceof Pageable ? $page : null,
         pageContents: $pageContents,
         showPageTitle: ! (empty($widgetData['meta']['show_page_title']) && $hasPrimaryHeading),
+        layout: $layout instanceof \Capell\Core\Models\Layout ? $layout : \Capell\Frontend\Facades\Frontend::layout(),
     );
 
     $hasContent = $pageContentRenderData->hasContent;
@@ -65,6 +66,23 @@
                     </{{ $headingTag }}>
                 @endif
 
+                @if ($pageContentRenderData->heroText !== null)
+                    <x-capell::content
+                        class="mb-6"
+                        :content="$pageContentRenderData->heroText"
+                        :page-record="$page"
+                    />
+                @endif
+
+                {{-- A library image was never drawn on a blocks page, so only a chosen upload or link appears. --}}
+                @if ($pageContentRenderData->image instanceof \Capell\Core\Data\ImageSourceData)
+                    <x-capell::image-source
+                        :image="$pageContentRenderData->image"
+                        :alt="$pageContentRenderData->imageAlt"
+                        class="mb-6 h-auto w-full"
+                    />
+                @endif
+
                 <x-capell-layout-builder::layout-widgets
                     :widgets="$pageContentRenderData->blocks"
                     :$layout
@@ -83,6 +101,7 @@
                     :muted="in_array($containerKey, $secondaryContainers)"
                     :image="$pageContentRenderData->image"
                     :image-title="$pageContentRenderData->imageAlt"
+                    :lead="$pageContentRenderData->heroText"
                     :page-record="$page"
                     :site="$site"
                     :text-align="$widget->getMeta('align')"

@@ -21,6 +21,7 @@
         page: $page,
         pageContents: ['title', 'content'],
         showPageTitle: true,
+        layout: $layout,
     );
     $themeData = is_array($theme) ? $theme : [];
     $isError = Frontend::isError();
@@ -88,6 +89,7 @@
                     :content="$pageContentRenderData->contentStructure === ContentStructure::Blocks ? $pageContentRenderData->blocks : ($pageContentRenderData->content ?? '')"
                     :content-type="$pageContentRenderData->contentStructure"
                     :title="$pageContentRenderData->title ?? ''"
+                    :lead="$pageContentRenderData->heroText"
                     heading-tag="h1"
                 />
             </div>

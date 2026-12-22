@@ -27,9 +27,11 @@ use RuntimeException;
 
 /**
  * Gives a new brochure site a homepage worth showing: a hero with an image and a button, a short
- * "what we do" section, an image beside a few lines of copy and a closing call to action, each an
- * ordinary widget the visual editor edits. The buttons lead to a Contact page made alongside, so
- * every link on the page works. The copy is plain placeholder text a small business rewrites.
+ * "what we do" section, an image beside a few lines of copy and a closing call to action. The hero
+ * shows the home page's title and hero text and "what we do" is the page's content, so editing the
+ * page changes what visitors see; the rest are ordinary widgets the visual editor edits. The buttons
+ * lead to a Contact page made alongside, so every link on the page works. The copy is plain
+ * placeholder text a small business rewrites.
  *
  * It runs once, when an install finishes, and only on a home page nobody has touched: a single
  * brochure site, on its first install, whose home page still shows the installer's welcome line
@@ -45,13 +47,11 @@ final class SeedStarterHomepageAction
 
     public const string HERO_KEY = 'starter-hero';
 
-    public const string SERVICES_KEY = 'starter-services';
-
     public const string STORY_KEY = 'starter-story';
 
     public const string CALL_TO_ACTION_KEY = 'starter-call-to-action';
 
-    public const array WIDGET_KEYS = [self::HERO_KEY, self::SERVICES_KEY, self::STORY_KEY, self::CALL_TO_ACTION_KEY];
+    public const array WIDGET_KEYS = [self::HERO_KEY, self::STORY_KEY, self::CALL_TO_ACTION_KEY];
 
     private const string HERO_IMAGE = 'first-screen.webp';
 
@@ -95,12 +95,13 @@ final class SeedStarterHomepageAction
                 'url' => is_string($contactUrl) && $contactUrl !== '' ? $contactUrl : '/contact',
             ];
 
+            $this->pageCopy($home, $languages);
             $this->widget(self::HERO_KEY, 'hero', $languages, [
+                'page_copy' => true,
                 'heading_size' => 'h1',
                 'padding' => ['xl'],
                 'actions' => [[...$contactAction, 'label' => __('capell-theme-foundation::starter.hero_button')]],
-            ], self::HERO_IMAGE, ['site' => (string) ($home->translations->first()?->title ?: $site->name)]);
-            $this->widget(self::SERVICES_KEY, 'services', $languages, ['padding' => ['lg']]);
+            ], self::HERO_IMAGE);
             $this->widget(self::STORY_KEY, 'story', $languages, ['padding' => ['lg'], 'reverse_order' => true], self::STORY_IMAGE);
             $this->widget(self::CALL_TO_ACTION_KEY, 'call_to_action', $languages, [
                 'align' => 'center',
@@ -110,10 +111,19 @@ final class SeedStarterHomepageAction
             ]);
 
             $containers = $layout->containers ?? [];
-            data_set($containers, 'main.widgets', array_map(
-                static fn (string $key): array => ['widget_key' => $key],
-                self::WIDGET_KEYS,
-            ));
+
+            // The installer's hero band shows the home page's own placeholder line, which the starter hero replaces.
+            if ($this->isPlaceholderHeroBand($containers['hero'] ?? null)) {
+                unset($containers['hero']);
+            }
+
+            data_set($containers, 'main.widgets', [
+                ['widget_key' => self::HERO_KEY],
+                // The hero already shows the title.
+                ['widget_key' => 'page-content', 'occurrence' => 1, 'meta' => ['page_content' => ['content']]],
+                ['widget_key' => self::STORY_KEY],
+                ['widget_key' => self::CALL_TO_ACTION_KEY],
+            ]);
 
             // An installer write names no one, so first run still treats the homepage as untouched.
             $layout->stopUserstamping();
@@ -138,6 +148,16 @@ final class SeedStarterHomepageAction
         return is_array($widgets)
             && count($widgets) === 1
             && LayoutWidgetData::key(LayoutWidgetData::normalize(reset($widgets))) === 'page-content';
+    }
+
+    /** The hero container Layout Builder's setup adds: nothing but its default hero widget, never rearranged. */
+    private function isPlaceholderHeroBand(mixed $container): bool
+    {
+        $widgets = is_array($container) ? ($container['widgets'] ?? null) : null;
+
+        return is_array($widgets)
+            && count($widgets) === 1
+            && LayoutWidgetData::key(LayoutWidgetData::normalize(reset($widgets))) === 'hero';
     }
 
     /**
@@ -194,6 +214,7 @@ final class SeedStarterHomepageAction
                 'title' => __('capell-theme-foundation::starter.contact_title', [], $language->code),
                 'content' => __('capell-theme-foundation::starter.contact_content', [], $language->code),
                 'slug' => 'contact',
+                'meta' => ['description' => __('capell-theme-foundation::starter.contact_meta_description', [], $language->code)],
             ];
         }
 
@@ -210,11 +231,35 @@ final class SeedStarterHomepageAction
     }
 
     /**
+     * The starter copy goes on the home page itself, in the fields an author edits.
+     *
+     * @param  Collection<int, Language>  $languages
+     */
+    private function pageCopy(Page $home, Collection $languages): void
+    {
+        foreach ($home->translations as $translation) {
+            if (! $translation instanceof Translation) {
+                continue;
+            }
+
+            $code = $languages->firstWhere('id', $translation->language_id)?->code;
+            $meta = is_array($translation->meta) ? $translation->meta : [];
+            $translation->update([
+                'title' => __('capell-theme-foundation::starter.hero_title', ['site' => $translation->title], $code),
+                'content' => '<h2>' . e(__('capell-theme-foundation::starter.services_title', [], $code)) . '</h2>'
+                    . __('capell-theme-foundation::starter.services_content', [], $code),
+                'meta' => [...$meta, 'hero' => __('capell-theme-foundation::starter.hero_content', [], $code)],
+            ]);
+        }
+    }
+
+    /**
+     * A widget marked `page_copy` gets blank copy of its own.
+     *
      * @param  Collection<int, Language>  $languages
      * @param  array<string, mixed>  $meta
-     * @param  array<string, string>  $replace
      */
-    private function widget(string $key, string $copy, Collection $languages, array $meta, ?string $image = null, array $replace = []): Widget
+    private function widget(string $key, string $copy, Collection $languages, array $meta, ?string $image = null): Widget
     {
         $widget = Widget::query()->create([
             'key' => $key,
@@ -223,11 +268,14 @@ final class SeedStarterHomepageAction
             'meta' => $meta,
         ]);
 
+        $pageCopy = ($meta['page_copy'] ?? false) === true;
+
         foreach ($languages as $language) {
             $widget->translations()->create([
                 'language_id' => $language->getKey(),
-                'title' => __('capell-theme-foundation::starter.' . $copy . '_title', $replace, $language->code),
-                'content' => __('capell-theme-foundation::starter.' . $copy . '_content', $replace, $language->code),
+                // Public rendering needs the row even when it is blank: without one it looks the copy up again.
+                'title' => $pageCopy ? '' : __('capell-theme-foundation::starter.' . $copy . '_title', [], $language->code),
+                'content' => $pageCopy ? '' : __('capell-theme-foundation::starter.' . $copy . '_content', [], $language->code),
             ]);
         }
 

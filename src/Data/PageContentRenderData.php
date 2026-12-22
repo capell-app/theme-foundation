@@ -19,5 +19,6 @@ final class PageContentRenderData extends Data
         public readonly bool $hasTitle,
         public readonly ?string $title,
         public readonly array $blocks = [],
+        public readonly ?string $heroText = null,
     ) {}
 }

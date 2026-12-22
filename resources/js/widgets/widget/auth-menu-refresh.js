@@ -24,6 +24,13 @@ const loginUrl = (element) => {
 }
 
 const renderGuestFallback = (element) => {
+    // A site without a login page has no guest link to fall back to.
+    if (!element.dataset.authMenuLoginUrl) {
+        element.replaceChildren()
+
+        return
+    }
+
     const link = document.createElement('a')
 
     link.href = loginUrl(element)

@@ -8,7 +8,6 @@ return [
     'hero_title' => 'Willkommen bei :site',
     'hero_content' => '<p>Freundliche, verlässliche Hilfe von Menschen, die ihr Handwerk verstehen und stolz darauf sind, es gut zu machen.</p>',
     'hero_button' => 'Kontakt aufnehmen',
-    'services_name' => 'Was wir tun',
     'services_title' => 'Was wir tun',
     'services_content' => '<h3>Beratung</h3><p>Sagen Sie uns, was Sie brauchen, und Sie erhalten klare Antworten und einen verständlichen Plan.</p>'
         . '<h3>Umsetzung</h3><p>Wir arbeiten sorgfältig, halten Sie auf dem Laufenden und sind fertig, wenn wir es zugesagt haben.</p>'
@@ -21,6 +20,7 @@ return [
     'call_to_action_title' => 'Sagen Sie uns, was Sie brauchen',
     'call_to_action_content' => '<p>Schreiben Sie uns ein paar Zeilen dazu, was Sie vorhaben, und wir melden uns bei Ihnen.</p>',
     'call_to_action_button' => 'Kontakt aufnehmen',
+    'contact_meta_description' => 'So erreichen Sie uns, mit den besten Wegen zur Kontaktaufnahme.',
     'contact_title' => 'Kontakt',
     'contact_content' => '<p>Tragen Sie hier die besten Wege ein, Sie zu erreichen, etwa eine E-Mail-Adresse, eine Telefonnummer und Ihre Öffnungszeiten.</p>',
 ];

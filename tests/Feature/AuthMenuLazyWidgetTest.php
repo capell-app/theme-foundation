@@ -21,6 +21,7 @@ use Capell\LayoutBuilder\Actions\WidgetSnapshots\RebuildPublicWidgetSnapshotsAct
 use Capell\LayoutBuilder\Support\WidgetExtensions\WidgetExtensionRegistry;
 use Capell\Tests\Fixtures\Models\User;
 use Illuminate\Http\Response;
+use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Route;
 
 beforeEach(function (): void {
@@ -141,6 +142,55 @@ it('serves the authenticated account menu only through the private lazy widget e
         ->not->toContain('selector')
         ->not->toContain('signed');
 });
+
+it('shows no login link on a site without a login page', function (): void {
+    authMenuForgetRoutes('login', 'dashboard');
+    $fixture = authMenuFixture();
+    authMenuRegisterPublicPageRoute($fixture);
+
+    $page = authMenuDocument((string) $this->get('/cap-0234-auth-menu-page')->assertOk()->getContent());
+
+    expect(authMenuQuery($page, '//a'))->toHaveCount(0)
+        ->and(authMenuQuery($page, '//*[@data-deferred-fragment]'))->toHaveCount(0);
+
+    $this->get($fixture['endpointPath'])->assertOk()->assertDontSee('<a', false);
+});
+
+it('shows a signed-in visitor no account menu on a site without an account page', function (): void {
+    authMenuForgetRoutes('dashboard');
+    $fixture = authMenuFixture();
+    $user = User::factory()->create(['name' => 'Morgan Customer']);
+
+    $this->actingAs($user)->get($fixture['endpointPath'])
+        ->assertOk()
+        ->assertDontSee('/dashboard', false)
+        ->assertDontSee('Morgan Customer')
+        ->assertDontSee('Log in');
+});
+
+it('still loads the account menu on a site with an account page and no login page', function (): void {
+    authMenuForgetRoutes('login');
+    $fixture = authMenuFixture();
+    authMenuRegisterPublicPageRoute($fixture);
+
+    $page = authMenuDocument((string) $this->get('/cap-0234-auth-menu-page')->assertOk()->getContent());
+
+    expect(authMenuQuery($page, '//*[@data-deferred-fragment-url and not(@data-auth-menu-login-url)]'))->toHaveCount(1)
+        ->and(authMenuQuery($page, '//a'))->toHaveCount(0);
+});
+
+function authMenuForgetRoutes(string ...$names): void
+{
+    $kept = new RouteCollection;
+
+    foreach (Route::getRoutes()->getRoutes() as $route) {
+        if (! in_array($route->getName(), $names, true)) {
+            $kept->add($route);
+        }
+    }
+
+    Route::setRoutes($kept);
+}
 
 /**
  * @return array{context: FrontendRenderContextData, endpointPath: string, language: Language, layout: Layout, page: Page, site: Site, theme: Theme}

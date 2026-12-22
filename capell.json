@@ -78,7 +78,7 @@
         "install": null,
         "setup": "capell:theme-foundation-setup",
         "demo": "capell:theme-foundation-demo",
-        "demoParams": ["url", "languages", "sites"],
+        "demoParams": ["url", "languages", "sites", "initial-installation"],
         "doctor": null,
         "tailwindAssets": "capell:frontend-tailwind-assets",
         "catalogueReport": "capell:theme-catalogue-report",

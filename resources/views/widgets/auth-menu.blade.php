@@ -1,5 +1,5 @@
 @if ($renderData->isLazyResponse)
-    @if ($renderData->isAuthenticated)
+    @if ($renderData->isAuthenticated && $renderData->accountUrl !== null)
         <details class="relative">
             <summary
                 aria-label="{{ __('capell-theme-foundation::generic.account_menu') }}"
@@ -15,37 +15,39 @@
             <div
                 class="absolute end-0 z-20 mt-2 min-w-40 rounded-md bg-[var(--foundation-card-bg)] p-2 shadow-lg"
             >
-                @if ($renderData->accountUrl !== null)
-                    <a
-                        href="{{ $renderData->accountUrl }}"
-                        class="block rounded px-3 py-2 hover:bg-[var(--foundation-muted-bg)]"
-                        >{{ __('capell-theme-foundation::generic.account') }}</a
-                    >
-                @endif
+                <a
+                    href="{{ $renderData->accountUrl }}"
+                    class="block rounded px-3 py-2 hover:bg-[var(--foundation-muted-bg)]"
+                    >{{ __('capell-theme-foundation::generic.account') }}</a
+                >
             </div>
         </details>
-    @else
+    @elseif (! $renderData->isAuthenticated && $renderData->loginUrl !== null)
         <a
             href="{{ $renderData->loginUrl }}"
             class="capell-product-nav-item nav-item"
             >{{ __('capell-theme-foundation::generic.log_in') }}</a
         >
     @endif
-@else
+@elseif ($renderData->loginUrl !== null || $renderData->accountUrl !== null)
     <div
         @if (($authMenuFragmentUrl ?? null) !== null)
             data-deferred-fragment
             data-deferred-fragment-url="{{ $authMenuFragmentUrl }}"
             data-deferred-fragment-refresh="pageshow"
             data-auth-menu-placeholder
-            data-auth-menu-login-url="{{ $renderData->loginUrl }}"
-            data-auth-menu-login-label="{{ __('capell-theme-foundation::generic.log_in') }}"
+            @if ($renderData->loginUrl !== null)
+                data-auth-menu-login-url="{{ $renderData->loginUrl }}"
+                data-auth-menu-login-label="{{ __('capell-theme-foundation::generic.log_in') }}"
+            @endif
         @endif
     >
-        <a
-            href="{{ $renderData->loginUrl }}"
-            class="capell-product-nav-item nav-item"
-            >{{ __('capell-theme-foundation::generic.log_in') }}</a
-        >
+        @if ($renderData->loginUrl !== null)
+            <a
+                href="{{ $renderData->loginUrl }}"
+                class="capell-product-nav-item nav-item"
+                >{{ __('capell-theme-foundation::generic.log_in') }}</a
+            >
+        @endif
     </div>
 @endif

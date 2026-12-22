@@ -5,7 +5,7 @@
 ])
 
 @if ($pages?->isNotEmpty() === true)
-    <div {{ $attributes->class(['footer-latest-pages xl:w-[22%]']) }}>
+    <div {{ $attributes->class(['footer-latest-pages']) }}>
         <div class="{{ $headingClass }} mb-4">
             {{ __('capell-theme-foundation::generic.latest_pages') }}
         </div>

@@ -1,5 +1,6 @@
 {{-- @blaze-standard-compiler: this view also renders through native previews; cache rendered content, not a Blaze function. --}}
 @php
+    use Capell\Core\Data\ImageSourceData;
     use Capell\Core\Enums\ContentStructure;
     use Capell\Frontend\Actions\GetPageVariablesAction;
     use Capell\Frontend\Actions\RenderHtmlContentAction;
@@ -24,6 +25,7 @@
     'muted' => null,
     'language' => null,
     'layout' => null,
+    'lead' => null,
     'pageRecord' => null,
     'blockMediaOwner' => null,
     'site' => null,
@@ -82,7 +84,7 @@
     $imageWidth = 360;
     $imageHeight = null;
 
-    if ($image) {
+    if ($image && ! $image instanceof ImageSourceData) {
         $sourceWidth = max(1, (int) $image->getWidth());
         $sourceHeight = max(1, (int) $image->getHeight());
         $imageHeight = (int) round($imageWidth * ($sourceHeight / $sourceWidth));
@@ -156,7 +158,25 @@
     ])
 }}
 >
-    @if ($image)
+    @if ($image instanceof ImageSourceData)
+        <x-capell::image-source
+            :image="$image"
+            :width="$imageWidth"
+            data-group="gallery"
+            :data-title="$imageTitle ?? $title"
+            :data-lightbox="$image->url"
+            role="button"
+            tabindex="0"
+            aria-label="{{ __('capell-frontend::generic.open_image') }}: {{ $imageTitle ?? $title }}"
+            :alt="$imageTitle ?? $title"
+            :fetchpriority="$resolvedImageFetchPriority"
+            @class([
+                'h-auto object-cover object-center lightbox cursor-pointer md:float-end md:ms-10 md:mt-0 md:max-w-[40%]',
+                'rounded' => (bool) $theme?->getMeta('rounded_images'),
+            ])
+            :loading="$resolvedImageLoading"
+        />
+    @elseif ($image)
         {{-- format-ignore-start --}}
         <x-capell::media
                 :media="$image"
@@ -215,6 +235,12 @@
             aria-hidden="true"
             class="not-prose mb-4 border-t border-(color:--color-divider)"
         ></div>
+    @endif
+
+    @if ($lead)
+        <div class="lead">
+            {{ RenderHtmlContentAction::run(__($lead, $translationVariables), $pageVariables) }}
+        </div>
     @endif
 
     @if ($contentType === ContentStructure::Blocks)

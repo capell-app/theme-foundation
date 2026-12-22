@@ -22,6 +22,7 @@ final class DemoCommand extends Command
         {--sites= : Comma-separated demo site names for package lifecycle dispatch.}
         {--languages= : Comma-separated language codes for package lifecycle dispatch.}
         {--url= : Base URL for package lifecycle dispatch.}
+        {--initial-installation : Set by the installer on a first install: sample pages stay out of the new site.}
         {--force}
         {--profile= : Theme Studio preset key to apply}';
 
@@ -35,6 +36,14 @@ final class DemoCommand extends Command
 
     public function handle(): int
     {
+        // A first install must not publish the theme's sample pages into the user's own site. Anyone who wants them
+        // runs this command without the installer's flag (the demo kit, the screenshot tooling, a disposable site).
+        if ($this->option('initial-installation') === true) {
+            $this->info(__('capell-theme-foundation::demo.skipped_on_install'));
+
+            return self::SUCCESS;
+        }
+
         $result = InstallFoundationThemeDemoAction::run(new ThemeDemoInstallData(
             siteNames: $this->stringOptions('site', 'sites'),
             languageCodes: $this->stringOptions('language', 'languages'),

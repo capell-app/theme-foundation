@@ -126,6 +126,7 @@ use Capell\LayoutBuilder\Enums\FrontendComponentKeyEnum;
 use Capell\LayoutBuilder\LayoutBuilderServiceProvider;
 use Capell\LayoutBuilder\Support\LayoutAreas\LayoutAreaRegistry;
 use Capell\LayoutBuilder\Support\WidgetExtensions\WidgetExtensionRegistrar;
+use Capell\LayoutBuilder\Support\Widgets\WidgetPickerCopyRegistry;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Contracts\Console\Kernel as KernelContract;
 use Illuminate\Contracts\View\Factory as ViewFactory;
@@ -134,6 +135,7 @@ use Illuminate\Foundation\Console\Kernel;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\View as ViewFacade;
 use Illuminate\View\FileViewFinder;
 use Livewire\Livewire;
@@ -296,6 +298,7 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         $this->registerSettingsSchemas();
         $this->registerPublicRuntimeData();
         $this->registerLayoutAreas();
+        $this->registerWidgetPickerCopy();
         $this->registerAuthMenuWidgetExtension();
         $this->registerLayoutContainerSchemaExtenders();
         $this->registerWidgetSchemaExtenders();
@@ -783,6 +786,36 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         };
 
         $this->callAfterResolving(ThemeRegistry::class, $register);
+    }
+
+    /**
+     * The Add widget picker shows a plain name and one line for each section widget, not the stored
+     * "Foundation Hero (homepage)" name and the shared general-purpose text.
+     */
+    private function registerWidgetPickerCopy(): void
+    {
+        $this->callAfterResolving(WidgetPickerCopyRegistry::class, static function (WidgetPickerCopyRegistry $registry): void {
+            // Only the keys are stored. The lines are translated when the card is built, per request locale.
+            $line = static function (FoundationSectionWidgetComponentEnum $component, string $field): string {
+                $value = trans('capell-theme-foundation::widget_picker.' . $component->name . '.' . $field);
+
+                return is_string($value) ? $value : '';
+            };
+
+            foreach (FoundationSectionWidgetComponentEnum::cases() as $component) {
+                if (! Lang::has('capell-theme-foundation::widget_picker.' . $component->name . '.name')) {
+                    continue;
+                }
+
+                $registry->register(
+                    $component->value,
+                    static fn (): string => $line($component, 'name'),
+                    static fn (): string => $line($component, 'description'),
+                    // FoundationDemoContent names each widget "Foundation Hero (homepage)" or "Foundation Content-listing (directory)".
+                    static fn (string $stored): bool => preg_match('/^Foundation [A-Za-z-]+ \([^()]+\)$/', $stored) === 1,
+                );
+            }
+        });
     }
 
     private function registerLayoutAreas(): void

@@ -23,9 +23,8 @@ final readonly class ResolveAuthMenuPayloadsAction implements WidgetExtensionBat
         $isLazyResponse = $this->isLazyResponse();
         $user = $isLazyResponse ? $this->request->user() : null;
         $authenticatedUser = $user instanceof Authenticatable ? $user : null;
-        $displayName = $authenticatedUser === null ? null : $this->displayName($authenticatedUser);
+        $displayName = $authenticatedUser instanceof Authenticatable ? $this->displayName($authenticatedUser) : null;
         $avatarInitials = $displayName === null ? null : $this->avatarInitials($displayName);
-        $accountUrl = $authenticatedUser === null ? null : $this->accountUrl();
         $payloads = [];
 
         foreach ($batch->items as $item) {
@@ -35,12 +34,12 @@ final readonly class ResolveAuthMenuPayloadsAction implements WidgetExtensionBat
 
             $payloads[$item->instanceId] = new AuthMenuRenderData(
                 instanceId: $item->instanceId,
-                loginUrl: $this->loginUrl(),
+                loginUrl: $this->namedUrl('login'),
                 isLazyResponse: $isLazyResponse,
-                isAuthenticated: $authenticatedUser !== null,
+                isAuthenticated: $authenticatedUser instanceof Authenticatable,
                 displayName: $displayName,
                 avatarInitials: $avatarInitials,
-                accountUrl: $accountUrl,
+                accountUrl: $this->namedUrl('dashboard'),
             );
         }
 
@@ -52,14 +51,10 @@ final readonly class ResolveAuthMenuPayloadsAction implements WidgetExtensionBat
         return $this->request->routeIs('capell-layout-builder.layout-widgets.*');
     }
 
-    private function loginUrl(): string
+    /** A site without the page gets no link, because a guessed address would be a 404. */
+    private function namedUrl(string $routeName): ?string
     {
-        return Route::has('login') ? route('login') : '/login';
-    }
-
-    private function accountUrl(): string
-    {
-        return Route::has('dashboard') ? route('dashboard') : '/dashboard';
+        return Route::has($routeName) ? route($routeName) : null;
     }
 
     private function displayName(Authenticatable $user): string

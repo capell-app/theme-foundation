@@ -1,8 +1,12 @@
 <?php
 
+use Capell\FoundationTheme\Actions\BuildDefaultWidgetRenderDataAction;
 use Capell\Frontend\Facades\Frontend;
 
 $theme = Frontend::theme();
+
+/** @var \Capell\LayoutBuilder\Models\Widget $widget */
+$renderData = BuildDefaultWidgetRenderDataAction::run($widget, $widget->getMeta('page_copy') ? Frontend::page() : null);
 
 ?>
 
@@ -13,8 +17,8 @@ $theme = Frontend::theme();
     'size' => $widget->getMeta('size'),
     'style' => $widget->getMeta('style', 'row'),
     'reverseOrder' => $widget->getMeta('reverse_order'),
-    'title' => $widget->translation?->title,
-    'content' => $widget->translation?->content,
+    'title' => $renderData->title,
+    'content' => $renderData->content,
     'container',
     'loop',
     'containerKey',
@@ -40,7 +44,7 @@ $theme = Frontend::theme();
     <div
         @class([
         '@container flex-1',
-        'my-auto py-4' => $widget->image,
+        'my-auto py-4' => $renderData->image,
     ])
     >
         @if ($content || $title)
@@ -69,7 +73,7 @@ $theme = Frontend::theme();
         @endif
     </div>
 
-    @if ($widget->image)
+    @if ($renderData->image)
         <div
             @class([
             match ($style) {
@@ -78,10 +82,18 @@ $theme = Frontend::theme();
             },
         ])
         >
-            <x-capell::media
-                :media="$widget->image"
-                class="h-full w-full object-cover"
-            />
+            @if ($renderData->image instanceof \Capell\Core\Data\ImageSourceData)
+                <x-capell::image-source
+                    :image="$renderData->image"
+                    :alt="strip_tags((string) $title)"
+                    class="h-full w-full object-cover"
+                />
+            @else
+                <x-capell::media
+                    :media="$renderData->image"
+                    class="h-full w-full object-cover"
+                />
+            @endif
         </div>
     @endif
 </x-capell-theme-foundation::widget.wrapper>

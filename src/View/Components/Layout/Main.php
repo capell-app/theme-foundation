@@ -63,6 +63,7 @@ final class Main extends Component
             page: $this->page,
             pageContents: ['title', 'content'],
             showPageTitle: true,
+            layout: $this->layout,
         );
     }
 

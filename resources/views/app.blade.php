@@ -7,6 +7,7 @@
     use Capell\Frontend\Facades\Frontend;
     use Capell\Frontend\Support\Render\RenderHookRegistry;
     use Capell\Frontend\Support\Security\JsonLdScriptSanitizer;
+    use Capell\Frontend\Support\Security\PublicLivewireScripts;
 
     $preparedThemeTokens = Frontend::getFrontendData('foundation.theme.tokens');
     $themeTokens = $preparedThemeTokens instanceof FoundationThemeTokensData
@@ -78,7 +79,12 @@
         @yield('scripts')
 
         @if ($usesLivewire)
-            @livewireScripts
+            {{-- Frontend renders the runtime tag with an empty CSRF token, so the shared HTML cache can store the page. An older Frontend keeps the stock tag. --}}
+            @if (class_exists(PublicLivewireScripts::class))
+                {!! PublicLivewireScripts::render() !!}
+            @else
+                @livewireScripts
+            @endif
         @endif
 
         @if ($metaSchema)

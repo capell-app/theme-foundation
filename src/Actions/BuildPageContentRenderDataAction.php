@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Capell\FoundationTheme\Actions;
 
 use Capell\Core\Contracts\Pageable;
+use Capell\Core\Data\ImageSourceData;
 use Capell\Core\Enums\ContentStructure;
+use Capell\Core\Models\Layout;
 use Capell\Core\Models\Media;
 use Capell\FoundationTheme\Data\PageContentRenderData;
+use Capell\Frontend\Facades\Frontend;
 use Capell\LayoutBuilder\Actions\ResolvePageContentStructureAction;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -22,10 +25,10 @@ final class BuildPageContentRenderDataAction
     /**
      * @param  array<int, string>  $pageContents
      */
-    public function handle(?Pageable $page, array $pageContents, bool $showPageTitle): PageContentRenderData
+    public function handle(?Pageable $page, array $pageContents, bool $showPageTitle, ?Layout $layout = null): PageContentRenderData
     {
         $translation = $page instanceof Model ? $this->loadedRelation($page, 'translation') : null;
-        $image = $page instanceof Model ? $this->loadedRelation($page, 'image') : null;
+        $image = $page instanceof Model ? ResolvePublicImageAction::run($page, $this->loadedRelation($page, 'image')) : null;
         $imageTranslations = $image instanceof Media && $image->relationLoaded('translations')
             ? $image->getRelation('translations')
             : null;
@@ -38,8 +41,15 @@ final class BuildPageContentRenderDataAction
         $displayTitle = data_get($translation, 'meta.hero_title');
         $contentStructure = ResolvePageContentStructureAction::run($page) ?? ContentStructure::Html;
 
+        // An uploaded file or web address has no alt text of its own, and the title may not be drawn.
+        if ($image instanceof ImageSourceData) {
+            $imageAlt = $title;
+        }
+
+        $hasTitle = in_array('title', $pageContents, true) && $showPageTitle;
+
         return new PageContentRenderData(
-            image: $image instanceof Media ? $image : null,
+            image: $image instanceof Media || $image instanceof ImageSourceData ? $image : null,
             imageAlt: is_string($imageAlt) && $imageAlt !== '' ? $imageAlt : null,
             content: is_string($content) ? $content : null,
             contentStructure: $contentStructure,
@@ -47,12 +57,79 @@ final class BuildPageContentRenderDataAction
                 (is_string($content) && $content !== '')
                 || ($contentStructure === ContentStructure::Blocks && is_array($content) && $content !== [])
             ),
-            hasTitle: in_array('title', $pageContents, true) && $showPageTitle,
+            hasTitle: $hasTitle,
             title: is_string($displayTitle) && $displayTitle !== ''
                 ? $displayTitle
                 : (is_string($title) ? $title : null),
             blocks: $contentStructure === ContentStructure::Blocks && is_array($content) ? $content : [],
+            heroText: $hasTitle ? $this->heroText($page, $translation, $content, $layout) : null,
         );
+    }
+
+    /**
+     * The page form's hero text, shown under the title when no hero widget on the layout is there
+     * to show it.
+     */
+    private function heroText(?Pageable $page, mixed $translation, mixed $content, ?Layout $layout): ?string
+    {
+        $heroText = data_get($translation, 'meta.hero');
+
+        if (! $page instanceof Model || ! is_string($heroText) || trim(strip_tags($heroText)) === '') {
+            return null;
+        }
+
+        // The page form hides the hero text once the hero is removed.
+        if (data_get($page->getAttribute('meta'), 'show_hero') === false) {
+            return null;
+        }
+
+        if ($this->isInstallerLine($heroText, $translation)
+            || (is_string($content) && trim(strip_tags($content)) === trim(strip_tags($heroText)))) {
+            return null;
+        }
+
+        foreach ($layout->widgets ?? [] as $widgetKey) {
+            if (str_contains((string) $widgetKey, 'hero')) {
+                return null;
+            }
+        }
+
+        return $heroText;
+    }
+
+    /**
+     * The placeholder hero text the installers store, which nobody wrote, so it is never shown.
+     *
+     * Core gives every new home page one plain "Welcome to <site>" paragraph, in English for every
+     * language. Guided setup later renames the site and title but keeps it, so the name in it
+     * proves nothing: any such line that reads as a bare name counts. Longer copy, with sentence
+     * punctuation or formatting, is an author's.
+     */
+    private function isInstallerLine(string $heroText, mixed $translation): bool
+    {
+        $plain = static fn (mixed $text): string => is_string($text)
+            ? mb_strtolower(trim(html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5)))
+            : '';
+
+        // Layout Builder's hero setup.
+        if ($plain($heroText) === 'shape this page around your content, navigation, and publishing workflow.') {
+            return true;
+        }
+
+        if (data_get($translation, 'meta.slug') !== '/'
+            || preg_match('~\A\s*<p>\s*welcome to\s+([^<]+)</p>\s*\z~iu', $heroText, $matches) !== 1) {
+            return false;
+        }
+
+        $name = $plain($matches[1]);
+        $site = Frontend::site();
+
+        // A site name with punctuation is still recognised while the title or site carries it.
+        return preg_match('/[.!?,;:](\s|$)/u', $name) !== 1 || in_array($name, [
+            $plain(data_get($translation, 'title')),
+            $plain($site?->name),
+            $plain($site instanceof Model ? data_get($this->loadedRelation($site, 'translation'), 'title') : null),
+        ], true);
     }
 
     private function loadedRelation(Model $model, string $relation): mixed

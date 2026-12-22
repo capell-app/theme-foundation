@@ -957,8 +957,50 @@
         align-items: start;
     }
 
-    .capell-product-footer__content > :where(nav, div) {
+    .capell-product-footer__content {
+        container-type: inline-size;
         min-width: 0;
+    }
+
+    /* The number of columns follows the number of blocks, so they share the
+       width and four blocks never leave one alone on a second row. */
+    .capell-product-footer__blocks {
+        display: grid;
+        gap: 2rem 2.5rem;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    @container (min-width: 28rem) {
+        .capell-product-footer__blocks:has(> :nth-child(2)) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @container (min-width: 40rem) {
+        .capell-product-footer__blocks:has(> :nth-child(3)):not(
+                :has(> :nth-child(4):last-child)
+            ) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @container (min-width: 52rem) {
+        .capell-product-footer__blocks:has(> :nth-child(4):last-child) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    /* Menu links are taller than their text, so the first one would sit below
+       the headings beside it. */
+    .capell-product-footer__blocks > nav {
+        margin-top: -0.75rem;
+    }
+
+    /* Tags are outlined, as they are in a sidebar. */
+    .capell-product-footer .tag-item:not(:hover, :focus) {
+        background: none;
+        box-shadow: inset 0 0 0 1px var(--border-color-footer);
+        color: var(--color-footer-link);
     }
 
     .capell-product-footer .footer-logo-text {

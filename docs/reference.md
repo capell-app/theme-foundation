@@ -86,6 +86,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `AssertThemeDemoTargetAction`
 - `BuildAssetBannerItemsAction`
 - `BuildBannerImageRenderDataAction`
+- `BuildDefaultWidgetRenderDataAction`
 - `BuildFooterLatestPageLinksAction`
 - `BuildHeroRailItemsRenderDataAction`
 - `BuildLayoutNeighborLinksDataAction`
@@ -116,6 +117,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `ResolveLoadedLayoutContainerBackgroundImageAction`
 - `ResolveLoadedWidgetBackgroundImageAction`
 - `ResolveNewsletterFormDataAction`
+- `ResolvePublicImageAction`
 - `ResolveResultsArchiveUrlAction`
 - `ResolveResultsListingAction`
 - `ResolveResultsPaginationLinksAction`
@@ -137,6 +139,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `AuthMenuInputData`
 - `AuthMenuRenderData`
 - `BannerImageRenderData`
+- `DefaultWidgetRenderData`
 - `CanonicalDesignSpecData`
 - `CompiledThemeArtifactData`
 - `CompiledThemeDistributionData`

@@ -32,7 +32,9 @@
 <nav
     {{ $attributes->merge(['id' => 'footer-menu', 'aria-label' => __('capell-theme-foundation::generic.footer_navigation')]) }}
 >
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div
+        class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-x-6 gap-y-1"
+    >
         @foreach ($chunks as $chunk)
             <ul class="flex flex-col gap-y-1">
                 @foreach ($chunk as $id => $item)

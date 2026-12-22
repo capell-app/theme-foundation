@@ -5,11 +5,11 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "6520cf88b50c011cd3bc69e1527866d10437a21b",
+                "commit": "0eb352c9ed90cab89d6304faef4f0d9643e3ec0c",
                 "providers": {
                     "Providers/ConsoleServiceProvider.php": "7b6ab3803e67e2c3d80ae23856b783f462b4cf410bcb5db844cc06ae7e90d59c",
                     "Providers/FoundationSharedFragmentServiceProvider.php": "7063bc32126695fda1ca9029c70d8f4ba193e09371534b45f84b739cb00e9e81",
-                    "Providers/FoundationThemeServiceProvider.php": "bbca73c2f2162a0d4991fbbfba3e1147b04509f176e114614c288c6c2fd8bfda",
+                    "Providers/FoundationThemeServiceProvider.php": "404b9df1889858d4b7992fa9bb2913f06b5810fcd330585c78323352e6e19947",
                     "Providers/FoundationThemeSiteSpecServiceProvider.php": "153ffe018acec8144fe6f662ff0cd9fa666f07954bd9b773eefb6fb58c8c1c00",
                     "Support/Providers/AbstractThemeServiceProvider.php": "28d166b2c28a2db2c161965df34ff1370a944bc314fffa583de2368d208b1dd9"
                 },
@@ -1478,6 +1478,373 @@
                                     "stateVersion": 1
                                 }
                             ]
+                        }
+                    },
+                    "Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry": {
+                        "copy": {
+                            "capell.widget.foundation.contact-split": {
+                                "description": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.contact-split"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "name": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.contact-split"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.foundation.content-listing": {
+                                "description": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.content-listing"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "name": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.content-listing"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.foundation.cta": {
+                                "description": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.cta"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "name": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.cta"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.foundation.features": {
+                                "description": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.features"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "name": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.features"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.foundation.footer": {
+                                "description": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.footer"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "name": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.footer"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.foundation.form": {
+                                "description": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.form"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "name": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.form"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.foundation.hero": {
+                                "description": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.hero"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "name": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.hero"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.foundation.navigation": {
+                                "description": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.navigation"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "name": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.navigation"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.foundation.pagination": {
+                                "description": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.pagination"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "name": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.pagination"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.foundation.proof": {
+                                "description": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.proof"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "name": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.proof"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.foundation.search": {
+                                "description": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.search"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "name": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    {
+                                        "component": [
+                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
+                                            "capell.widget.foundation.search"
+                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            }
                         }
                     }
                 },

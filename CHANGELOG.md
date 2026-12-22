@@ -4,8 +4,11 @@ All notable changes to `capell-app/theme-foundation` will be documented in this 
 
 ## Unreleased
 
+- Foundation renders the Livewire script tag without the visitor's session token when Frontend supports it, so pages that run Livewire (the Sitemap and the Blog index, for example) can be stored in the shared HTML cache. An older Frontend keeps the stock tag.
 - Colours changed in the visual editor's theme rail now apply to Foundation sites and take priority over the matching Foundation colour settings. Only colours someone has changed in the rail count, so a site nobody has changed there keeps its look. Clearing a colour in the rail returns it to the Foundation setting, and saving the rail clears cached pages.
+- The header shows **Log in** only on a site with a login page, and the account menu only on a site with an account page. Both used to link to an address that did not exist.
 - A container hidden in Layout Builder no longer loads the sign-in menu script for the page.
+- Footer blocks share the width and sit side by side, with one to five blocks. Footer tags are outlined instead of filled.
 - Removed `capell:theme-migrate`, its rollback reports and the retired-theme doctor check. The 23 themes it moved sites off have been deleted, and no site used them.
 
 - Eight new Theme Studio presets for Foundation: Newsprint, Zine, Gallery, Terminal, Edition, Night stage, Studio and Supper. Each sets the light and dark colours, display font, corner radius and density, and every text colour meets WCAG AA in both schemes. A preset fills in only the settings left at their defaults, so colours and fonts a site chose stay. The display font setting also offers Sora, Playfair Display, IBM Plex Mono and JetBrains Mono, which Foundation already ships.

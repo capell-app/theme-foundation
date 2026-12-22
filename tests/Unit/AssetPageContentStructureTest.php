@@ -100,3 +100,55 @@ it('renders asset widget page content using the page override before its loaded 
     'empty widget translation' => [true],
     'missing widget translation' => [false],
 ]);
+
+it('starts article cards at the same height when they sit beside each other', function (int $columns, bool $stacked): void {
+    $page = Page::factory()->make();
+    $page->setRelation('translation', null);
+    $widget = new Widget(['key' => 'latest-articles', 'meta' => ['columns' => $columns]]);
+    $widget->setRelation('translation', null);
+    $widget->setRelation('media', collect());
+
+    $theme = Theme::factory()->make(['meta' => ['secondary_containers' => []]]);
+    $theme->setRelation('blueprint', null);
+
+    app()->instance(FrontendContextReader::class, new FrontendContext(
+        site: Site::factory()->make(),
+        language: Language::factory()->make(),
+        page: $page,
+        layout: null,
+        theme: $theme,
+        params: [],
+        slug: null,
+    ));
+    Frontend::clearResolvedInstance(FrontendContextReader::class);
+
+    $wasBlazeEnabled = Blaze::isEnabled();
+    Blaze::disable();
+
+    try {
+        $html = view('capell-theme-foundation::components.widget.asset.pages', [
+            'widget' => $widget,
+            'widgetData' => ['meta' => []],
+            'container' => [],
+            'containerKey' => 'main',
+            'index' => 0,
+            'loop' => (object) ['index' => 0],
+            'pages' => collect([$page, $page]),
+        ])->render();
+    } finally {
+        if ($wasBlazeEnabled) {
+            Blaze::enable();
+        }
+    }
+
+    preg_match_all('/<article\s+class="([^"]*)"/', $html, $matches);
+
+    expect($matches[1])->toHaveCount(2);
+    foreach ($matches[1] as $classes) {
+        expect(str_contains($classes, 'first:pt-0'))->toBe($stacked)
+            ->and(str_contains($classes, 'py-4'))->toBe($stacked);
+    }
+})->with([
+    'stacked in one column' => [1, true],
+    'side by side' => [3, false],
+]);
