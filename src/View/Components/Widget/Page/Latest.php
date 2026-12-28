@@ -25,7 +25,9 @@ class Latest extends AbstractPagesWidget
     {
         $preparedPages = Frontend::getFrontendData(PrepareFoundationPageWidgetDataAction::frontendDataKey($this->widget));
 
-        if ($preparedPages instanceof Collection || $preparedPages instanceof LengthAwarePaginator) {
+        $preparedLatestArticles = $this->widget->key === 'latest-pages' ? null : Frontend::getFrontendData('blog.latest_articles');
+
+        if (! $preparedLatestArticles instanceof Collection && ($preparedPages instanceof Collection || $preparedPages instanceof LengthAwarePaginator)) {
             $this->pages = $preparedPages;
             $this->skipRender = $preparedPages->isEmpty() && config('capell-layout-builder.widget.skip_render_empty', true) === true;
 
@@ -41,14 +43,12 @@ class Latest extends AbstractPagesWidget
             return;
         }
 
-        $preparedLatestArticles = Frontend::getFrontendData('blog.latest_articles');
-
         if ($preparedLatestArticles instanceof Collection) {
             $limit = $this->paginationLimit();
             $fallbackLimit = config('capell-frontend.pagination_limit', 12);
             $limit ??= is_int($fallbackLimit) ? $fallbackLimit : 12;
 
-            $this->pages = $preparedLatestArticles->where('id', '!=', $page->getKey())
+            $this->pages = $preparedLatestArticles->reject(fn (mixed $article): bool => $article instanceof Model && $article->is($page))
                 ->take($limit)
                 ->values();
 
@@ -94,7 +94,10 @@ class Latest extends AbstractPagesWidget
             morphModel: $modelClass,
             useCache: false,
             modifyQuery: function (Builder $query) use ($page): void {
-                $query->whereKeyNot($page->getKey());
+                // Pages and articles are numbered separately, so a matching number is another record.
+                if ($query->getModel()->getTable() === $page->getTable()) {
+                    $query->whereKeyNot($page->getKey());
+                }
             },
         ));
 

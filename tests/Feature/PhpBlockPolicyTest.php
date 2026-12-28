@@ -121,9 +121,11 @@ uses(AssertsPublicThemeOutputSafety::class);
  * 745 - 19 = 726. No Blade block changed. Future changes still ratchet only
  * downward from these reconciled values. The theme cut of 2026-12-10
  * dropped the removed themes' entries (726 to 262); no kept count changed.
+ * The redesigns of 2026-12-24 brought it to 256: Foundation gained eight in
+ * its new sections, Blog lost ten, Platform three and Business one.
  */
-it('confirms the frozen baseline snapshot sums to the programme-verified total of 262', function (): void {
-    expect(array_sum(ThemePhpBlockBaselineCounts::FROZEN_BASELINE_COUNTS))->toBe(262);
+it('confirms the frozen baseline snapshot sums to the programme-verified total of 256', function (): void {
+    expect(array_sum(ThemePhpBlockBaselineCounts::FROZEN_BASELINE_COUNTS))->toBe(256);
 });
 
 it('keeps each theme package within its frozen @php block baseline', function (): void {
@@ -143,16 +145,22 @@ it('keeps each theme package within its frozen @php block baseline', function ()
     // access, no container resolution, no persistence. The instance form
     // ($language->direction()) reads only an already-hydrated meta attribute.
     // ResolvePageContentStructureAction reads only attributes and a loaded blueprint.
+    // ResolveListedTextAction reads a loaded translation and an answer settled while the list loaded.
+    // Business's WidgetContent and ReviewScore read what the owner filled in from the widget's own
+    // data (trimmed words, rows with content, a number between 0 and 5): no query, nothing is saved.
     // Every other theme keeps the base whitelist only.
     $additionalWhitelistedStaticCallPrefixesByTheme = [
         'foundation' => [
             'AssetComponentEnum',
             'Blaze',
+            'BuildArticleListItemsAction',
             'BuildAssetBannerItemsAction',
             'BuildBannerImageRenderDataAction',
             'BuildHeroRailItemsRenderDataAction',
             'BuildPageContentRenderDataAction',
             'CapellLayoutManager',
+            // Reads the date an owner typed for a listed item.
+            'Carbon',
             'ContainerAlignmentEnum',
             'ContentStructure',
             'DefaultColorEnum',
@@ -174,20 +182,28 @@ it('keeps each theme package within its frozen @php block baseline', function ()
             'RenderHookLocation',
             'RenderHookRegistry',
             'ResolveFoundationThemeTokensAction',
+            'ResolveListedTextAction',
             'ResolveLoadedLayoutContainerBackgroundImageAction',
             'ResolveLoadedWidgetBackgroundImageAction',
             'ResolvePageContentStructureAction',
             'ResolveRenderableComponentAction',
             'ResolveSafeCssColorTokenAction',
+            'ResolveThemeFormEmbedDataAction',
             'ResolveWidgetBackgroundImageUrlAction',
             'ResponsiveAssetLayoutOptions',
             'ResponsiveVisibilityEnum',
             'Route',
+            'SiteLogos',
             'SlotComponent',
+            // Reads which header and footer the page is drawn with.
+            'ThemeChrome',
             'WidgetComponentEnum',
+            // Reads in the layout that is already loaded which widget comes first.
+            'WidgetOpensPageAction',
         ],
-        'platform' => ['Frontend', 'LayoutContainerVisibility'],
-        'knowledge' => ['Frontend', 'LayoutContainerVisibility'],
+        'business' => ['PublicUrlSanitizer', 'ReviewScore', 'WidgetContent'],
+        'platform' => ['Frontend', 'LayoutChromeContent', 'SectionContent', 'SectionTone', 'ProductPanel', 'StageTimetable', 'BarChart'],
+        'knowledge' => ['Frontend', 'LayoutChromeContent', 'PageHead', 'PageTree', 'PictureLinks'],
     ];
 
     foreach (ThemePhpBlockBaselineCounts::FROZEN_BASELINE_COUNTS as $themeSlug => $frozenBaselineCount) {

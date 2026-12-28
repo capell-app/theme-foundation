@@ -15,6 +15,7 @@ use Capell\Core\ThemeStudio\Data\BrandProfileData;
 use Capell\FoundationTheme\Providers\FoundationThemeServiceProvider;
 use Capell\FoundationTheme\View\Components\Footer\SocialLinks;
 use Capell\FoundationTheme\View\Components\Widget\Asset;
+use Capell\Frontend\Facades\Frontend;
 use Capell\LayoutBuilder\Models\Widget;
 use Capell\Tests\Support\CssDeclarations;
 use Capell\Tests\Support\InstalledRuntimeParity;
@@ -247,7 +248,7 @@ it('owns the default body content and layout component files', function (): void
         ->and($layout)->toContain('<x-capell::header.index />')
         ->and($layout)->toContain('<x-capell::layout.main')
         ->and($layout)->toContain(':theme="$themeData"')
-        ->and($layout)->toContain("\$themeMeta['footer_file'] ?? 'capell::footer'");
+        ->and($layout)->toContain("\$footerFile ?? 'capell::footer'");
 
     expect($layout)
         ->not->toContain('$isSystemPageLayout &&')
@@ -295,7 +296,7 @@ it('gives every footer social link an accessible fallback name and drops unsafe 
             ->and(explode(' ', $link->getAttribute('rel')))->toContain('noopener');
     }
 });
-it('renders legacy site social links only while Socials does not manage the profiles', function (): void {
+it('draws the links of the site until an extension that is on hands over its own', function (): void {
     InstalledRuntimeState::run(static function (): void {
         InstalledRuntimeTestCase::boot(InstalledRuntimeParity::manifest('theme-foundation'), true, sourceRoot: dirname(__DIR__, 2));
         $site = new Site(['name' => 'Studio', 'meta' => ['social_links' => [
@@ -313,9 +314,17 @@ it('renders legacy site social links only while Socials does not manage the prof
             $legacy = new RenderedDocument($render());
             expect($legacy->elements('//a[@href="https://network.test/studio"][@aria-label="Studio profile"]'))->toHaveCount(1);
 
+            // Composer has the files of Socials, but nobody has added it.
             app()->instance($resolver, new stdClass);
+            expect(new RenderedDocument($render())->elements('//a[@href="https://network.test/studio"]'))->toHaveCount(1);
+
+            Frontend::setFrontendData('site.social_links', [['url' => 'https://network.test/shown', 'title' => 'Shown']]);
             $managed = new RenderedDocument($render());
-            expect($managed->elements('//a[@href="https://network.test/studio"]'))->toBeEmpty();
+            expect($managed->elements('//a[@href="https://network.test/studio"]'))->toBeEmpty()
+                ->and($managed->elements('//a[@href="https://network.test/shown"]'))->toHaveCount(1);
+
+            Frontend::setFrontendData('site.social_links', []);
+            expect(new RenderedDocument($render())->elements('//a[contains(@href, "network.test")]'))->toBeEmpty();
         } finally {
             app()->forgetInstance($resolver);
             if ($wasBlazeEnabled) {
@@ -453,7 +462,7 @@ it('delegates primary header navigation to the navigation render hook', function
         ->and($header)->toContain("'var(--foundation-body-fg)'")
         ->and($header)->toContain("'var(--foundation-header-bg)'")
         ->and($header)->toContain("'var(--foundation-page-bg)'")
-        ->and($header)->toContain("'header-logo h-10 max-h-10 w-auto'")
+        ->and($header)->toContain('header-logo h-10 max-h-10 w-auto')
         ->and($header)->not->toContain('x-ref="toggleMenu"')
         ->and($header)->not->toContain('toggleMenu()')
         ->and($header)->not->toContain('Capell\\Navigation');
@@ -626,13 +635,15 @@ it('owns the product showcase styling for modern homepage widgets', function ():
             Blaze::enable();
         }
     }
-    expect($emptyHero->elements('//span[contains(@class, "ap-hero__panel-title") and normalize-space(.) != ""]'))->toHaveCount(1)
-        ->and($emptyHero->elements('//span[contains(@class, "ap-hero__rail-title") and normalize-space(.) != ""]'))->toHaveCount(1)
+    expect($emptyHero->elements('//*[contains(@class, "ap-hero__inner")]'))->toHaveCount(1)
+        // The side panel lists the items somebody added, so there is none without them.
+        ->and($emptyHero->elements('//*[contains(@class, "ap-hero__product")]'))->toHaveCount(0)
         ->and($cardGrid->elements('//a[contains(@class, "ap-card__link") and @href="/showcase"]'))->toHaveCount(2)
         ->and($featureList->elements('//span[contains(@class, "ap-feature-item__icon") and normalize-space(.)="Accessible feature"]'))->toHaveCount(2)
         ->and($document->elements('//h2[normalize-space(.)="Distinctive showcase headline"]'))->toHaveCount(1)
         ->and($document->elements('//p[normalize-space(.)="Prepared showcase description."]'))->toHaveCount(1)
-        ->and($document->elements('//p[contains(concat(" ", normalize-space(@class), " "), " ap-showcase-cta__proof-text ") and normalize-space(.) != ""]'))->toHaveCount(3)
+        // The block's own words are its only paragraph.
+        ->and($document->elements('//section[contains(@class, "ap-showcase-cta")]//p'))->toHaveCount(1)
         ->and($gallery->elements('//figcaption[contains(@class, "ap-gallery-caption")]'))->toHaveCount(2);
 });
 

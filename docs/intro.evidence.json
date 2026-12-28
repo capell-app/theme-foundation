@@ -1,6 +1,6 @@
 [
     {
-        "claim": "A documentation site or a general publishing site gets a warm off-white page with near-black text, near-black buttons and Schibsted Grotesk headings.",
+        "claim": "A documentation site or a general publishing site gets a white page with dark aubergine text, purple buttons, bands of peach and Schibsted Grotesk headings.",
         "evidence": [
             "src/Providers/FoundationThemeServiceProvider.php",
             "src/Actions/ResolveFoundationThemeTokensAction.php",
@@ -41,7 +41,7 @@
         ]
     },
     {
-        "claim": "The dark version is a warm near-black page with light buttons.",
+        "claim": "The dark version is a near-black page with peach buttons.",
         "evidence": [
             "src/Actions/ResolveFoundationThemeTokensAction.php",
             "resources/views/components/app/head/tokens.blade.php"

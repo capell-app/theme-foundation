@@ -32,3 +32,18 @@ it('renders a public-safe fallback when the optional form component is unavailab
         ->not->toContain('capell-form-builder')
         ->not->toContain('Capell\\FormBuilder');
 });
+
+it('draws a contact section whose owner left the words for a missing form empty', function (?string $address): void {
+    $availability = Mockery::mock(OptionalExtensionAvailability::class);
+    $availability->shouldReceive('livewireComponentAvailable')->andReturnFalse();
+    $this->app->instance(OptionalExtensionAvailability::class, $availability);
+
+    $html = view('capell-theme-foundation::theme.sections.contact-split', [
+        'section' => (object) ['heading' => 'Write to us', 'form_handle' => 'contact-enquiry', 'fallback_url' => $address],
+    ])->render();
+
+    expect($html)->toContain('Write to us');
+    $address === null
+        ? expect($html)->not->toContain('data-theme-form-fallback')
+        : expect($html)->toContain('data-theme-form-fallback')->toContain('href="' . $address . '"');
+})->with(['no address either' => null, 'an address only' => 'mailto:hello@example.test']);

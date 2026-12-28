@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Capell\FoundationTheme\Settings\FoundationThemeSettings;
+use Capell\Tests\Support\CssDeclarations;
+use Capell\Tests\Support\RenderedDocument;
 
 /*
  * Reads `FoundationThemeSettings::$dark_surface_background_color`'s default
@@ -182,16 +184,6 @@ it('keeps primary actions at WCAG AA contrast in both colour schemes', function 
 it('binds the Foundation chrome evidence sections to light and dark runtime tokens', function (): void {
     $sectionsPath = dirname(__DIR__, 2) . '/resources/views/theme/sections';
     $contracts = [
-        'hero.blade.php' => [
-            'tokens' => [
-                'bg-[var(--foundation-section-bg)]',
-                'bg-[var(--foundation-card-bg)]',
-                'text-[var(--foundation-heading-fg)]',
-                'text-[var(--foundation-muted-fg)]',
-                'text-[var(--foundation-body-fg)]',
-            ],
-            'legacyRoot' => 'class="theme-hero border-b border-slate-200/80 bg-[var(--theme-surface)]"',
-        ],
         'search.blade.php' => [
             'tokens' => [
                 'bg-[var(--foundation-section-muted-bg)]',
@@ -236,6 +228,35 @@ it('binds the Foundation chrome evidence sections to light and dark runtime toke
             '.capell-product-menu-toggle {',
             'color: var(--foundation-body-fg);',
         );
+});
+
+it('colours the hero from the light and dark runtime tokens', function (): void {
+    $resources = dirname(__DIR__, 2) . '/resources';
+    $html = view()->file($resources . '/views/theme/sections/hero.blade.php', ['section' => (object) [
+        'heading' => 'A village hall',
+        'summary' => 'Open to everyone.',
+        'mediaUrl' => '/hall.jpg',
+    ]])->render();
+    $page = new RenderedDocument($html);
+
+    foreach ([
+        '//section[contains(concat(" ", @class, " "), " fs ")]//*[@class="fs-hero__panel"]//h1[@class="fs-title"]',
+        '//section[contains(concat(" ", @class, " "), " fs ")]//*[@class="fs-hero__panel"]//p[@class="fs-lead"]',
+    ] as $element) {
+        expect($page->elements($element))->toHaveCount(1, $element);
+    }
+
+    $rules = collect(CssDeclarations::fromFile($resources . '/css/theme/sections.css'))
+        ->filter(static fn (array $rule): bool => in_array($rule['property'], ['background', 'color'], true))
+        ->mapWithKeys(static fn (array $rule): array => [preg_replace('/\s+/', ' ', $rule['selector']) . ' ' . $rule['property'] => $rule['value']]);
+
+    expect($rules->all())->toMatchArray([
+        '.fs background' => 'var(--foundation-section-bg)',
+        '.fs color' => 'var(--foundation-body-fg)',
+        '.fs :is(h1, h2, h3, .fs-title, .fs-heading, .fs-subheading) color' => 'var(--foundation-heading-fg)',
+        '.fs .fs-lead color' => 'var(--foundation-muted-fg)',
+        '.fs.fs-hero .fs-hero__panel background' => 'var(--foundation-section-bg)',
+    ]);
 });
 
 /*

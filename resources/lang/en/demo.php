@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 return [
-    'foundation_help' => 'Use --site=Disposable to choose a reviewed demo target, --language=en for each requested language and --base-url=https://demo.test for its domain. Existing site configuration is preserved unless --force is supplied. With an explicit target, --force selects Foundation, enables the site and replaces its requested site translations and domains. Scoped setup reseeds demo pages, widgets and demo layouts, including on repeats; use a disposable site or private theme Preview for existing content.',
+    'foundation_help' => 'Use --site=Disposable to choose a reviewed demo target, --language=en for each requested language and --base-url=https://demo.test for its domain. Existing site configuration is preserved unless --force is supplied. With an explicit target, --force selects Foundation, enables the site and replaces its requested domains. The words of the site stay. A repeat refreshes the demo pages, sections and layouts that nobody has changed, and leaves the others alone.',
+    'kept_layouts' => 'Left :count demo layout alone, because it was changed or came with an older demo.|Left :count demo layouts alone, because they were changed or came with an older demo.',
+    'kept_pages' => 'Left :count demo page alone, because it was edited or came with an older demo.|Left :count demo pages alone, because they were edited or came with an older demo.',
+    'kept_sections' => 'Left :count demo section alone, because it was edited or came with an older demo.|Left :count demo sections alone, because they were edited or came with an older demo.',
+    'own_page' => 'A page of yours is already called ":page", so the sample\'s was not added.',
     'target_required' => 'Demo setup needs an explicit target when sites already exist: --sites (Foundation uses --site). Use private theme Preview for existing content, or name a disposable demo site. Existing site configuration is preserved unless you deliberately combine an explicit target with --force.',
-    'skipped_on_install' => 'Foundation sample pages are not added to a new site. Run capell:theme-foundation-demo on a disposable site to see them.',
     'contact_label' => 'Contact',
     'contact_heading' => 'Start the right conversation',
     'contact_lede' => 'Tell us what you are planning, fixing, moving, or partnering on. One contact page routes project scoping, technical support, migrations, and partnerships to the right Capell team.',
@@ -32,9 +35,6 @@ return [
     'contact_location_value' => 'London, UK and remote-first',
     'contact_handover_label' => 'Handover:',
     'contact_handover_value' => 'Directly routed to the right team',
-    'cta_proof_content' => 'Homepage content is widget, media, and layout driven.',
-    'cta_proof_assets' => 'Runtime assets are package-owned and doctor verified.',
-    'cta_proof_workflow' => 'Built for growing teams that need a dependable publishing workflow.',
     'kitchen_sink_default_note' => 'Use the default Foundation theme contract for this pattern.',
     'kitchen_sink_label_purpose' => 'Purpose',
     'kitchen_sink_label_layout' => 'Layout',

@@ -11,7 +11,7 @@ composer require capell-app/theme-foundation
 php artisan capell:theme-foundation-demo --sites="Foundation trial" --url="https://demo.test"
 ```
 
-Use a new site name and a local domain that you control. The demo command writes sample pages, widgets and layouts on every run. Read [safe demo setup](demo-setup.md) before using a named site that already exists.
+Use a new site name and a local domain that you control. The demo command writes sample pages, sections and layouts; run again, it refreshes only those that nobody has changed. Read [safe demo setup](demo-setup.md) before using a named site that already exists.
 
 For a site with your own pages, open Foundation in theme management, select the site and choose **Preview Foundation Theme**. Open a landing page and a longer content page in the preview. Choose **Apply Foundation Theme** only when you are ready to change the site's public design.
 

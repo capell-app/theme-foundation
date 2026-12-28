@@ -151,7 +151,7 @@ it('ships proof and conversion sections with resilient media and action states',
         'heading' => 'Proof', 'summary' => '',
         'items' => [['title' => 'Proof title', 'image' => '/media/proof.jpg']],
     ]])->render();
-    expect(domQueryCount($features, '//img[@src="/media/feature.jpg"][@alt="Feature title"][@width="800"][@height="480"][@loading="lazy"][@decoding="async"]'))->toBe(1)
+    expect(domQueryCount($features, '//img[@src="/media/feature.jpg"][@alt="Feature title"][@width="800"][@height="600"][@loading="lazy"][@decoding="async"]'))->toBe(1)
         ->and(domQueryCount($proof, '//img[@src="/media/proof.jpg"][@alt="Proof title"][@width="800"][@height="320"][@loading="lazy"][@decoding="async"]'))->toBe(1);
 
     expect($styles)

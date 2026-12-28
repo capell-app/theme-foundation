@@ -1,3 +1,4 @@
+{{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 {{-- format-ignore-start --}}
 @php
     use Capell\Core\Enums\AssetComponentEnum;
@@ -56,7 +57,7 @@
                         return this.selected === index;
                     },
                 }"
-                class="flex w-full flex-col divide-y divide-gray-200 rounded-lg border border-gray-200 dark:divide-gray-600 dark:border-gray-600"
+                class="flex w-full flex-col divide-y divide-[var(--foundation-border)] rounded-lg border border-[var(--foundation-border)]"
             >
                 @foreach ($assetRenderDataItems as $assetRenderDataItem)
                     {{-- format-ignore-start --}}
@@ -70,7 +71,7 @@
                 @endphp
                 {{-- format-ignore-end --}}
                     <section
-                        class="widget-accordion-item flex flex-col gap-1 bg-gray-50 py-3 first:rounded-t-lg last:rounded-b-lg dark:bg-white/5"
+                        class="widget-accordion-item flex flex-col gap-1 bg-current/3 py-3 text-[var(--widget-ink)] first:rounded-t-lg last:rounded-b-lg"
                     >
                         <button
                             type="button"
@@ -79,11 +80,11 @@
                                     ? (selected = null)
                                     : (selected = {{ $loop->iteration }})
                             "
-                            class="hover:text-primary focus:text-primary group flex cursor-pointer items-center"
+                            class="group flex cursor-pointer items-center"
                         >
                             <div class="ms-2 flex w-10 justify-center">
                                 @svg('heroicon-o-chevron-right', [
-                                    'class' => 'text-link group-hover:text-primary group-focus:text-primary h-6 w-6',
+                                    'class' => 'h-6 w-6',
                                     ':class' => "{ 'rotate-90': isActive(" . $loop->iteration . "), 'rotate-0': !isActive(" . $loop->iteration . ') }',
                                 ])
                             </div>

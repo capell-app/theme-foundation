@@ -105,3 +105,13 @@ it('adds the text colour settings empty without overwriting saved choices', func
     expect($query()->where('name', 'heading_text_color')->value('payload'))->toBe('"#123456"')
         ->and($query()->count())->toBe(6);
 });
+
+it('puts readable words on whatever colour the owner gives the accent band', function (?string $light, ?string $dark, string $lightWords, string $darkWords): void {
+    $css = textColorTokenDeclarations(['band_accent_background_color' => $light, 'dark_band_accent_background_color' => $dark]);
+
+    expect(textColorValue($css, ':root', '--foundation-band-accent-fg'))->toBe($lightWords)
+        ->and(textColorValue($css, '.dark:root', '--foundation-band-accent-fg'))->toBe($darkWords);
+})->with([
+    'dark by day, light by night' => ['#1c1917', '#f6b99a', '#ffffff', '#1c1917'],
+    'light by day, dark by night' => ['#f6b99a', '#4a2157', '#1c1917', '#ffffff'],
+]);

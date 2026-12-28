@@ -32,7 +32,7 @@ it('uses a safe inert fallback when the newsletter route is unavailable', functi
         ->and($data->wired)->toBeFalse();
 });
 
-it('renders the unwired fallback without a submitting form', function (): void {
+it('draws nothing for an unwired form', function (): void {
     $html = view('capell-theme-foundation::forms.newsletter', [
         'form' => new NewsletterFormData(
             action: '#newsletter',
@@ -44,13 +44,7 @@ it('renders the unwired fallback without a submitting form', function (): void {
         'slot' => new HtmlString('<input type="email" name="email"><button type="submit">Join</button>'),
     ])->render();
 
-    expect($html)
-        ->toContain('data-newsletter-unavailable')
-        ->toContain('newsletter-shell')
-        ->toContain('<fieldset')
-        ->toContain('disabled')
-        ->not->toContain('<form')
-        ->not->toContain('method="get"');
+    expect(trim($html))->toBe('');
 });
 
 it('posts to the package-neutral subscribe route when it is available', function (): void {

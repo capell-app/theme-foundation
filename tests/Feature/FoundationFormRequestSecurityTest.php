@@ -444,9 +444,11 @@ it('retains form authority through an actual HTML cache hit for another visitor'
     ));
     $path = $mount . '/cached-contact';
     Route::get($path, static fn (): Illuminate\Http\Response => response(
-        $delivery === 'fragment'
+        // A page with a live form is stored only with Livewire's script in it, as the theme's layout prints it.
+        ($delivery === 'fragment'
             ? $registry->renderAll(RenderHookLocation::BodyEnd)
-            : $extension->render(new RenderHookContext(RenderHookLocation::BodyEnd->value, null)),
+            : $extension->render(new RenderHookContext(RenderHookLocation::BodyEnd->value, null)))
+            . '<script src="/livewire/livewire.min.js" data-update-uri="/livewire/update"></script>',
         headers: ['Content-Type' => 'text/html'],
     ))->middleware(HtmlCacheMiddleware::class);
 

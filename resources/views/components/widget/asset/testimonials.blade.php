@@ -76,7 +76,6 @@
                 style="
                     --swiper-pagination-bottom: auto;
                     --swiper-pagination-top: 100%;
-                    --swiper-pagination-bullet-inactive-color: #fff;
                 "
             >
                 <div
@@ -154,7 +153,7 @@
 
                                     @if ($content)
                                         <blockquote
-                                            class="lg:text-md max-w-2xl text-white italic"
+                                            class="lg:text-md max-w-2xl text-[var(--widget-ink)] italic"
                                             itemprop="reviewBody"
                                         >
                                             {!! $content !!}
@@ -164,7 +163,7 @@
                                     @if ($title)
                                         <div>
                                             <div
-                                                class="text-sm font-bold text-white lg:text-base"
+                                                class="text-sm font-bold text-[var(--widget-ink)] lg:text-base"
                                                 itemprop="author"
                                                 itemscope
                                                 itemtype="https://schema.org/Person"
@@ -176,7 +175,7 @@
 
                                             @if ($position || $company)
                                                 <div
-                                                    class="text-smaller widget font-normal text-gray-300"
+                                                    class="text-smaller block font-normal text-[var(--widget-ink-soft)]"
                                                 >
                                                     <span itemprop="jobTitle">
                                                         {{ $position }}
@@ -212,12 +211,12 @@
                             <div class="flex items-center justify-center gap-3">
                                 <button
                                     aria-label="{{ __('capell-frontend::generic.previous') }}"
-                                    class="swiper-button-prev pointer-events-auto relative inset-auto m-0 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-gray-900 shadow-md transition hover:bg-white"
+                                    class="swiper-button-prev pointer-events-auto relative inset-auto m-0 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--widget-card-control)] bg-[var(--foundation-card-bg)] text-[var(--foundation-heading-fg)] shadow-md transition"
                                     type="button"
                                 ></button>
                                 <button
                                     aria-label="{{ __('capell-frontend::generic.next') }}"
-                                    class="swiper-button-next pointer-events-auto relative inset-auto m-0 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-gray-900 shadow-md transition hover:bg-white"
+                                    class="swiper-button-next pointer-events-auto relative inset-auto m-0 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--widget-card-control)] bg-[var(--foundation-card-bg)] text-[var(--foundation-heading-fg)] shadow-md transition"
                                     type="button"
                                 ></button>
                             </div>

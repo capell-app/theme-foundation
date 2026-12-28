@@ -102,7 +102,7 @@ it('offers nothing for a section type the active theme does not declare', functi
     bootBlogSectionVariantLifecycle();
     activateBlogTheme();
 
-    expect(SectionVariantSchemaExtender::optionsFor('hero'))->toBe([])
+    expect(SectionVariantSchemaExtender::optionsFor('proof'))->toBe([])
         ->and(SectionVariantSchemaExtender::optionsFor(null))->toBe([])
         ->and(SectionVariantSchemaExtender::optionsFor(''))->toBe([]);
 });
@@ -360,3 +360,21 @@ it('intersects every registered pageable consumer in the editor and public rende
         expect($html)->toContain('Shared essay heading')->not->toContain('eser-marginalia')->not->toContain('meta.variant')->not->toContain('data-capell-editor');
     }
 })->with(['article' => false, 'event' => true])->with(['layout reference' => false, 'page asset' => true]);
+
+it('says which looks leave out the picture, label and link', function (string $sectionType, bool $warns): void {
+    CapellCore::forcePackageInstalled(FoundationThemeServiceProvider::$packageName);
+    resolve(InstalledRuntimeLifecycle::class)->refresh(FoundationThemeServiceProvider::$packageName);
+    Theme::query()->update(['default' => false]);
+    Theme::query()->updateOrCreate(['key' => FoundationThemeServiceProvider::THEME_KEY], ['name' => 'Foundation', 'blueprint_id' => Blueprint::factory()->theme()->create()->getKey(), 'default' => true, 'status' => true]);
+    $this->app->register(CuratorServiceProvider::class);
+    resolve(LayoutBuilderAdminRegistrar::class)->register();
+    test()->actingAsAdmin();
+    auth()->user()?->givePermissionTo(Permission::findOrCreate(CapellPermission::ManageAdvancedPresentationSettings->name(), 'web'));
+    $widget = Widget::factory()->create([
+        'blueprint_id' => Blueprint::factory()->create(['type' => 'widget', 'admin' => ['type_configurator' => 'Widget', 'configurator' => 'Default']])->getKey(),
+        'meta' => ['type' => $sectionType],
+    ]);
+
+    $page = Livewire::test(EditWidget::class, ['record' => $widget->getRouteKey()])->assertFormFieldVisible('meta.variant');
+    $warns ? $page->assertSee('picture, label or link') : $page->assertDontSee('picture, label or link');
+})->with(['tiles' => ['features', true], 'quotes' => ['proof', true], 'heading' => ['hero', false]]);

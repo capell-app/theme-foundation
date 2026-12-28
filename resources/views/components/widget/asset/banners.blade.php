@@ -56,7 +56,7 @@
                     <div
                         @class([
                         'swiper-slide widget-banner-item relative flex min-h-[20rem] w-full shrink-0 basis-full items-center justify-center',
-                        'bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-50' => ! $hasImage,
+                        'bg-[var(--foundation-page-bg)] text-[var(--foundation-heading-fg)]' => ! $hasImage,
                         'swiper-slide-active' => $loop->first,
                     ])
                     >
@@ -90,7 +90,7 @@
                                         @class([
                                         'font-heading text-2xl font-bold md:text-4xl',
                                         'text-white' => $hasImage,
-                                        'text-gray-900 dark:text-gray-50' => ! $hasImage,
+                                        'text-[var(--foundation-heading-fg)]' => ! $hasImage,
                                     ])
                                     >
                                         @if (filled($safeBannerUrl))
@@ -111,7 +111,7 @@
                                         @class([
                                         'max-w-2xl text-lg md:text-2xl',
                                         'text-white' => $hasImage,
-                                        'text-gray-700 dark:text-gray-200' => ! $hasImage,
+                                        'text-[var(--foundation-body-fg)]' => ! $hasImage,
                                     ])
                                     >
                                         {!! $bannerItem->safeContentHtml() !!}

@@ -16,16 +16,16 @@ final class ThemeFormEmbed extends Component
     public function __construct(
         int|string|null $handle = null,
         string $instanceId = 'theme-form',
-        string $fallbackMessage = '',
-        string $fallbackLabel = '',
-        string $fallbackUrl = '',
+        ?string $fallbackMessage = null,
+        ?string $fallbackLabel = null,
+        ?string $fallbackUrl = null,
     ) {
         $this->formEmbed = ResolveThemeFormEmbedDataAction::run(
             handle: $handle,
             instanceId: $instanceId,
-            fallbackMessage: $fallbackMessage,
-            fallbackLabel: $fallbackLabel,
-            fallbackUrl: $fallbackUrl,
+            fallbackMessage: (string) $fallbackMessage,
+            fallbackLabel: (string) $fallbackLabel,
+            fallbackUrl: (string) $fallbackUrl,
         );
     }
 

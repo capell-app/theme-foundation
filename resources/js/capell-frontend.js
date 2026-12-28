@@ -6,6 +6,16 @@ const optionalFrontendModules = [
         load: () => import('./widgets/widget/auth-menu-refresh'),
     },
     {
+        key: 'disclosure-menu',
+        selector: '[data-disclosure-menu]',
+        load: () => import('./widgets/widget/disclosure-menu'),
+    },
+    {
+        key: 'opening-hours',
+        selector: '[data-opening-hours]',
+        load: () => import('./widgets/widget/opening-hours'),
+    },
+    {
         key: 'lightbox',
         selector: '[data-lightbox], .lightbox, [x-data="lightbox"]',
         load: () => import('./utilities/lightbox'),
@@ -88,21 +98,8 @@ const loadOptionalModules = (root = document) => {
     })
 }
 
-const inactiveFaqTabClasses = [
-    'border',
-    'border-stone-200',
-    'bg-white',
-    'text-gray-600',
-]
-
 const setFaqTabState = (tab, isActive) => {
-    tab.classList.toggle('bg-stone-800', isActive)
-    tab.classList.toggle('text-white', isActive)
-    tab.classList.toggle('border-transparent', isActive)
-
-    inactiveFaqTabClasses.forEach((className) => {
-        tab.classList.toggle(className, !isActive)
-    })
+    tab.setAttribute('aria-pressed', String(isActive))
 }
 
 const filterFaqCategory = (button) => {
@@ -141,7 +138,11 @@ const updatePricingPlan = (plan, billing) => {
     )
 
     if (periodWidget && price !== 'Custom') {
-        periodWidget.textContent = billing === 'annual' ? '/year' : '/month'
+        // The page carries both words in its own language. A site's own copy of the view may be older and carry none.
+        const { periodAnnual = '/year', periodMonthly = '/month' } =
+            plan.closest('.pricing-grid')?.dataset ?? {}
+        periodWidget.textContent =
+            billing === 'annual' ? periodAnnual : periodMonthly
     }
 }
 
@@ -167,8 +168,6 @@ const updateCarouselDots = (carousel, activeIndex) => {
         const isActive = index === activeIndex
 
         dot.classList.toggle('is-active', isActive)
-        dot.classList.toggle('bg-stone-900', isActive)
-        dot.classList.toggle('bg-stone-300', !isActive)
     })
 }
 
@@ -245,8 +244,33 @@ const moveSpotlightTabFocus = (tab, direction) => {
     activateSpotlightTab(nextTab)
 }
 
+const initialisedThemeCarousels = new WeakSet()
+
 const themeCarouselScrollStep = (track) =>
     Math.max(230, Math.floor(track.clientWidth * 0.82))
+
+// Only a title that is cut off needs to unfold on hover and keyboard focus.
+const markThemeCarouselTitles = (track) => {
+    track.querySelectorAll('[data-carousel-title]').forEach((title) => {
+        title
+            .closest('li')
+            ?.toggleAttribute(
+                'data-title-fits',
+                title.scrollWidth <= title.clientWidth,
+            )
+    })
+}
+
+// Escape folds an open title away until the pointer or focus moves on.
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        document
+            .querySelectorAll('[data-carousel-fixed-controls]')
+            .forEach((carousel) =>
+                carousel.setAttribute('data-titles-dismissed', ''),
+            )
+    }
+})
 
 const updateThemeCarouselButtons = (carousel) => {
     const track = carousel.querySelector('[data-carousel-track]')
@@ -257,19 +281,43 @@ const updateThemeCarouselButtons = (carousel) => {
         return
     }
 
+    // A right-to-left track counts its scroll position down from zero.
+    const position = Math.abs(track.scrollLeft)
     const canScroll = track.scrollWidth > track.clientWidth + 1
+    const atStart = !canScroll || position <= 2
+    const atEnd =
+        !canScroll || position >= track.scrollWidth - track.clientWidth - 2
 
-    prev.classList.toggle('hidden', !canScroll || track.scrollLeft <= 2)
-    next.classList.toggle(
-        'hidden',
-        !canScroll ||
-            track.scrollLeft >= track.scrollWidth - track.clientWidth - 2,
-    )
+    // Buttons that stay in place keep keyboard focus at either end of the list.
+    if (carousel.hasAttribute('data-carousel-fixed-controls')) {
+        carousel.dataset.carouselScrollable = canScroll ? 'true' : 'false'
+        prev.setAttribute('aria-disabled', atStart ? 'true' : 'false')
+        next.setAttribute('aria-disabled', atEnd ? 'true' : 'false')
+        markThemeCarouselTitles(track)
+
+        return
+    }
+
+    prev.classList.toggle('hidden', atStart)
+    next.classList.toggle('hidden', atEnd)
+}
+
+const scrollThemeCarousel = (track, direction) => {
+    const towardsEnd = getComputedStyle(track).direction === 'rtl' ? -1 : 1
+    const reducedMotion =
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+    track.scrollBy({
+        left: direction * towardsEnd * themeCarouselScrollStep(track),
+        behavior: reducedMotion ? 'auto' : 'smooth',
+    })
 }
 
 const initThemeCarousels = (root = document) => {
     root.querySelectorAll('[data-carousel]').forEach((carousel) => {
-        if (carousel.dataset.themeCarouselInitialized === 'true') {
+        // Kept outside the markup: a page restored from Livewire's navigation
+        // history brings its attributes back, but not its listeners.
+        if (initialisedThemeCarousels.has(carousel)) {
             updateThemeCarouselButtons(carousel)
 
             return
@@ -283,18 +331,8 @@ const initThemeCarousels = (root = document) => {
             return
         }
 
-        prev.addEventListener('click', () =>
-            track.scrollBy({
-                left: -themeCarouselScrollStep(track),
-                behavior: 'smooth',
-            }),
-        )
-        next.addEventListener('click', () =>
-            track.scrollBy({
-                left: themeCarouselScrollStep(track),
-                behavior: 'smooth',
-            }),
-        )
+        prev.addEventListener('click', () => scrollThemeCarousel(track, -1))
+        next.addEventListener('click', () => scrollThemeCarousel(track, 1))
         track.addEventListener(
             'scroll',
             () => updateThemeCarouselButtons(carousel),
@@ -304,7 +342,13 @@ const initThemeCarousels = (root = document) => {
             updateThemeCarouselButtons(carousel),
         )
 
-        carousel.dataset.themeCarouselInitialized = 'true'
+        ;['focusin', 'pointerover'].forEach((type) =>
+            carousel.addEventListener(type, () =>
+                carousel.removeAttribute('data-titles-dismissed'),
+            ),
+        )
+
+        initialisedThemeCarousels.add(carousel)
         updateThemeCarouselButtons(carousel)
     })
 }

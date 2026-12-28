@@ -1,5 +1,16 @@
+@props([
+    'menuItemClass' => 'capell-product-nav-item nav-item font-heading group cursor-pointer',
+    {{-- A child theme draws this same header under its own class, so only the look is its own. --}}
+    'shellClass' => null,
+    {{-- For a child theme whose header is dark in light mode too, whatever colours the owner chose. --}}
+    'shellIsDark' => false,
+])
+
 @php
+    use Capell\FoundationTheme\Actions\ResolveFoundationThemeTokensAction;
     use Capell\FoundationTheme\Actions\ResolveSafeCssColorTokenAction;
+    use Capell\FoundationTheme\Data\FoundationThemeTokensData;
+    use Capell\FoundationTheme\Support\SiteLogos;
     use Capell\Frontend\Actions\GetLayoutContainerWidthAction;
     use Capell\Frontend\Enums\RenderHookLocation;
     use Capell\Frontend\Facades\Frontend;
@@ -41,11 +52,13 @@
     $headerDarkColor = $resolveOptionalHeaderColor($theme->getMeta('header_dark_color'));
     $headerDarkBackgroundColor = $resolveOptionalHeaderColor($theme->getMeta('header_dark_background_color'));
     $mainDarkBackgroundColor = $resolveOptionalHeaderColor($theme->getMeta('main_dark_background_color'));
-@endphp
 
-@props([
-    'menuItemClass' => 'capell-product-nav-item nav-item font-heading group cursor-pointer',
-])
+    $headerTokens = Frontend::getFrontendData('foundation.theme.tokens');
+    $headerTokens = $headerTokens instanceof FoundationThemeTokensData ? $headerTokens : ResolveFoundationThemeTokensAction::run();
+    $logos = filled($shellClass)
+        ? SiteLogos::onThemePaper($site, (bool) $shellIsDark)
+        : SiteLogos::on($site, $headerBackgroundColor ?? $headerTokens->headerBackground, $headerDarkBackgroundColor ?? $headerTokens->darkHeaderBackground);
+@endphp
 
 <style>
     :root {
@@ -63,9 +76,16 @@
         --border-header: {{ $headerDarkBorderColor ? $resolveHeaderColor($headerDarkBorderColor, 'transparent') : 'transparent' }};
     }
 
+    /* The drop-downs follow the light or dark colours their links are drawn in. */
+    #header #main-menu [role='menu'] {
+        background: var(--foundation-surface-bg);
+    }
+
     #header.has-hero:not(.header-sticky):has(.fixed, .sticky) {
         --header-bg-opacity: 0.8;
     }
+
+    {!! SiteLogos::plateRules() !!}
 </style>
 
 {!! app(RenderHookRegistry::class)->renderAll(RenderHookLocation::HeaderBefore) !!}
@@ -122,6 +142,7 @@
             })"
     @endif
     @class([
+        $shellClass . ' theme-site-chrome' => filled($shellClass),
         'site-header',
         'capell-product-header transition-padding top-0 inset-x-0 z-50 flex min-h-[var(--header-height)] w-full text-[var(--color-header)] transition-transform duration-300 ease-in-out motion-reduce:transition-none xl:h-auto',
         'border-b border-[var(--border-header)]' => $headerBorderColor,
@@ -141,7 +162,7 @@
 >
     <div
         @class([
-        'capell-product-header__inner relative isolate w-full max-xl:px-0',
+        'capell-product-header__inner relative isolate w-full',
         $containerWidth->getContainerClass(),
     ])
     >
@@ -156,24 +177,17 @@
                 <a
                     href="{{ $site->siteDomain->url }}"
                     {{-- Only an image logo needs a label: a text logo is the link's name already. --}}
-                    @if ($site->logo || $site->logoInverted) aria-label="{{ __('capell-frontend::generic.home') }}" @endif
+                    @if ($logos !== []) aria-label="{{ __('capell-frontend::generic.home') }}" @endif
                     @if ($usesWireNavigate) @wireNavigate @endif
-                    class="capell-product-header__brand-link text-brand hover:text-primary focus:text-primary"
+                    class="capell-product-header__brand-link hover:text-primary focus:text-primary"
                 >
-                    @if ($site->logo || $site->logoInverted)
-                        @if ($site->logoInverted)
+                    @if ($logos !== [])
+                        @foreach ($logos as $logo)
                             <x-capell::logo
-                                :media="$site->logoInverted"
-                                :class="'header-logo h-10 max-h-10 w-auto' . ($site->logo ? ' hidden dark:block' : '')"
+                                :media="$logo['media']"
+                                :class="trim('header-logo h-10 max-h-10 w-auto ' . $logo['class'])"
                             />
-                        @endif
-
-                        @if ($site->logo)
-                            <x-capell::logo
-                                :media="$site->logo"
-                                :class="'header-logo h-10 max-h-10 w-auto' . ($site->logoInverted ? ' dark:hidden' : '')"
-                            />
-                        @endif
+                        @endforeach
                     @else
                         <span
                             class="capell-product-header__logo-text header-logo-text"

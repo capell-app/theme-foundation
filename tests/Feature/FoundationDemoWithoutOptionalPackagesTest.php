@@ -20,6 +20,22 @@ function foundationDemoWithoutPackages(string ...$absent): void
         ->andReturnUsing(static fn (string $name): bool => ! in_array($name, $absent, true) && $registry->isPackageAvailable($name));
 }
 
+/** @return list<string> the links within the page whose place is not on it */
+function foundationDemoLinksToNowhere(RenderedDocument $document): array
+{
+    $nowhere = [];
+
+    foreach ($document->elements('//a[starts-with(@href, "#") and string-length(@href) > 1]') as $link) {
+        $place = substr($link->getAttribute('href'), 1);
+
+        if ($document->elements('//*[@id="' . $place . '"]') === []) {
+            $nowhere[] = $place;
+        }
+    }
+
+    return $nowhere;
+}
+
 afterEach(function (): void {
     CapellCore::clearPackages();
 });
@@ -36,7 +52,8 @@ it('seeds every Foundation demo page without a search section or search link whe
         ->and($document->elements('//a[contains(@href, "#search")]'))->toBeEmpty()
         ->and($html)->not->toContain('No field notes match that search')
         ->and($document->elements('//main//h1[normalize-space(.) != ""]'))->toHaveCount(1)
-        ->and($document->elements('//section[contains(@class, "theme-cta")]'))->not->toBeEmpty();
+        ->and($document->elements('//main//section'))->not->toBeEmpty()
+        ->and(foundationDemoLinksToNowhere($document))->toBe([]);
 
     $layout = Page::query()->where('meta->theme_demo->surface', $surface)->sole()->layout;
     expect($layout)->toBeInstanceOf(Layout::class)
@@ -51,20 +68,20 @@ it('seeds every Foundation demo page without a search section or search link whe
     'call to action' => ['cta', 200],
 ]);
 
-it('keeps the field notes listing on the homepage and directory when Search is not installed', function (string $surface): void {
+it('keeps the lists on the homepage and directory when Search is not installed', function (string $surface): void {
     foundationDemoWithoutPackages('capell-app/search');
 
     [$pageUrl] = layoutNativeThemeCreatePage('default', 'Lean Listing', $surface);
     $document = new RenderedDocument((string) $this->get($pageUrl->full_url)->assertOk()->getContent());
 
     expect($document->elements('//section[contains(@class, "theme-content-listing")]'))->not->toBeEmpty()
-        ->and($document->elements('//a[@href="#content-listing"]'))->not->toBeEmpty();
+        ->and($document->elements('//section[contains(@class, "theme-content-listing")]//h3[normalize-space(.) != ""]'))->not->toBeEmpty();
 })->with(['homepage', 'directory']);
 
-it('seeds the search section and its links when Search is installed', function (): void {
+it('seeds the search section when Search is installed', function (): void {
     [$pageUrl] = layoutNativeThemeCreatePage('default', 'Full Foundation', 'directory');
     $document = new RenderedDocument((string) $this->get($pageUrl->full_url)->assertOk()->getContent());
 
     expect($document->elements('//section[contains(@class, "theme-search")]//form[@role="search"]'))->toHaveCount(1)
-        ->and($document->elements('//a[@href="#search"]'))->not->toBeEmpty();
+        ->and(foundationDemoLinksToNowhere($document))->toBe([]);
 });

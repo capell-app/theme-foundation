@@ -9,6 +9,8 @@ use Capell\Core\Events\PackageUninstalled;
 use Capell\Core\Facades\CapellCore;
 use Capell\FoundationTheme\Listeners\RunTailwindAssetsOnPackageChange;
 use Capell\FoundationTheme\Providers\FoundationThemeServiceProvider;
+use Capell\FoundationTheme\Support\Assets\PackagedThemeStylesheet;
+use Capell\FoundationTheme\Support\Demo\SelfHostedDemoMedia;
 use Capell\FoundationTheme\Support\Tailwind\TailwindAssetsGenerator;
 use Capell\Tests\Support\OwnedTestbenchSkeleton;
 use Illuminate\Console\Application as ConsoleApplication;
@@ -82,6 +84,32 @@ describe('package change without a writable source tree', function (): void {
         $this->log->shouldNotHaveReceived('notice');
     })->with(['installed' => [true], 'uninstalled' => [false]]);
 
+    it('puts the pictures of the themes where the Themes screen looks for them', function (): void {
+        app()->instance('env', 'production');
+        $publicPath = public_path();
+        app()->usePublicPath($this->root . '/public');
+
+        try {
+            foundationTailwindPackageChange(true);
+
+            expect($this->root . '/public/vendor/capell/themes/foundation.webp')->toBeFile()
+                ->and($this->root . '/public/vendor/capell/themes/blog.webp')->toBeFile();
+        } finally {
+            app()->usePublicPath($publicPath);
+        }
+    });
+
+    it('brings the photographs of the demo of a theme that is added after Foundation', function (): void {
+        app()->instance('env', 'production');
+        $photographs = public_path(SelfHostedDemoMedia::PUBLIC_PATH . '/first-screen');
+        $this->filesystem->deleteDirectory($photographs);
+
+        foundationTailwindPackageChange(true, 'capell-app/theme-blog');
+
+        expect($photographs . '/blog.webp')->toBeFile()
+            ->and($photographs . '/business.webp')->not->toBeFile();
+    });
+
     it('generates nothing for another package\'s change while Foundation Theme is disabled, and generates once re-enabled', function (bool $installed): void {
         app()->instance('env', 'testing');
 
@@ -129,6 +157,19 @@ describe('package change without a writable source tree', function (): void {
         expect($this->filesystem->exists($this->root . '/css/frontend.css'))->toBeFalse();
         $this->log->shouldHaveReceived('notice')->once()->with('Skipping Tailwind asset generation after a package change in production.');
     })->with(['installed' => [true], 'uninstalled' => [false]]);
+
+    it('publishes the ready-made theme stylesheets on production, where nothing is built', function (): void {
+        app()->instance('env', 'production');
+        $published = PackagedThemeStylesheet::publishes();
+        $this->filesystem->delete(array_values($published));
+
+        foundationTailwindPackageChange(true, 'capell-app/theme-business');
+
+        expect($published)->not->toBe([]);
+        foreach ($published as $packaged => $public) {
+            expect($this->filesystem->get($public))->toBe($this->filesystem->get($packaged));
+        }
+    });
 
     it('skips generation instead of failing when an output path is not writable', function (string $unwritable, string $reported, bool $installed): void {
         if (function_exists('posix_geteuid') && posix_geteuid() === 0) {

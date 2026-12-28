@@ -99,13 +99,13 @@ it('defines the Foundation Theme Studio parent contract', function (): void {
         ->and($definition->includedSections)->toContain('footer')
         ->and($presetKeys)->toBe(['default', 'newsprint', 'zine', 'gallery', 'terminal', 'edition', 'night-stage', 'studio', 'supper'])
         ->and($preset->values)->toMatchArray([
-            'primaryColor' => '#1c1917',
-            'accentColor' => '#44403c',
-            'neutralColor' => '#78716c',
-            'surfaceColor' => '#fafaf9',
-            'foregroundColor' => '#1c1917',
-            'headingFont' => 'inter',
-            'bodyFont' => 'inter',
+            'primaryColor' => '#241a2b',
+            'accentColor' => '#4a2157',
+            'neutralColor' => '#54495d',
+            'surfaceColor' => '#ffffff',
+            'foregroundColor' => '#241a2b',
+            'headingFont' => 'schibsted-grotesk',
+            'bodyFont' => 'source-sans',
             'radius' => 'md',
             'cardStyle' => 'hairline',
         ])
@@ -156,18 +156,15 @@ it('declares committed marketplace screenshots', function (): void {
         })
         ->values();
 
-    expect($paths)->toHaveCount(8)
-        ->and($paths->filter(fn (string $path): bool => str_starts_with($path, 'docs/screenshots/') && str_ends_with($path, '.webp')))->toHaveCount(7)
-        ->and($paths->filter(fn (string $path): bool => str_starts_with($path, 'docs/assets/marketplace/') && str_ends_with($path, '.svg')))->toHaveCount(0)
-        ->and($paths)->toContain(
-            'docs/screenshots/foundation-chrome-homepage.webp',
-            'docs/screenshots/foundation-directory.webp',
-            'docs/screenshots/foundation-detail.webp',
-            'docs/screenshots/foundation-contact.webp',
-            'docs/screenshots/foundation-empty.webp',
-            'docs/screenshots/foundation-not-found.webp',
-            'docs/screenshots/foundation-cta.webp',
-        );
+    // The home page of the sample leads; the page with the test logo is proof for maintainers and stays off the listing.
+    expect($paths->all())->toBe([
+        'docs/screenshots/foundation-homepage.webp',
+        'docs/screenshots/foundation-directory.webp',
+        'docs/screenshots/foundation-detail.webp',
+        'docs/screenshots/foundation-contact.webp',
+        'docs/screenshots/foundation-empty.webp',
+        'docs/screenshots/foundation-cta.webp',
+    ]);
 
     foreach ($paths as $path) {
         expect(is_file(dirname(__DIR__, 2) . '/' . $path))->toBeTrue();

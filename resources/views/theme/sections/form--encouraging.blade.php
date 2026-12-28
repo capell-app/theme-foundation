@@ -22,19 +22,7 @@
     data-form-encouraging
 >
     <div class="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:py-16">
-        <div class="mb-8">
-            <p class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]">
-                {{ __('capell-theme-foundation::generic.form') }}
-            </p>
-            <h2
-                class="text-3xl leading-tight font-(family-name:--theme-heading-font) font-semibold text-[var(--foundation-heading-fg)] sm:text-4xl"
-            >
-                {{ $section->heading ?? __('capell-theme-foundation::generic.form') }}
-            </h2>
-            @if (! empty($section->summary))
-                <p class="mt-3 max-w-2xl text-sm leading-7 text-[var(--foundation-muted-fg)] sm:text-base">{{ $section->summary }}</p>
-            @endif
-        </div>
+        @include('capell-theme-foundation::theme.sections.partials.form-head', ['section' => $section, 'formHandle' => $formHandle])
 
         @if (is_int($formHandle) || (is_string($formHandle) && $formHandle !== ''))
             <x-capell::form-embed

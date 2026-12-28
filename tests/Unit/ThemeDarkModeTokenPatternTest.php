@@ -6,7 +6,7 @@ test('dark-mode themes pin readable tokens inside the dark media query', functio
     $packagesPath = dirname(__DIR__, 3);
 
     $expectations = [
-        'theme-blog/resources/css/theme-blog.css' => ['--eser-ink: oklch(90% 0.015 85);', '--eser-paper: oklch(16% 0.012 265);'],
+        'theme-blog/resources/css/theme-blog.css' => ['--eser-ink: #eef1ee;', '--eser-paper: #131a21;'],
     ];
 
     foreach ($expectations as $relativePath => $tokens) {

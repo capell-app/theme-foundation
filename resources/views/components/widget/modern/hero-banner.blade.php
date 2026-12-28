@@ -71,7 +71,11 @@
                 @endif
 
                 @if ($content)
-                    <p class="ap-hero__copy capell-showcase__copy">{{ html_entity_decode(strip_tags((string) $content), ENT_QUOTES | ENT_HTML5) }}</p>
+                    <x-capell-theme-foundation::widget.intro
+                        class="ap-hero__copy capell-showcase__copy"
+                        :content="$content"
+                        :$widget
+                    />
                 @endif
 
                 @if (($primaryButtonText && $safePrimaryButtonUrl) || ($secondaryButtonText && $safeSecondaryButtonUrl))
@@ -99,80 +103,62 @@
                 @endif
             </div>
 
-            <div
-                class="ap-hero__product"
-                aria-hidden="true"
-            >
-                <div class="ap-hero__panel">
-                    <div class="ap-hero__panel-header">
-                        <span class="ap-hero__panel-title">
-                            {{ __('capell-theme-foundation::generic.hero_panel_title') }}
-                        </span>
-                        <span class="ap-hero__panel-dots">
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                        </span>
-                    </div>
+            @if ($heroItems->isNotEmpty())
+                <div
+                    class="ap-hero__product"
+                    aria-hidden="true"
+                >
+                    <div class="ap-hero__panel">
+                        <div class="ap-hero__panel-header">
+                            <span class="ap-hero__panel-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </span>
+                        </div>
 
-                    <div class="ap-hero__panel-body">
-                        @forelse ($heroItems as $heroItem)
-                            @php
-                                $icon = $heroItem->icon ?? 'heroicon-o-squares-2x2';
-                                $status = $heroItem->status ?? __('capell-theme-foundation::generic.hero_item_status_ready');
-                                $caption = $heroItem->caption ?? $heroItem->title;
-                                $isBlue = $loop->even;
-                            @endphp
+                        <div class="ap-hero__panel-body">
+                            @foreach ($heroItems as $heroItem)
+                                @php
+                                    $icon = $heroItem->icon ?? 'heroicon-o-squares-2x2';
+                                    $status = $heroItem->status;
+                                    $caption = $heroItem->caption ?? $heroItem->title;
+                                    $isBlue = $loop->even;
+                                @endphp
 
-                            <div class="ap-hero__rail">
-                                <span class="ap-hero__rail-icon">
-                                    @if (str_starts_with((string) $icon, 'heroicon-'))
-                                        @svg($icon, 'h-5 w-5')
-                                    @else
-                                        <span>{{ $icon }}</span>
+                                <div class="ap-hero__rail">
+                                    <span class="ap-hero__rail-icon">
+                                        @if (str_starts_with((string) $icon, 'heroicon-'))
+                                            @svg($icon, 'h-5 w-5')
+                                        @else
+                                            <span>{{ $icon }}</span>
+                                        @endif
+                                    </span>
+                                    <span>
+                                        <span class="ap-hero__rail-title">
+                                            {{ $caption }}
+                                        </span>
+                                        <span class="ap-hero__rail-copy">
+                                            {{ strip_tags((string) $heroItem->content) }}
+                                        </span>
+                                    </span>
+                                    @if (filled($status))
+                                        <span
+                                            @class([
+                                            'ap-hero__rail-status',
+                                            'ap-hero__rail-status--blue' => $isBlue,
+                                            'ap-hero__rail-status--green' => ! $isBlue,
+                                        ])
+                                        >
+                                            {{ $status }}
+                                        </span>
                                     @endif
-                                </span>
-                                <span>
-                                    <span class="ap-hero__rail-title">
-                                        {{ $caption }}
-                                    </span>
-                                    <span class="ap-hero__rail-copy">
-                                        {{ strip_tags((string) $heroItem->content) }}
-                                    </span>
-                                </span>
-                                <span
-                                    @class([
-                                    'ap-hero__rail-status',
-                                    'ap-hero__rail-status--blue' => $isBlue,
-                                    'ap-hero__rail-status--green' => ! $isBlue,
-                                ])
-                                >
-                                    {{ $status }}
-                                </span>
-                            </div>
-                        @empty
-                            <div class="ap-hero__rail">
-                                <span class="ap-hero__rail-icon">
-                                    @svg('heroicon-o-circle-stack', 'h-5 w-5')
-                                </span>
-                                <span>
-                                    <span class="ap-hero__rail-title">
-                                        {{ __('capell-theme-foundation::generic.hero_empty_title') }}
-                                    </span>
-                                    <span class="ap-hero__rail-copy">
-                                        {{ __('capell-theme-foundation::generic.hero_empty_copy') }}
-                                    </span>
-                                </span>
-                                <span
-                                    class="ap-hero__rail-status ap-hero__rail-status--blue"
-                                >
-                                    {{ __('capell-theme-foundation::generic.hero_empty_status') }}
-                                </span>
-                            </div>
-                        @endforelse
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
-            </div>
+            @endif
         </div>
     </section>
 </x-capell-theme-foundation::widget.wrapper>

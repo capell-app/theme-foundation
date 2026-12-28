@@ -2,11 +2,11 @@
 
 <!-- prettier-ignore-start -->
 
-A documentation site or a general publishing site gets a warm off-white page with near-black text, near-black buttons and Schibsted Grotesk headings. The header stays in view as visitors scroll, and the footer shows your menu, or your latest pages if you have no menu.
+A documentation site or a general publishing site gets a white page with dark aubergine text, purple buttons, bands of peach and Schibsted Grotesk headings. The header stays in view as visitors scroll, and the footer shows your menu, or your latest pages if you have no menu.
 
 This is the plain starting theme that other Capell themes build on, and they bring it with them when you install them. Pages are put together from ready-made sections. One is a hero, the large opening area at the top, and another is a call to action, which asks visitors to do something. Others cover features, content lists and search results. A form section is there too, and it needs the Form Builder package. You set an accent colour, heading font, corner radius and spacing, as well as colours, on the theme's settings page.
 
-The dark version is a warm near-black page with light buttons. It appears when a visitor presses the dark button in the header, and not from the device's own dark setting. The browser remembers the choice for later visits.
+The dark version is a near-black page with peach buttons. It appears when a visitor presses the dark button in the header, and not from the device's own dark setting. The browser remembers the choice for later visits.
 
 ## What this theme gives you
 
@@ -46,7 +46,7 @@ Foundation Theme owns the stable child theme override surface for Capell themes.
 
 Stable contract points:
 
-- Theme Studio sections: `navigation`, `hero`, `features`, `proof`, `content-listing`, `search`, `pagination`, `form`, `contact-split`, `cta`, `footer`.
+- Theme Studio sections: `navigation`, `hero`, `features`, `proof`, `content-listing`, `search`, `pagination`, `form`, `contact-split`, `opening-hours`, `cta`, `footer`.
 - Shared views: `capell::theme.page`, `capell::layout.area`, `capell::media.svg`.
 - Runtime tokens: `--foundation-page-bg`, `--foundation-section-spacing`, `--foundation-widget-gap`.
 - Layout Builder chrome areas: `header`.
@@ -56,7 +56,7 @@ Stable contract points:
 
 Use private theme Preview for existing content. Ask a developer to follow [safe demo setup](../../theme-foundation/docs/demo-setup.md) in a disposable local site when you want fictional sample pages instead.
 
-A scoped demo run writes sample pages, widgets and demo layouts, including on repeats, and can adopt the site recovery page. An unscoped run refuses existing sites; a scoped run preserves site configuration unless the developer deliberately chooses the documented overwrite option. Review the target, languages and domains together before setup.
+A scoped demo run writes sample pages, sections and demo layouts for that site, and can fill the site recovery page while it still has its first text. A repeat refreshes what nobody has changed and leaves everything else alone. An unscoped run refuses existing sites; a scoped run preserves site configuration unless the developer deliberately chooses the documented overwrite option. Review the target, languages and domains together before setup.
 
 ## Performance controls
 

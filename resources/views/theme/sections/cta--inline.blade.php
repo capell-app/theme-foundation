@@ -15,7 +15,7 @@
             </h2>
 
             @if ($section->summary)
-                <p class="mt-1 text-sm leading-6 text-[var(--foundation-muted-fg)]">{{ $section->summary }}</p>
+                <p class="mt-1 text-base leading-7 text-[var(--foundation-muted-fg)]">{{ $section->summary }}</p>
             @endif
         </div>
 

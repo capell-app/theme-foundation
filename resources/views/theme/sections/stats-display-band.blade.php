@@ -39,8 +39,6 @@
                     />
                 @endforeach
             </div>
-        @else
-            <p class="text-center text-white/80">{{ __('capell-theme-foundation::generic.empty_stats') }}</p>
         @endif
     </div>
 </section>

@@ -22,9 +22,9 @@ use Illuminate\Console\Command;
 class ThemeCatalogueReportCommand extends Command
 {
     /**
-     * Per-theme CSS line budget — kept in step with ThemeCssIsolationTest.
+     * The most lines a theme's stylesheet may have. ThemeCssIsolationTest reads this number.
      */
-    private const int CSS_LINE_BUDGET = 2100;
+    public const int CSS_LINE_BUDGET = 2750;
 
     protected $signature = 'capell:theme-catalogue-report {--write : Write the scoreboard to docs/theme-catalogue-report.md instead of printing it}';
 

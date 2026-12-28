@@ -15,8 +15,9 @@ trait RegistersOptionalThemeSectionAvailability
      */
     protected function registerOptionalThemeSectionAvailability(string $viewName, array $packageBySection): void
     {
+        // Pages draw a widget as an anonymous component, whose view name carries a leading dot.
         ViewFacade::composer(
-            $viewName,
+            [$viewName, str_replace('::', '::.', $viewName)],
             static function (View $view) use ($packageBySection): void {
                 $widget = $view->getData()['widget'] ?? null;
                 $section = is_object($widget) && method_exists($widget, 'getAttribute')

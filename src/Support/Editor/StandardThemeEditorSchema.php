@@ -15,7 +15,7 @@ namespace Capell\FoundationTheme\Support\Editor;
  * the same array into twenty providers) keeps the fleet consistent; a theme
  * with identity-specific controls calls withExtraTokens() to add its own.
  *
- * The default token set is exactly the six that ThemeTokenConsumptionTest
+ * The default token set is exactly the six that ThemeEditorSchemaConsumptionTest
  * proves every theme consumes, so a theme adopting this schema stays within
  * the token-consumption contract by construction. Themes can opt into extra
  * controls with withExtraTokens().
@@ -93,16 +93,24 @@ final class StandardThemeEditorSchema
      * extra token must be consumed by that theme's own CSS, or the
      * editor-schema consumption guard will fail.
      *
+     * A theme names in $without the shared controls that change nothing in it,
+     * so that nobody is offered a choice without effect.
+     *
      * @param  array<string, list<string>>  $groups
      * @param  array<string, array{options: list<string>}>  $tokens
+     * @param  list<string>  $without
      * @return array{groups: array<string, list<string>>, tokens: array<string, array{options: list<string>}>}
      */
-    public static function withExtraTokens(array $groups, array $tokens): array
+    public static function withExtraTokens(array $groups, array $tokens, array $without = []): array
     {
         $schema = self::definition();
 
         $schema['groups'] = [...$schema['groups'], ...$groups];
-        $schema['tokens'] = [...$schema['tokens'], ...$tokens];
+        $schema['tokens'] = [...array_diff_key($schema['tokens'], array_flip($without)), ...$tokens];
+        $schema['groups'] = array_filter(array_map(
+            static fn (array $group): array => array_values(array_diff($group, $without)),
+            $schema['groups'],
+        ));
 
         return $schema;
     }

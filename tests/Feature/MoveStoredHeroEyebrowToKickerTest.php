@@ -5,9 +5,12 @@ declare(strict_types=1);
 use Capell\Core\Data\UpgradeContext;
 use Capell\Core\Models\Page;
 use Capell\Core\Models\Site;
+use Capell\Core\Support\Database\RuntimeSchemaState;
+use Capell\Core\Support\TableName;
 use Capell\FoundationTheme\Actions\MoveStoredHeroEyebrowToKickerAction;
 use Capell\FoundationTheme\Support\Upgrade\MoveHeroEyebrowToKickerUpgradeStep;
 use Capell\LayoutBuilder\Models\Widget;
+use Illuminate\Support\Facades\Schema;
 
 /*
  * Bug caught: the Platform hero stopped reading the `eyebrow` field, so a label an owner saved there vanished from the page.
@@ -64,4 +67,21 @@ it('leaves the stored label alone on a dry run', function (): void {
     );
 
     expect($stored->refresh()->meta)->toBe(['type' => 'hero', 'eyebrow' => 'Owner label']);
+});
+
+/*
+ * Bug caught: an upgrade asks each step whether it has work before the new tables are made, and this one read a table that was not there yet.
+ */
+it('has nothing to do while the widgets table is still to be made', function (): void {
+    Schema::rename(TableName::resolve('widgets'), 'widgets_still_to_come');
+    resolve(RuntimeSchemaState::class)->flush();
+
+    try {
+        expect(resolve(MoveHeroEyebrowToKickerUpgradeStep::class)->shouldRun(
+            new UpgradeContext(composerVersions: [], ledgerVersions: [], appliedStepIds: []),
+        ))->toBeFalse();
+    } finally {
+        Schema::rename('widgets_still_to_come', TableName::resolve('widgets'));
+        resolve(RuntimeSchemaState::class)->flush();
+    }
 });

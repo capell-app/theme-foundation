@@ -124,7 +124,7 @@
         @if ($hasNeighborLinks)
             <div class="clear-both">
                 <nav
-                    class="neighbor-links mt-10 flex divide-y divide-gray-100 border-t border-gray-100 pt-6 md:divide-x md:divide-y-0"
+                    class="neighbor-links mt-10 flex divide-y divide-[var(--foundation-border)] border-t border-[var(--foundation-border)] pt-6 md:divide-x md:divide-y-0"
                     aria-label="{{ __('capell-theme-foundation::generic.page_navigation') }}"
                 >
                     @if ($previousPage)

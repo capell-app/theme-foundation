@@ -69,7 +69,12 @@ final class SelfHostedDemoMedia
     {
         $file = self::recordedFile(dirname(self::foundationDirectory()) . '/theme-' . $themeKey, 'first-screen/' . $themeKey);
 
-        return $file === null ? null : self::url('first-screen/' . $themeKey . '.webp');
+        if ($file === null) {
+            return null;
+        }
+
+        // Foundation's own folder is published as it is; the other themes' first screens go beside it, by theme.
+        return self::url($themeKey === 'foundation' ? basename($file) : 'first-screen/' . $themeKey . '.webp');
     }
 
     /**

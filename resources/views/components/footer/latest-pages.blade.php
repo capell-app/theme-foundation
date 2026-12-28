@@ -15,7 +15,7 @@
                 <li>
                     <a
                         href="{{ $linkedPage->url }}"
-                        class="focus:text-primary hover:text-primary widget text-sm leading-tight font-medium text-[var(--color-footer-link)]"
+                        class="focus:text-primary hover:text-primary block text-sm leading-tight font-medium text-[var(--color-footer-link)]"
                         wire:navigate
                     >
                         {{ $linkedPage->label }}

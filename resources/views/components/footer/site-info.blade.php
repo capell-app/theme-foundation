@@ -1,9 +1,16 @@
 @props([
     'site',
     'contactPage' => null,
+    {{-- The logos the footer chose for its own colours. --}}
+    'logos' => null,
 ])
 
 @php
+    use Capell\FoundationTheme\Support\BreakableAddress;
+    use Capell\FoundationTheme\Support\SiteLogos;
+    use Capell\Frontend\Facades\Frontend;
+
+    $logos ??= SiteLogos::on($site);
     $businessName = $site->getMeta('business_name');
     $email = $site->getMeta('email');
     $phone = $site->getMeta('phone');
@@ -17,22 +24,15 @@
 <div {{ $attributes->merge(['class' => 'footer-site-info space-y-4']) }}>
     <a
         href="{{ $site->siteDomain->url }}"
-        class="text-brand hover:text-primary focus:text-primary mb-3 inline-block"
+        class="hover:text-primary focus:text-primary mb-3 inline-block"
     >
-        @if ($site->logo || $site->logoInverted)
-            @if ($site->logoInverted)
+        @if ($logos !== [])
+            @foreach ($logos as $logo)
                 <x-capell::logo
-                    :media="$site->logoInverted"
-                    :class="'footer-logo max-h-14 max-w-56 object-contain object-top' . ($site->logo ? ' hidden dark:block' : '')"
+                    :media="$logo['media']"
+                    :class="trim('footer-logo max-h-14 max-w-56 object-contain object-top ' . $logo['class'])"
                 />
-            @endif
-
-            @if ($site->logo)
-                <x-capell::logo
-                    :media="$site->logo"
-                    :class="'footer-logo max-h-14 max-w-56 object-contain object-top' . ($site->logoInverted ? ' dark:hidden' : '')"
-                />
-            @endif
+            @endforeach
         @else
             <span class="footer-logo-text text-2xl leading-tight font-semibold">
                 {{ $siteTitle }}
@@ -58,7 +58,7 @@
                         href="mailto:{{ $email }}"
                         class="hover:text-primary focus:text-primary"
                     >
-                        {{ $email }}
+                        <span>{{ BreakableAddress::html($email) }}</span>
                     </a>
                 </div>
             @endif
@@ -89,11 +89,9 @@
     @endif
 
     @php
-        // Once the Socials package is installed, social links are placed
-        // explicitly through its widget, so the legacy site metadata must
-        // no longer render implicitly alongside it.
-        $socialsManagesProfiles = app()->bound('Capell\Socials\Contracts\SocialProfilesResolver');
-        $socialLinks = $socialsManagesProfiles ? null : $site->getMeta('social_links');
+        // An extension that keeps the social links, such as Socials, hands over the ones to show
+        // while it is on. An empty list means the owner shows none.
+        $socialLinks = Frontend::getFrontendData('site.social_links') ?? $site->getMeta('social_links');
     @endphp
 
     @if ($socialLinks)

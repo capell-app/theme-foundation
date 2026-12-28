@@ -8,6 +8,7 @@
     'pageSlot' => null,
 ])
 @php
+    use Capell\FoundationTheme\Support\Themes\ThemeChrome;
     use Capell\Frontend\Facades\Frontend;
 
     $theme ??= Frontend::theme();
@@ -20,6 +21,9 @@
     $header ??= array_key_exists('header', $layoutMeta) ? $layoutMeta['header'] : null;
     $footer ??= array_key_exists('footer', $layoutMeta) ? $layoutMeta['footer'] : null;
     $layoutNeighborLinks ??= null;
+    $themeChrome = app(ThemeChrome::class);
+    $headerFile = $themeChrome->header($themeMeta['header_file'] ?? null, $theme?->key);
+    $footerFile = $themeChrome->footer($themeMeta['footer_file'] ?? null, $theme?->key);
 @endphp
 
 <div
@@ -35,8 +39,8 @@
     @if ($header)
         {{ $header }}
     @elseif ($header === null && (! array_key_exists('header', $themeMeta) || $themeMeta['header'] !== false))
-        @if (! empty($themeMeta['header_file']))
-            <x-dynamic-component :component="$themeMeta['header_file']" />
+        @if ($headerFile !== null)
+            <x-dynamic-component :component="$headerFile" />
         @else
             <x-capell::header.index />
         @endif
@@ -57,10 +61,10 @@
     @if ($footer)
         {{ $footer }}
     @elseif ($footer !== false && (! array_key_exists('footer', $themeMeta) || $themeMeta['footer'] !== false))
-        @if (($themeMeta['footer_file'] ?? 'capell::footer') === 'capell::footer')
+        @if (($footerFile ?? 'capell::footer') === 'capell::footer')
             <x-capell::footer.index />
         @else
-            <x-dynamic-component :component="$themeMeta['footer_file']" />
+            <x-dynamic-component :component="$footerFile" />
         @endif
     @endif
 </div>

@@ -1,3 +1,4 @@
+{{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 @props([
     'assetRenderDataItems',
     'container',
@@ -19,19 +20,25 @@
         @if ($widget->translation)
             <div class="mx-auto mb-8 max-w-2xl text-center md:mb-10">
                 @if ($widget->translation->title)
-                    <h2 class="text-3xl font-bold text-gray-900 md:text-4xl">
+                    <h2
+                        class="text-3xl font-bold text-[var(--widget-ink)] md:text-4xl"
+                    >
                         {{ $widget->translation->title }}
                     </h2>
                 @endif
 
                 @if ($widget->translation->content)
-                    <p class="mt-3 text-lg text-gray-500">{{ strip_tags($widget->translation->content) }}</p>
+                    <x-capell-theme-foundation::widget.intro
+                        class="mt-3 text-lg text-[var(--widget-ink-soft)]"
+                        :content="$widget->translation->content"
+                        :$widget
+                    />
                 @endif
             </div>
         @endif
 
         <div class="mx-auto max-w-5xl space-y-8 md:space-y-10">
-            @forelse ($assetRenderDataItems as $assetRenderDataItem)
+            @foreach ($assetRenderDataItems as $assetRenderDataItem)
                 @php
                     $assetRenderData = $assetRenderDataItem['renderData'];
                     $isRight = $assetRenderData->position === 'right';
@@ -44,12 +51,12 @@
                 >
                     <div
                         @class([
-                        'flex min-h-40 items-center justify-center rounded-2xl bg-gray-50 p-6 md:min-h-48 md:p-8',
+                        'flex min-h-40 items-center justify-center rounded-2xl bg-[var(--foundation-muted-bg)] p-6 md:min-h-48 md:p-8',
                         'md:order-last' => $isRight,
                     ])
                     >
                         @if ($icon !== '')
-                            <span class="text-blue-700">
+                            <span class="text-[var(--widget-blue)]">
                                 @if (str_starts_with($icon, 'heroicon-'))
                                     @svg($icon, 'h-20 w-20')
                                 @else
@@ -73,23 +80,25 @@
                         </div>
 
                         @if ($assetRenderData->title)
-                            <h3 class="mb-3 text-2xl font-bold text-gray-900">
+                            <h3
+                                class="mb-3 text-2xl font-bold text-[var(--widget-ink)]"
+                            >
                                 {{ $assetRenderData->title }}
                             </h3>
                         @endif
 
                         @if ($assetRenderData->content)
-                            <p class="text-base leading-relaxed text-gray-600">
-                                {{ strip_tags($assetRenderData->content) }}
-                            </p>
+                            <div
+                                class="text-base leading-relaxed text-[var(--widget-ink-soft)]"
+                            >
+                                <x-capell-theme-foundation::widget.item-text
+                                    :item="$assetRenderData"
+                                />
+                            </div>
                         @endif
                     </div>
                 </div>
-            @empty
-                <div class="py-12 text-center">
-                    <p class="text-gray-500">{{ __('capell-theme-foundation::generic.empty_content_sections') }}</p>
-                </div>
-            @endforelse
+            @endforeach
         </div>
     </section>
 </x-capell-theme-foundation::widget.wrapper>

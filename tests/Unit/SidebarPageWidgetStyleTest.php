@@ -696,6 +696,30 @@ test('breadcrumbs render data does not lazy-load optional page and site relation
     }
 });
 
+test('breadcrumbs leave an article to the trail its own view draws', function (): void {
+    $language = Language::factory()->create();
+    $site = sidebarPageWidgetStyleSite($language);
+    $widget = new Widget(['key' => 'breadcrumbs', 'meta' => ['view_file' => 'capell-theme-foundation::components.widget.page.breadcrumbs']]);
+    $context = new FrontendContext(
+        site: $site,
+        language: $language,
+        page: Page::factory()->site($site)->create(),
+        layout: null,
+        theme: null,
+        params: [],
+        slug: null,
+    );
+    sidebarPageWidgetStyleBindContext($context);
+    $context->setFrontendData('foundation.page.ancestors', new Collection);
+    $render = fn (): mixed => new BreadcrumbsWidget(container: [], containerKey: 'main', widgetIndex: 0, loop: (object) ['index' => 0], widget: $widget)->render();
+
+    expect($render())->toBeInstanceOf(View::class);
+
+    $context->setFrontendData('blog.article.render_data', (object) []);
+
+    expect($render())->toBe('');
+});
+
 test('content page widget ignores contextless hydration when resolving next previous links', function (): void {
     sidebarPageWidgetStyleBindContext(new FrontendContext(
         site: null,

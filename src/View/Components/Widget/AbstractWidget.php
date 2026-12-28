@@ -89,7 +89,7 @@ abstract class AbstractWidget extends Component
         return [];
     }
 
-    private function frontendContextValue(string $method): mixed
+    protected function frontendContextValue(string $method): mixed
     {
         try {
             return match ($method) {

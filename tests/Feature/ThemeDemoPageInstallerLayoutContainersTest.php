@@ -21,6 +21,7 @@ use Capell\FoundationTheme\Tests\Fixtures\ThemeDemoPageInstallerUnknownWidgetMet
 use Capell\Frontend\Actions\RegenerateSiteErrorPagesAction;
 use Capell\LayoutBuilder\Actions\ResolveLayoutAreaContainersAction;
 use Capell\LayoutBuilder\Models\Widget;
+use Capell\LayoutBuilder\Support\Creator\WidgetCreator;
 use Capell\LayoutBuilder\Support\LayoutAreas\LayoutAreaRegistry;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -57,7 +58,8 @@ it('renders a local share image after demo installation and preserves authored i
     $images = $xpath->query('//meta[@property="og:image"]') ?: throw new RuntimeException('Invalid social image XPath.');
     expect($images)->toHaveCount(1);
 
-    $image = $page->image;
+    // Foundation shares the first screen without also opening the page's own text with it.
+    $image = $page->getFirstMedia(MediaCollectionEnum::SocialImage->value);
     $tag = $images->item(0);
     throw_unless($image instanceof Media && $tag instanceof DOMElement, RuntimeException::class, 'Expected the installed demo image and its share tag.');
     expect($tag->getAttribute('content'))->toBe($image->getAvailableFullUrl(['large', 'medium']))
@@ -65,10 +67,11 @@ it('renders a local share image after demo installation and preserves authored i
         ->and($image->disk)->toBe('public');
 
     ThemeDemoPageInstaller::run($data, 'default', 'Foundation', $provider);
-    $retained = $page->refresh()->image;
+    $retained = $page->refresh()->getFirstMedia(MediaCollectionEnum::SocialImage->value);
     throw_unless($retained instanceof Media, RuntimeException::class, 'Expected the retained demo image.');
     expect($retained->getKey())->toBe($image->getKey())
-        ->and($page->getMedia(MediaCollectionEnum::Image->value))->toHaveCount(1);
+        ->and($page->getMedia(MediaCollectionEnum::SocialImage->value))->toHaveCount(1)
+        ->and($page->getMedia(MediaCollectionEnum::Image->value))->toHaveCount(0);
 
     $authored = $page->addMedia(UploadedFile::fake()->image('authored-share.png'))
         ->toMediaCollection(MediaCollectionEnum::Image->value, 'public');
@@ -104,12 +107,6 @@ it('rolls back identity or legacy layout alignment when translation persistence 
     $page = Page::query()->sole();
     $layout = resolve(LayoutCreator::class)->create(LayoutEnum::Home);
     $name = $legacy ? 'Original' : 'Updated';
-    if ($legacy) {
-        $meta = $page->meta ?? [];
-        Arr::forget($meta, 'theme_demo.surface');
-        $page->update(['meta' => $meta]);
-    }
-
     $before = $page->refresh()->getAttributes();
     $translation = $page->translations()->firstOrFail();
     $translationBefore = $translation->getAttributes();
@@ -179,25 +176,20 @@ it('preserves the base mutable lookup when legacy pages have duplicate identitie
         ->and($updated->pageUrls()->whereNull('type')->firstOrFail()->url)->toBe('/new');
 });
 
-it('preserves the base layout repair when legacy identity metadata is missing', function (string $missingMarker): void {
-    $data = new ThemeDemoInstallData(['Legacy Missing Identity'], ['en'], 'https://legacy.test');
+it('leaves a page of an older demo, which has no record of what was written, as it is', function (string $missing): void {
+    $data = new ThemeDemoInstallData(['Older demo'], ['en'], 'https://legacy.test');
     $provider = new ThemeDemoPageInstallerIdentityFixtureProvider('Expected name');
     ThemeDemoPageInstaller::run($data, 'legacy', 'Identity', $provider);
     $page = Page::query()->where('name', 'Expected name')->firstOrFail();
-    $canonical = $page->pageUrls()->whereNull('type')->firstOrFail();
-    $canonicalId = $canonical->id;
     $meta = $page->meta ?? [];
-    Arr::forget($meta, 'theme_demo.' . $missingMarker);
-    $oldLayout = resolve(LayoutCreator::class)->create(LayoutEnum::Home);
-    $page->update(['meta' => $meta, 'layout_id' => $oldLayout->id]);
+    Arr::forget($meta, $missing);
+    $page->update(['admin' => null, 'meta' => $meta, 'layout_id' => resolve(LayoutCreator::class)->create(LayoutEnum::Home)->id]);
+    $before = $page->refresh()->getAttributes();
 
     expect(ThemeDemoPageInstaller::run($data, 'legacy', 'Identity', $provider))->toBe(0)
-        ->and(Page::query()->count())->toBe(1)
-        ->and(Page::query()->sole()->id)->toBe($page->id)
-        ->and($page->refresh()->layout?->key)->toBe(LayoutEnum::Default->value)
-        ->and($page->pageUrls()->whereNull('type')->firstOrFail()->id)->toBe($canonicalId)
-        ->and($canonical->refresh()->url)->toBe('/theme-legacy-detail');
-})->with(['surface', 'theme_key']);
+        ->and(Page::query()->sole()->getAttributes())->toBe($before)
+        ->and($data->kept->pages)->toBe(1);
+})->with(['nothing', 'theme_demo.surface', 'theme_demo.theme_key']);
 
 it('retains seeded page identity when the definition name or layout changes', function (LayoutEnum $layout): void {
     $data = new ThemeDemoInstallData(['Stable Identity One', 'Stable Identity Two'], ['en'], 'https://identity.test', force: true);
@@ -264,8 +256,8 @@ it('installs Foundation brand navigation and footer around each page content', f
         $keys = array_column($widgets, 'widget_key');
 
         expect($layout->meta)->toHaveKey('header', false)->toHaveKey('footer', false)
-            ->and($keys[0] ?? null)->toBe('foundation-navigation-' . $definition->surface . '-1')
-            ->and(end($keys))->toBe('foundation-footer-' . $definition->surface . '-1')
+            ->and($keys[0] ?? null)->toBe(WidgetCreator::keyForSite('foundation-navigation-' . $definition->surface . '-1', $page->site()->firstOrFail()))
+            ->and(end($keys))->toBe(WidgetCreator::keyForSite('foundation-footer-' . $definition->surface . '-1', $page->site()->firstOrFail()))
             ->and($keys)->toContain('page-content');
     }
 });
@@ -300,8 +292,8 @@ it('seeds layout builder containers and widgets from a demo page definition', fu
     expect($mainContainers)->toHaveKey('main')
         ->and($mainContainers['main']['widgets'])->toBe([
             ['widget_key' => 'page-content'],
-            ['widget_key' => 'navigation-widget', 'occurrence' => 1],
-            ['widget_key' => 'footer-widget', 'occurrence' => 1],
+            ['widget_key' => WidgetCreator::keyForSite('navigation-widget', $page->site()->firstOrFail()), 'occurrence' => 1],
+            ['widget_key' => WidgetCreator::keyForSite('footer-widget', $page->site()->firstOrFail()), 'occurrence' => 1],
         ]);
 
     expect(data_get($page->meta, 'theme_demo.render_data'))->not->toHaveKey('sections');
@@ -362,15 +354,15 @@ it('creates page-specific container layouts for demo surfaces sharing the same b
         ->and($cta->translation?->getMeta('hero_title'))->toBe('Layout Containers Demo Shared Layouts CTA - Browser title suffix')
         ->and(data_get($detail->layout?->containers, 'main.widgets'))->toBe([
             ['widget_key' => 'page-content', 'occurrence' => 1],
-            ['widget_key' => 'detail-widget', 'occurrence' => 1],
+            ['widget_key' => WidgetCreator::keyForSite('detail-widget', $detail->site()->firstOrFail()), 'occurrence' => 1],
         ])
         ->and(data_get($cta->layout?->containers, 'main.widgets'))->toBe([
             ['widget_key' => 'page-content', 'occurrence' => 1],
-            ['widget_key' => 'cta-widget', 'occurrence' => 1],
+            ['widget_key' => WidgetCreator::keyForSite('cta-widget', $cta->site()->firstOrFail()), 'occurrence' => 1],
         ]);
 
-    expect(Widget::query()->where('key', 'detail-widget')->exists())->toBeTrue()
-        ->and(Widget::query()->where('key', 'cta-widget')->exists())->toBeTrue();
+    expect(Widget::query()->where('key', WidgetCreator::keyForSite('detail-widget', $detail->site()->firstOrFail()))->exists())->toBeTrue()
+        ->and(Widget::query()->where('key', WidgetCreator::keyForSite('cta-widget', $cta->site()->firstOrFail()))->exists())->toBeTrue();
 });
 
 it('adds the standard contact form render data when a contact demo page omits it', function (): void {

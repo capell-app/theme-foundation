@@ -16,10 +16,6 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\View\ComponentAttributeBag;
 use Livewire\Blaze\Blaze;
 
-const THEMES_USING_SHARED_PAGE_SHELL = [
-    'platform',
-];
-
 const THEME_FOOTER_CHROME_VIEWS = [
     'business' => 'components/business-footer.blade.php',
     'knowledge' => 'footer.blade.php',
@@ -34,20 +30,28 @@ it('owns the repeated child-theme page structure in one Foundation component', f
     $wasBlazeEnabled = Blaze::isEnabled();
     Blaze::disable();
     try {
-        foreach (THEMES_USING_SHARED_PAGE_SHELL as $themeKey) {
-            view()->addNamespace('capell-theme-' . $themeKey, dirname(__DIR__, 3) . '/theme-' . $themeKey . '/resources/views');
-            $html = view()->file(dirname(__DIR__, 3) . '/theme-' . $themeKey . '/resources/views/page.blade.php', [
-                'brand' => new BrandProfileData,
-                'chromeHeader' => '<header>Header landmark</header>',
-                'chromeFooter' => '<footer>Footer landmark</footer>',
-                'mainContent' => '<h1>Page title</h1>', 'content' => '<h1>Page title</h1>',
-            ])->render();
-            expect(domQueryCount($html, '//a[@href="#main-content"]'))->toBe(1, $themeKey)
-                ->and(domQueryCount($html, '//main[@id="main-content"]//h1[normalize-space(.)="Page title"]'))->toBe(1)
-                ->and(domQueryCount($html, '//main/preceding-sibling::header'))->toBe(1)
-                ->and(domQueryCount($html, '//main/following-sibling::footer'))->toBe(1)
-                ->and($html)->toContain('--theme-surface:');
-        }
+        $html = Blade::render(<<<'BLADE'
+            <x-capell-theme-foundation::theme.page-shell
+                :$brand
+                theme-prefix="fixture"
+                :$chromeHeader
+                :$chromeFooter
+                :$mainContent
+                :$content
+            />
+            BLADE, [
+            'brand' => new BrandProfileData,
+            'chromeHeader' => '<header>Header landmark</header>',
+            'chromeFooter' => '<footer>Footer landmark</footer>',
+            'mainContent' => '<h1>Page title</h1>',
+            'content' => '<h1>Page title</h1>',
+        ]);
+
+        expect(domQueryCount($html, '//a[@href="#main-content"]'))->toBe(1)
+            ->and(domQueryCount($html, '//main[@id="main-content"]//h1[normalize-space(.)="Page title"]'))->toBe(1)
+            ->and(domQueryCount($html, '//main/preceding-sibling::header'))->toBe(1)
+            ->and(domQueryCount($html, '//main/following-sibling::footer'))->toBe(1)
+            ->and($html)->toContain('--theme-surface:');
     } finally {
         if ($wasBlazeEnabled) {
             Blaze::enable();
@@ -94,6 +98,8 @@ it('renders installed content through every active footer seam', function (): vo
     $site = preparePublicChrome(footerWidgets: true);
     $layout = Frontend::layout();
     Blade::component(FooterContentFixture::class, 'capell::layout.area');
+    // The phone bar in this footer works out its own number and link, as its provider sets it up.
+    Blade::componentNamespace('Capell\\ThemeBusiness\\View\\Components', 'capell-theme-business');
     $wasBlazeEnabled = Blaze::isEnabled();
     Blaze::disable();
     try {
@@ -105,7 +111,7 @@ it('renders installed content through every active footer seam', function (): vo
             app('translator')->addNamespace('capell-theme-' . $themeKey, $packagesRoot . '/theme-' . $themeKey . '/resources/lang');
             $html = view()->file($viewsPath . '/' . $footerView, [
                 'brand' => $themeKey === 'business' ? 'Public site' : new BrandProfileData,
-                'summary' => 'Footer summary', 'hasFooterWidgets' => true, 'layout' => $layout,
+                'summary' => 'Footer summary', 'hasFooterWidgets' => true, 'showsSiteDetails' => true, 'layout' => $layout,
                 'section' => ['columns' => [], 'links' => [], 'summary' => 'Footer summary'],
                 'site' => $site, 'footerWidgets' => [['key' => 'footer-content']],
                 'attributes' => new ComponentAttributeBag,

@@ -98,7 +98,7 @@ it('prepares the same authored Foundation homepage and footer for shared chrome 
     $dom = new DOMXPath($document);
     expect($dom->query('//header'))->toHaveCount(1)
         ->and($dom->query('//footer//*[normalize-space(.)="Explore"]'))->not->toBeEmpty()
-        ->and($dom->query('//footer//a[normalize-space(.)="How we work"]'))->toHaveCount(1)
+        ->and($dom->query('//footer//a[normalize-space(.)="Rooms for hire"]'))->toHaveCount(1)
         ->and($dom->query('//footer//*[normalize-space(.)="Welcome" or normalize-space(.)="Blog"]'))->toHaveCount(0);
     $response->assertDontSee('Welcome to Capell')->assertDontSee('fixture')
         ->assertDontSee('model_id')->assertDontSee('field_path');

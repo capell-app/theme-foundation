@@ -266,7 +266,8 @@ final readonly class ResolveResultsListingAction implements PaginatesResultsList
                 ? data_get($translation, 'meta.description')
                 : null,
             'url' => $pageUrl instanceof PageUrl && is_string($pageUrl->full_url) ? $pageUrl->full_url : null,
-            'type' => $blueprint instanceof Blueprint && is_string($blueprint->name) ? $blueprint->name : null,
+            // The site's usual kind of page needs no label, and its name ("Default") is only for editors.
+            'type' => $blueprint instanceof Blueprint && ! $blueprint->default && is_string($blueprint->name) ? $blueprint->name : null,
             'image' => is_string(data_get($image, 'original_url')) ? data_get($image, 'original_url') : null,
             'publishedDate' => $publishedAt instanceof DateTimeInterface ? $publishedAt->format('Y-m-d') : null,
         ];

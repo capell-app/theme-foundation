@@ -1,3 +1,4 @@
+{{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 @props([
     'assetRenderDataItems',
     'assets',
@@ -36,9 +37,11 @@
                     @endif
 
                     @if ($widget->translation->content)
-                        <p class="ap-card-grid-description capell-showcase__copy">
-                            {{ html_entity_decode(strip_tags((string) $widget->translation->content), ENT_QUOTES | ENT_HTML5) }}
-                        </p>
+                        <x-capell-theme-foundation::widget.intro
+                            class="ap-card-grid-description capell-showcase__copy"
+                            :content="$widget->translation->content"
+                            :$widget
+                        />
                     @endif
                 </div>
             @endif
@@ -80,9 +83,13 @@
                             @endif
 
                             @if ($assetRenderData->content)
-                                <p class="ap-card-description ap-card__description">
-                                    {{ strip_tags($assetRenderData->content) }}
-                                </p>
+                                <div
+                                    class="ap-card-description ap-card__description"
+                                >
+                                    <x-capell-theme-foundation::widget.item-text
+                                        :item="$assetRenderData"
+                                    />
+                                </div>
                             @endif
 
                             @if (filled($assetRenderData->meta['link_text'] ?? null) && filled($safeLinkUrl))

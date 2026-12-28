@@ -9,7 +9,7 @@ use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
- * @method static array<string, mixed> run(string $themeKey, string $heading, string $summary, string $fallbackUrl, string $fallbackLabel, string $successMessage = 'Thanks — your enquiry has been received.')
+ * @method static array<string, mixed> run(string $themeKey, string $heading, string $summary, string $fallbackUrl, string $fallbackLabel, string $successMessage = 'Thank you. Your enquiry has been received.')
  */
 final class BuildThemeDemoFormSectionAction
 {
@@ -25,7 +25,7 @@ final class BuildThemeDemoFormSectionAction
         string $summary,
         string $fallbackUrl,
         string $fallbackLabel,
-        string $successMessage = 'Thanks — your enquiry has been received.',
+        string $successMessage = 'Thank you. Your enquiry has been received.',
     ): array {
         return [
             'type' => 'form',
@@ -36,7 +36,6 @@ final class BuildThemeDemoFormSectionAction
             'form_name' => $heading,
             'form_description' => $summary,
             'success_message' => $successMessage,
-            'fallback_message' => 'If the online form is unavailable, use the direct contact route instead.',
             'fallback_label' => $fallbackLabel,
             'fallback_url' => $fallbackUrl,
             'fields' => [

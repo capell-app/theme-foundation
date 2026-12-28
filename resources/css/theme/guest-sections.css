@@ -1,0 +1,368 @@
+/*
+ * A section made for another theme.
+ *
+ * It stays on its page when the site changes theme, and the theme in use has no styles for it. Layout Builder marks
+ * it `layout-widget-guest`; here Foundation draws its headings, words, pictures, lists, tables, buttons and forms in
+ * the colours and fonts of the theme in use. Only elements are named, never another theme's classes, so this works
+ * for every theme. A section is plain here and complete: every word and picture is in view, in its own order.
+ */
+@layer components {
+    .layout-widget-guest {
+        --guest-paper: var(--theme-surface, var(--foundation-section-bg));
+        --guest-ink: var(--theme-foreground, var(--foundation-heading-fg));
+        --guest-accent: var(--theme-accent, var(--foundation-accent));
+        --guest-muted: color-mix(
+            in srgb,
+            var(--guest-ink) 74%,
+            var(--guest-paper)
+        );
+        --guest-line: color-mix(in srgb, var(--guest-ink) 16%, transparent);
+        --guest-control: color-mix(
+            in srgb,
+            var(--guest-ink) 62%,
+            var(--guest-paper)
+        );
+        background: var(--guest-paper);
+        color: var(--guest-ink);
+        font-family: var(--theme-body-font);
+        font-size: 1.0625rem;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+    }
+
+    /* The room is the mark's own: a section may wrap itself in a box that takes no part in the layout. */
+    .layout-widget-guest:not(:empty) {
+        padding: clamp(2.25rem, 5vw, 4rem)
+            max(clamp(1.25rem, 2.5vw, 2rem), (100% - 76rem) / 2);
+    }
+
+    .layout-widget-guest + .layout-widget-guest {
+        border-block-start: 1px solid var(--guest-line);
+    }
+
+    /* What stands under something else gets room; a grid or a row sets its own. */
+    .layout-widget-guest
+        :where(
+            section,
+            header,
+            footer,
+            nav,
+            div,
+            article,
+            figure,
+            figcaption,
+            form,
+            fieldset,
+            details
+        )
+        > :where(* + *) {
+        margin-block-start: 0.75rem;
+    }
+
+    .layout-widget-guest :where(li) > :where(* + *) {
+        margin-block-start: 0.25rem;
+    }
+
+    .layout-widget-guest :where(h1, h2, h3, h4) {
+        color: var(--guest-ink);
+        font-family: var(--theme-heading-font);
+        text-wrap: balance;
+    }
+
+    .layout-widget-guest :where(h1) {
+        font-size: clamp(2rem, 3.6vw, 2.875rem);
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .layout-widget-guest :where(h2) {
+        font-size: clamp(1.625rem, 2.6vw, 2rem);
+        font-weight: 700;
+        line-height: 1.15;
+    }
+
+    .layout-widget-guest :where(h3, h4) {
+        font-size: 1.25rem;
+        font-weight: 650;
+        line-height: 1.25;
+    }
+
+    .layout-widget-guest :where(p, dd, figcaption) {
+        max-width: 42rem;
+    }
+
+    .layout-widget-guest :where(figcaption, dd, time) {
+        color: var(--guest-muted);
+    }
+
+    .layout-widget-guest :where(a) {
+        color: var(--guest-accent);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    .layout-widget-guest :where(h1, h2, h3, h4) :where(a) {
+        color: inherit;
+    }
+
+    .layout-widget-guest
+        :where(
+            a,
+            button,
+            summary,
+            input,
+            select,
+            textarea,
+            [tabindex]
+        ):focus-visible {
+        outline: 3px solid var(--guest-accent);
+        outline-offset: 3px;
+    }
+
+    .layout-widget-guest :where(button, a[class*='btn'], a[class*='button']) {
+        align-items: center;
+        background: var(--guest-accent);
+        border: 2px solid var(--guest-accent);
+        border-radius: var(--foundation-radius, 0.5rem);
+        color: var(--guest-paper);
+        display: inline-flex;
+        font-weight: 650;
+        gap: 0.5rem;
+        justify-content: center;
+        line-height: 1.2;
+        max-width: 100%;
+        min-height: 2.75rem;
+        padding: 0.5rem 1.25rem;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .layout-widget-guest
+        :where(a[class*='secondary'], a[class*='quiet'], a[class*='outline']) {
+        background: transparent;
+        color: var(--guest-accent);
+    }
+
+    /* Links and buttons that stand together form a row. */
+    .layout-widget-guest :where(div, nav):has(> a) {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+    }
+
+    .layout-widget-guest :where(div, nav):has(> a) > :where(*) {
+        margin-block-start: 0;
+    }
+
+    .layout-widget-guest
+        :where(div, nav):has(> a)
+        > :where(h1, h2, h3, h4, p, div, nav, details, ul, ol) {
+        flex-basis: 100%;
+    }
+
+    .layout-widget-guest :where(a) > :where(span) {
+        display: block;
+    }
+
+    /* Pictures keep their shape and never leave the page. A small one, a portrait or a mark, keeps its size. */
+    .layout-widget-guest :where(img, video) {
+        border-radius: var(--foundation-radius, 0.5rem);
+        display: block;
+        height: auto;
+        max-height: 36rem;
+        max-width: 100%;
+        object-fit: cover;
+    }
+
+    /* An icon is as tall as its line. Drawings without a view box are bars that only their own theme can lay out. */
+    .layout-widget-guest :where(svg) {
+        display: inline-block;
+        height: 1.25em;
+        vertical-align: -0.25em;
+        width: 1.25em;
+    }
+
+    .layout-widget-guest
+        :where(
+            svg:not([viewBox]),
+            div[aria-hidden='true'],
+            span[aria-hidden='true'][style],
+            [role='slider']
+        ) {
+        display: none;
+    }
+
+    /* Lists. Entries with a heading or a picture of their own stand side by side, the rest under each other. */
+    .layout-widget-guest :where(ul, ol) {
+        display: grid;
+        gap: 1rem;
+        list-style: none;
+        margin-inline: 0;
+        padding: 0;
+    }
+
+    .layout-widget-guest
+        :where(ul, ol, div):has(
+            > :is(li, article, div, figure) > :is(h3, h4, img, figure),
+            > :is(li, article) > div > :is(h3, h4)
+        ):not(:has(> :is(h1, h2, header))) {
+        display: grid;
+        gap: 2rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    }
+
+    .layout-widget-guest :where(ul, ol) > :where(li),
+    .layout-widget-guest :where(div) > :where(article, figure) {
+        margin-block-start: 0;
+        min-width: 0;
+    }
+
+    .layout-widget-guest :where(li) > :where(span) {
+        display: block;
+    }
+
+    .layout-widget-guest :where(li) > :where(svg + span) {
+        display: inline;
+    }
+
+    .layout-widget-guest :where(li) > :where(span) > :where(span) {
+        display: block;
+    }
+
+    /* Two pictures to compare stand side by side, each with its own word under it. */
+    .layout-widget-guest :where([data-compare-slider]) {
+        display: grid;
+        gap: 0.5rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .layout-widget-guest :where([data-compare-slider]) > :where(*) {
+        margin-block-start: 0;
+    }
+
+    .layout-widget-guest :where(blockquote) {
+        border-inline-start: 4px solid var(--guest-accent);
+        font-family: var(--theme-heading-font);
+        font-size: 1.25rem;
+        line-height: 1.35;
+        margin-inline: 0;
+        max-width: 48rem;
+        padding-inline-start: 1.125rem;
+    }
+
+    .layout-widget-guest :where(table) {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    .layout-widget-guest :where(th, td) {
+        border-block-end: 1px solid var(--guest-line);
+        padding: 0.625rem 1rem 0.625rem 0;
+        text-align: start;
+        vertical-align: top;
+    }
+
+    .layout-widget-guest :where(th, dt, legend, summary, strong) {
+        font-weight: 650;
+    }
+
+    .layout-widget-guest :where(details) {
+        border-block-end: 1px solid var(--guest-line);
+        padding-block-end: 0.75rem;
+    }
+
+    .layout-widget-guest :where(summary) {
+        cursor: pointer;
+        min-height: 2.75rem;
+        padding-block: 0.625rem;
+    }
+
+    /* A term whose meaning its own theme shows when the pointer rests on it. */
+    .layout-widget-guest :where(dfn[data-definition])::after {
+        content: ': ' attr(data-definition);
+        font-style: normal;
+        font-weight: 400;
+    }
+
+    .layout-widget-guest :where(dfn) {
+        font-style: normal;
+        font-weight: 650;
+    }
+
+    .layout-widget-guest :where(pre) {
+        background: color-mix(in srgb, var(--guest-ink) 6%, var(--guest-paper));
+        border-radius: var(--foundation-radius, 0.5rem);
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-wrap: normal;
+        padding: 1rem;
+    }
+
+    .layout-widget-guest :where(label, legend) {
+        display: block;
+    }
+
+    .layout-widget-guest :where(input[type='checkbox'], input[type='radio']) {
+        margin-inline-end: 0.5rem;
+    }
+
+    .layout-widget-guest :where(button + button) {
+        margin-inline-start: 0.5rem;
+    }
+
+    .layout-widget-guest
+        :where(
+            input:not([type='checkbox'], [type='radio'], [type='hidden']),
+            select,
+            textarea
+        ) {
+        background: var(--guest-paper);
+        border: 1px solid var(--guest-control);
+        border-radius: var(--foundation-radius, 0.5rem);
+        color: var(--guest-ink);
+        display: block;
+        max-width: 28rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.75rem;
+        width: 100%;
+    }
+
+    /* A menu written twice, as a row and as a list behind a button: the row on a wide screen, the button on a narrow one. */
+    .layout-widget-guest nav:has(+ details > nav) {
+        display: none;
+    }
+
+    @media (min-width: 768px) {
+        .layout-widget-guest nav:has(+ details > nav) {
+            display: block;
+        }
+
+        .layout-widget-guest nav + details:has(> nav) {
+            display: none;
+        }
+    }
+
+    .layout-widget-guest :where(nav) :where(ul, ol) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+    }
+}
+
+/* A drawing whose numbers are also in a table for people who cannot see it: without its own styles the table is what reads well. */
+@layer utilities {
+    .layout-widget-guest figure:has(> table.sr-only) > [aria-hidden='true'] {
+        display: none;
+    }
+
+    .layout-widget-guest figure > table.sr-only {
+        clip-path: none;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        position: static;
+        white-space: normal;
+        width: 100%;
+    }
+}

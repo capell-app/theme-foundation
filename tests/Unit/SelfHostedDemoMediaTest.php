@@ -104,3 +104,26 @@ it('keeps a pool slot Foundation records when a theme records it too', function 
 
     expect(SelfHostedDemoMedia::themePoolFiles())->toBe([]);
 });
+
+it('publishes the photograph at the top of each sample home page where the page asks for it', function (string $theme, string $address): void {
+    $isPublished = static function (string $url): bool {
+        $file = public_path(ltrim($url, '/'));
+
+        foreach (ServiceProvider::pathsToPublish(FoundationThemeServiceProvider::class, 'capell-theme-foundation-assets') as $source => $target) {
+            if ($target === $file || (str_starts_with($file, $target . '/') && is_file($source . substr($file, strlen($target))))) {
+                return true;
+            }
+        }
+
+        return false;
+    };
+
+    SelfHostedDemoMedia::usePackagesDirectory(null);
+
+    expect($isPublished($address))->toBeTrue()
+        ->and($isPublished((string) SelfHostedDemoMedia::firstScreenUrl($theme)))->toBeTrue()
+        ->and($isPublished('/vendor/capell-theme-foundation/demo-media/first-screen/nobody.webp'))->toBeFalse();
+})->with([
+    'Foundation, and a demo of it from an earlier release' => ['foundation', '/vendor/capell-theme-foundation/demo-media/first-screen/foundation.webp'],
+    'Blog' => ['blog', '/vendor/capell-theme-foundation/demo-media/first-screen/blog.webp'],
+]);

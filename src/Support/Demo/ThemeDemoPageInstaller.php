@@ -11,14 +11,17 @@ use Capell\Core\Contracts\Media\MediaContract;
 use Capell\Core\Enums\LayoutEnum;
 use Capell\Core\Enums\MediaCollectionEnum;
 use Capell\Core\Enums\PageTypeEnum;
+use Capell\Core\Enums\UrlTypeEnum;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\Blueprint;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Layout;
 use Capell\Core\Models\Page;
+use Capell\Core\Models\PageUrl;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\SiteDomain;
 use Capell\Core\Models\Theme;
+use Capell\Core\Models\Translation;
 use Capell\Core\Support\Creator\BlueprintCreator;
 use Capell\Core\Support\Creator\LayoutCreator;
 use Capell\Core\Support\Creator\PageCreator;
@@ -26,20 +29,24 @@ use Capell\Core\Support\SiteDomains\SiteDomainAddressing;
 use Capell\Core\ThemeStudio\Theme\ThemeRegistry;
 use Capell\FoundationTheme\Actions\AssertThemeDemoTargetAction;
 use Capell\FoundationTheme\Actions\BuildThemeDemoFormsPayloadAction;
+use Capell\FoundationTheme\Actions\PlaceThemeDemoLinksAction;
 use Capell\FoundationTheme\Actions\RemoveUnavailableThemeDemoSectionsAction;
 use Capell\FoundationTheme\Contracts\ProvidesThemeDemoContent;
 use Capell\FoundationTheme\Data\ThemeDemoInstallData;
 use Capell\FoundationTheme\Support\SearchSwitch;
+use Capell\LayoutBuilder\Models\Widget;
+use Capell\LayoutBuilder\Support\Creator\DemoFingerprint;
+use Capell\LayoutBuilder\Support\Creator\DemoLayout;
 use Capell\LayoutBuilder\Support\Creator\WidgetCreator;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
-use RuntimeException;
 
 /**
  * @method static int run(ThemeDemoInstallData $data, string $themeKey, string $themeName, ?ProvidesThemeDemoContent $contentProvider = null)
@@ -48,6 +55,9 @@ final class ThemeDemoPageInstaller
 {
     use AsFake;
     use AsObject;
+
+    /** The {@see WidgetCreator} method that writes a section with words of its own, which belongs to one site. */
+    private const string SECTION_METHOD = 'bespokeContentWidget';
 
     public function handle(ThemeDemoInstallData $data, string $themeKey, string $themeName, ?ProvidesThemeDemoContent $contentProvider = null): int
     {
@@ -61,7 +71,7 @@ final class ThemeDemoPageInstaller
         $definitions = array_map(static fn (ThemeDemoPageDefinition $definition): ThemeDemoPageDefinition => RemoveUnavailableThemeDemoSectionsAction::run($definition), $definitions);
 
         foreach ($sites as $site) {
-            $this->installForSite($site, $languages, $definitions, $themeKey, $data->force);
+            $this->installForSite($site, $languages, $definitions, $themeKey, $data);
             $this->dispatchFormBlueprints($site, $definitions);
         }
 
@@ -78,7 +88,22 @@ final class ThemeDemoPageInstaller
             }
         }
 
-        return CreateThemeAction::run(key: $themeKey, name: $themeName, activePreset: $profile);
+        $existing = Theme::query()->firstWhere('key', $themeKey);
+
+        if (! $existing instanceof Theme) {
+            return CreateThemeAction::run(key: $themeKey, name: $themeName, activePreset: $profile);
+        }
+
+        // The action writes the theme's own header, footer and colours again. What is set already stays; it only adds what
+        // is missing. It merges the editor settings itself, and may repair the assets.
+        $kept = Arr::except($existing->meta ?? [], ['assets', 'assets_path', 'editor', ...($profile === null ? [] : ['active_preset'])]);
+
+        return DB::transaction(static function () use ($themeKey, $profile, $kept): Theme {
+            $theme = CreateThemeAction::run(key: $themeKey, activePreset: $profile);
+            $theme->update(['meta' => [...($theme->meta ?? []), ...$kept]]);
+
+            return $theme;
+        });
     }
 
     /**
@@ -113,7 +138,9 @@ final class ThemeDemoPageInstaller
         $sites = new EloquentCollection;
 
         foreach ($siteNames as $siteName) {
-            $sites->push($this->ensureSite($siteName, $theme, $siteType, $languages, $data));
+            // All or none: the address that another site holds is refused only after the site is saved, which would
+            // leave a site without an address behind, and with --force a site already switched to this theme.
+            $sites->push(DB::transaction(fn (): Site => $this->ensureSite($siteName, $theme, $siteType, $languages, $data)));
         }
 
         return $sites;
@@ -161,7 +188,8 @@ final class ThemeDemoPageInstaller
             || Site::query()->whereKeyNot($site->getKey())->exists();
 
         foreach ($languages as $languageIndex => $language) {
-            $site->translations()->updateOrCreate(
+            // The words of a site are its owner's, also when --force asks for this theme and this address.
+            $site->translations()->firstOrCreate(
                 ['language_id' => $language->getKey()],
                 [
                     'title' => $siteName,
@@ -266,7 +294,7 @@ final class ThemeDemoPageInstaller
     }
 
     /**
-     * @return array{scheme: string|null, domain: string|null, path: string|null}
+     * @return array{scheme: string|null, domain: string|null, port: int|null, path: string|null}
      */
     private function siteDomainData(string $baseUrl, string $siteName, string $languageCode, int $languageIndex, bool $hasMultipleSites): array
     {
@@ -286,11 +314,15 @@ final class ThemeDemoPageInstaller
         return [
             'scheme' => is_string($scheme) && $scheme !== '' ? $scheme : null,
             'domain' => is_string($domain) && $domain !== '' ? $domain : null,
+            'port' => SiteDomainAddressing::normalizeStoredPort(is_string($scheme) ? $scheme : null, parse_url($baseUrl, PHP_URL_PORT) ?: null),
             'path' => $pathParts === [] ? null : '/' . implode('/', $pathParts),
         ];
     }
 
     /**
+     * Writes the demo's pages, layouts and sections, and leaves alone each one that somebody has changed since the demo
+     * wrote it. A record without a mark of what the demo wrote counts as changed.
+     *
      * @param  EloquentCollection<int, Language>  $languages
      * @param  array<int, ThemeDemoPageDefinition>  $definitions
      */
@@ -299,20 +331,51 @@ final class ThemeDemoPageInstaller
         EloquentCollection $languages,
         array $definitions,
         string $themeKey,
-        bool $force,
+        ThemeDemoInstallData $data,
     ): void {
         $creator = resolve(PageCreator::class);
+        $sitePaths = $this->sitePaths($site);
+        $mainPath = (string) reset($sitePaths);
+        $slugs = array_values(array_map(static fn (ThemeDemoPageDefinition $definition): string => $definition->slug, $definitions));
 
-        foreach ($definitions as $index => $definition) {
+        foreach ($definitions as $index => $sample) {
+            // The sections, the menu and the footer are one for all languages, so their links lead to the main one.
+            $definition = PlaceThemeDemoLinksAction::run($sample, $mainPath, $slugs);
+            $existingPage = $this->existingDemoPage($site, $themeKey, $definition);
+            $isRefresh = $existingPage instanceof Page && DemoFingerprint::matches($existingPage, $this->pageContent($existingPage));
+            $pageIsEdited = $existingPage instanceof Page && ! $isRefresh && ! $this->isGeneratedErrorPage($existingPage);
+
             $layout = $definition->hasContainers()
-                ? $this->ensureDefinitionLayout($site, $themeKey, $definition)
+                ? $this->installDefinitionLayout($site, $themeKey, $definition, $data->kept, mayCreate: ! $pageIsEdited)
                 : null;
 
+            if ($pageIsEdited) {
+                // No demo ever wrote to it: it is a page of the owner's that has the name of a sample page.
+                if (data_get($existingPage->meta, 'theme_demo') === null) {
+                    $data->kept->ownPages[] = $existingPage->name;
+                } else {
+                    $data->kept->pages++;
+                }
+
+                continue;
+            }
+
             $renderData = $this->renderDataForDefinition($definition);
+            $translations = [];
+
+            foreach ($languages as $language) {
+                $translations += $this->translations(
+                    $languages->only([$language->getKey()]),
+                    PlaceThemeDemoLinksAction::run($sample, $sitePaths[$language->id] ?? $mainPath, $slugs),
+                    $existingPage,
+                );
+            }
 
             /** @var Page $page */
-            $page = DB::transaction(function () use ($site, $definition, $layout, $themeKey, $creator, $renderData, $languages): Page {
-                $existingPage = $this->alignExistingDemoPage($site, $themeKey, $definition, $layout);
+            $page = DB::transaction(function () use ($site, $definition, $layout, $themeKey, $creator, $renderData, $translations, $languages, $existingPage): Page {
+                if ($existingPage instanceof Page) {
+                    $this->alignExistingDemoPage($existingPage, $definition, $layout);
+                }
 
                 /** @var Page $page */
                 $page = $creator->createPage([
@@ -329,27 +392,121 @@ final class ThemeDemoPageInstaller
                         ],
                         'robots' => ['noindex' => $definition->surface === 'not-found'],
                     ],
-                    'translations' => $this->translations($languages, $definition, $existingPage),
+                    'translations' => $translations,
                 ], $site, $languages);
+
+                // Read back, so that the mark is made from what the database gives the next time.
+                $page->refresh();
+                DemoFingerprint::mark($page, $this->pageContent($page));
+                $page->saveQuietly();
 
                 return $page;
             });
 
-            $this->ensureShareImage($page, $themeKey);
-
-            if ($definition->hasContainers()) {
-                $this->installLayoutContainers($page, $definition);
+            // Only the first time: a picture that somebody took away since stays away, and so does an order they chose.
+            if (! $isRefresh) {
+                $this->ensureShareImage($page, $themeKey, $definition);
             }
 
-            if ($force || $page->order === null) {
+            if ($page->order === null || ($data->force && ! $isRefresh)) {
                 $page->forceFill(['order' => $index + 1])->save();
             }
 
             SetupPageUrlsAction::run($page);
+
+            // A site that was there before keeps its first address as it is.
+            if ($site->wasRecentlyCreated && $definition->type === PageTypeEnum::Home) {
+                $this->openAtFirstAddress($page, $languages);
+            }
         }
     }
 
-    private function ensureShareImage(Page $page, string $themeKey): void
+    /** @param  EloquentCollection<int, Language>  $languages */
+    private function openAtFirstAddress(Page $page, EloquentCollection $languages): void
+    {
+        foreach ($languages as $language) {
+            $address = ['site_id' => $page->site_id, 'language_id' => $language->getKey(), 'url' => '/'];
+
+            if (PageUrl::query()->where($address)->doesntExist()) {
+                $page->pageUrls()->create([...$address, 'type' => UrlTypeEnum::Alias, 'status' => true]);
+            }
+        }
+    }
+
+    /**
+     * The path that the site really stands under, by language, the main one first.
+     *
+     * @return array<int|string, string>
+     */
+    private function sitePaths(Site $site): array
+    {
+        $paths = [];
+
+        foreach ($site->siteDomains()->where('status', true)->orderByDesc('default')->orderBy('id')->get() as $domain) {
+            $paths[$domain->language_id] ??= rtrim((string) $domain->path, '/');
+        }
+
+        return $paths;
+    }
+
+    /** @return array<string, mixed> */
+    private function pageContent(Page $page): array
+    {
+        return [
+            ...$page->only(['name', 'blueprint_id', 'layout_id', 'parent_id', 'meta', 'content_structure_override']),
+            'visible_from' => $page->visible_from?->format('Y-m-d H:i:s'),
+            'visible_until' => $page->visible_until?->format('Y-m-d H:i:s'),
+            'translations' => $page->translations()->orderBy('language_id')->get()
+                ->map(static fn (Translation $translation): array => $translation->only(['language_id', 'title', 'content', 'meta']))
+                ->all(),
+        ];
+    }
+
+    /**
+     * Core gives a new site an error page. While it still holds Core's own words the demo may fill it; the words for
+     * each kind of error are kept either way.
+     */
+    private function isGeneratedErrorPage(Page $page): bool
+    {
+        $page->loadMissing(['blueprint', 'layout', 'translations.language']);
+
+        if ($page->blueprint?->key !== PageTypeEnum::NotFound->value
+            || $page->layout?->key !== LayoutEnum::System->value
+            || Arr::except($page->meta ?? [], ['robots', 'image_id']) !== []
+            || ! $this->isCoreText('page_not_found', $page->name)) {
+            return false;
+        }
+
+        foreach ($page->translations as $translation) {
+            if (! $translation instanceof Translation || ! $this->holdsCoreErrorText($translation)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function holdsCoreErrorText(Translation $translation): bool
+    {
+        $languageCode = $translation->language?->code;
+        $meta = Arr::except($translation->meta ?? [], ['error_status_copy']);
+
+        return $this->isCoreText('page_not_found', $translation->title, $languageCode)
+            && $this->isCoreText('page_not_found_content', $translation->content, $languageCode)
+            && ($meta['slug'] ?? null) === 'not-found'
+            && $this->isCoreText('page_not_found_meta_description', $meta['description'] ?? null, $languageCode)
+            && array_filter(Arr::except($meta, ['slug', 'description'])) === [];
+    }
+
+    private function isCoreText(string $key, mixed $text, ?string $languageCode = null): bool
+    {
+        return array_any(
+            array_unique(array_filter([app()->getLocale(), 'en', $languageCode])),
+            static fn (string $locale): bool => $text === __('capell::generic.' . $key, [], $locale),
+        );
+    }
+
+    private function ensureShareImage(Page $page, string $themeKey, ThemeDemoPageDefinition $definition): void
     {
         if ($page->getFirstMedia(MediaCollectionEnum::SocialImage->value) instanceof MediaContract
             || $page->getFirstMedia(MediaCollectionEnum::Image->value) instanceof MediaContract) {
@@ -368,10 +525,18 @@ final class ThemeDemoPageInstaller
             return;
         }
 
+        // A definition may name its own picture, which the page shows beside its text. Foundation's other pages carry
+        // the first screen for sharing only, so the same picture does not open every page.
+        $pageImage = $definition->renderData['page_image'] ?? null;
+        $pageImage = is_string($pageImage) && preg_match('/^[a-z-]+\/[a-z]+-\d+$/D', $pageImage) === 1
+            ? dirname($file) . '/' . $pageImage . '.webp'
+            : null;
+        $showsPicture = $packageKey !== 'foundation' || ($pageImage !== null && is_file($pageImage));
+
         // Share metadata uses public media relations, not the demo layout's image URL strings.
-        $page->addMedia($file)
+        $page->addMedia($pageImage !== null && is_file($pageImage) ? $pageImage : $file)
             ->preservingOriginal()
-            ->toMediaCollection(MediaCollectionEnum::Image->value, 'public');
+            ->toMediaCollection(($showsPicture ? MediaCollectionEnum::Image : MediaCollectionEnum::SocialImage)->value, 'public');
     }
 
     /**
@@ -547,43 +712,66 @@ final class ThemeDemoPageInstaller
         return $definition->title;
     }
 
-    private function ensureDefinitionLayout(Site $site, string $themeKey, ThemeDemoPageDefinition $definition): Layout
-    {
+    /**
+     * The layout of one demo page on one site, with the sections it holds. Null when the page is somebody's own by now
+     * and has no such layout: a new one would stand unused.
+     */
+    private function installDefinitionLayout(
+        Site $site,
+        string $themeKey,
+        ThemeDemoPageDefinition $definition,
+        ThemeDemoKept $kept,
+        bool $mayCreate,
+    ): ?Layout {
         $key = $this->definitionLayoutKey($site, $themeKey, $definition);
-        $baseLayout = Layout::query()->firstWhere('key', $definition->layout->value);
-        $baseLayoutGroup = $baseLayout instanceof Layout ? $baseLayout->group : null;
-        $baseLayoutMeta = $baseLayout instanceof Layout && is_array($baseLayout->meta) ? $baseLayout->meta : [];
-        $baseLayoutAdmin = $baseLayout instanceof Layout && is_array($baseLayout->admin) ? $baseLayout->admin : [];
-        $baseLayoutOrder = $baseLayout instanceof Layout ? $baseLayout->order : null;
-        $themeId = $site->getAttribute('theme_id');
+        $layout = Layout::query()->firstWhere('key', $key);
 
-        /** @var Layout $layout */
-        $layout = Layout::query()->updateOrCreate(
-            ['key' => $key],
-            [
-                'name' => sprintf('%s - %s', $definition->title, Str::headline($definition->surface)),
-                'site_id' => $site->getKey(),
-                'theme_id' => is_int($themeId) ? $themeId : null,
-                'group' => $baseLayoutGroup ?? $definition->layout->value,
-                'meta' => [
-                    ...$baseLayoutMeta,
-                    ...$this->layoutChromeOverrides($definition),
-                    'theme_demo' => [
-                        'theme_key' => $themeKey,
-                        'surface' => $definition->surface,
-                        'base_layout' => $definition->layout->value,
-                    ],
+        if (! $layout instanceof Layout && ! $mayCreate) {
+            return null;
+        }
+
+        $widgetKeys = $this->widgetKeysForSite($site, $definition);
+
+        if ($layout instanceof Layout && ! DemoFingerprint::matches($layout, DemoLayout::content($layout))) {
+            $kept->layouts++;
+            $this->refreshSectionsOfEditedLayout($layout, $definition, $widgetKeys, $kept);
+
+            return $layout;
+        }
+
+        $this->createDefinitionWidgets($definition, $widgetKeys, $kept);
+
+        $baseLayout = Layout::query()->firstWhere('key', $definition->layout->value);
+        $baseLayoutMeta = $baseLayout instanceof Layout && is_array($baseLayout->meta) ? $baseLayout->meta : [];
+
+        // What a refresh does not write, so that a choice made here since then stays.
+        $layout ??= new Layout([
+            'key' => $key,
+            'admin' => $baseLayout instanceof Layout && is_array($baseLayout->admin) ? $baseLayout->admin : [],
+            'order' => $baseLayout instanceof Layout ? $baseLayout->order : 100,
+            'default' => $site->wasRecentlyCreated && ! $site->layouts()->default()->exists(),
+            'status' => true,
+        ]);
+
+        $layout->fill([
+            'name' => sprintf('%s - %s', $definition->title, Str::headline($definition->surface)),
+            'site_id' => $site->getKey(),
+            'group' => ($baseLayout instanceof Layout ? $baseLayout->group : null) ?? $definition->layout->value,
+            'meta' => [
+                ...$baseLayoutMeta,
+                ...$this->layoutChromeOverrides($definition),
+                'theme_demo' => [
+                    'theme_key' => $themeKey,
+                    'surface' => $definition->surface,
+                    'base_layout' => $definition->layout->value,
                 ],
-                'admin' => $baseLayoutAdmin,
-                'order' => $baseLayoutOrder ?? 100,
-                // Exclude this layout so repeated installs retain the site's chosen default.
-                'default' => ! $site->layouts()
-                    ->where('key', '!=', $key)
-                    ->default()
-                    ->exists(),
-                'status' => true,
             ],
-        );
+            'containers' => $this->containersForSite($definition->containers ?? [], $widgetKeys),
+        ]);
+        // No theme of its own: the page changes with its site.
+        DemoLayout::followSite($layout);
+        DemoFingerprint::mark($layout, DemoLayout::content($layout));
+        $layout->save();
 
         return $layout;
     }
@@ -638,9 +826,12 @@ final class ThemeDemoPageInstaller
         return is_string($value) ? $value : '';
     }
 
-    private function alignExistingDemoPage(Site $site, string $themeKey, ThemeDemoPageDefinition $definition, ?Layout $layout): ?Page
+    /** The page that a run of the demo would write to, or null when it would make a new one. */
+    private function existingDemoPage(Site $site, string $themeKey, ThemeDemoPageDefinition $definition): ?Page
     {
-        $layout ??= Layout::query()->firstWhere('key', $definition->layout->value);
+        $layout = Layout::query()->firstWhere('key', $definition->hasContainers()
+            ? $this->definitionLayoutKey($site, $themeKey, $definition)
+            : $definition->layout->value);
         $blueprint = Blueprint::query()->pageType()->firstWhere('key', $definition->type->value);
 
         if ($definition->type === PageTypeEnum::NotFound) {
@@ -654,11 +845,7 @@ final class ThemeDemoPageInstaller
             // Site/domain setup may already have generated this site's error page.
             // Adopt that identity instead of leaving a competing recovery page.
             if ($systemPages->count() === 1) {
-                $page = $systemPages->firstOrFail();
-                $layout ??= resolve(LayoutCreator::class)->create($definition->layout);
-                $page->fill(['name' => $definition->name, 'layout_id' => $layout->getKey()])->save();
-
-                return $page;
+                return $systemPages->firstOrFail();
             }
         }
 
@@ -669,22 +856,21 @@ final class ThemeDemoPageInstaller
             ->whereNull('parent_id');
 
         if ($layout instanceof Layout) {
-            if ((clone $mutableLookup)->where('layout_id', $layout->getKey())->exists()) {
-                return null;
+            $page = (clone $mutableLookup)->where('layout_id', $layout->getKey())->first();
+
+            if ($page instanceof Page) {
+                return $page;
             }
+        }
 
-            // The base installer repaired layouts before Core's mutable lookup.
-            // Retain that adoption path for legacy metadata, but update only
-            // the compatible page Core would adopt, never every shared name.
-            $legacyPage = $mutableLookup->first();
+        // The same page under another layout, also from a demo that did not name
+        // its theme or surface yet; never the page of another theme or surface.
+        $legacyPage = $mutableLookup->first();
 
-            if ($legacyPage instanceof Page
-                && in_array(data_get($legacyPage->meta, 'theme_demo.theme_key'), [null, $themeKey], true)
-                && in_array(data_get($legacyPage->meta, 'theme_demo.surface'), [null, $definition->surface], true)) {
-                $legacyPage->fill(['layout_id' => $layout->getKey()])->save();
-
-                return null;
-            }
+        if ($legacyPage instanceof Page
+            && in_array(data_get($legacyPage->meta, 'theme_demo.theme_key'), [null, $themeKey], true)
+            && in_array(data_get($legacyPage->meta, 'theme_demo.surface'), [null, $definition->surface], true)) {
+            return $legacyPage;
         }
 
         $identityMatches = Page::query()
@@ -696,62 +882,92 @@ final class ThemeDemoPageInstaller
 
         // Older seeds can leave duplicate identities after name/slug changes.
         // Ambiguity must fall back to Core rather than choosing either page.
-        if ($identityMatches->count() !== 1) {
-            return null;
-        }
-
-        $page = $identityMatches->firstOrFail();
-        $layout ??= resolve(LayoutCreator::class)->create($definition->layout);
-
-        // PageCreator looks up mutable name/layout fields. Align only this
-        // demo identity: names can change monthly or be shared by different
-        // surfaces. Keep the alignment atomic with translation persistence.
-        $page->fill(['name' => $definition->name, 'layout_id' => $layout->getKey()])->save();
-
-        return $page;
+        return $identityMatches->count() === 1 ? $identityMatches->firstOrFail() : null;
     }
 
     /**
-     * Creates the widgets a definition's `containers` reference, then writes
-     * those containers onto the resolved page-specific demo `Layout` model.
-     *
-     * A missing `Layout` model on `$page` is treated as a broken install
-     * rather than a legitimate skip: `PageCreator::createPage()` always
-     * resolves (and creates, if needed) a `layout_id`, so reaching this
-     * method without a loaded `Layout` relation means something upstream
-     * failed silently. By this point `render_data['sections']` has already
-     * been stripped in favour of `$definition->containers`, so silently
-     * returning here would leave the page half-seeded with no diagnostic.
+     * PageCreator looks up mutable name/layout fields. Align only this demo
+     * identity: names can change monthly or be shared by different surfaces.
+     * Keep the alignment atomic with translation persistence.
      */
-    private function installLayoutContainers(Page $page, ThemeDemoPageDefinition $definition): void
+    private function alignExistingDemoPage(Page $page, ThemeDemoPageDefinition $definition, ?Layout $layout): void
     {
-        $layout = $page->layout;
+        $layout ??= Layout::query()->firstWhere('key', $definition->layout->value)
+            ?? resolve(LayoutCreator::class)->create($definition->layout);
 
-        if (! $layout instanceof Layout) {
-            throw new RuntimeException(sprintf(
-                'Demo page [%s] has no resolvable layout; PageCreator::createPage() always resolves a layout_id (creating the Layout row if needed), so a missing Layout model here indicates a broken install rather than an expected skip.',
-                $definition->name,
-            ));
-        }
-
-        $this->createDefinitionWidgets($definition);
-
-        $layout->update([
-            'containers' => $definition->containers,
-        ]);
+        $page->fill(['name' => $definition->name, 'layout_id' => $layout->getKey()])->save();
     }
 
-    private function createDefinitionWidgets(ThemeDemoPageDefinition $definition): void
+    /**
+     * The key of each demo section on this site, by the key in the definition.
+     *
+     * @return array<string, string>
+     */
+    private function widgetKeysForSite(Site $site, ThemeDemoPageDefinition $definition): array
     {
-        $blueprints = $definition->widgets ?? [];
+        $keys = [];
 
-        if ($blueprints === []) {
-            return;
+        foreach ($definition->widgets ?? [] as $blueprint) {
+            $key = $blueprint['args'][0] ?? null;
+
+            if ($blueprint['method'] === self::SECTION_METHOD && is_string($key)) {
+                $keys[$key] = WidgetCreator::keyForSite($key, $site);
+            }
         }
 
+        return $keys;
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $containers
+     * @param  array<string, string>  $widgetKeys
+     * @return array<string, array<string, mixed>>
+     */
+    private function containersForSite(array $containers, array $widgetKeys): array
+    {
+        array_walk_recursive($containers, static function (mixed &$value, int|string $name) use ($widgetKeys): void {
+            if ($name === 'widget_key' && is_string($value)) {
+                $value = $widgetKeys[$value] ?? $value;
+            }
+        });
+
+        return $containers;
+    }
+
+    /**
+     * Somebody arranged this layout, so nothing is added to it. The sections of this site that it still holds are
+     * refreshed one by one, each unless it was edited itself. Sections of an older demo have no record and stay.
+     *
+     * @param  array<string, string>  $widgetKeys
+     */
+    private function refreshSectionsOfEditedLayout(Layout $layout, ThemeDemoPageDefinition $definition, array $widgetKeys, ThemeDemoKept $kept): void
+    {
+        $usedKeys = [];
+        $containers = $layout->containers ?? [];
+        array_walk_recursive($containers, static function (mixed $value, int|string $name) use (&$usedKeys): void {
+            if ($name === 'widget_key' && is_string($value)) {
+                $usedKeys[] = $value;
+            }
+        });
+
+        $kept->sections += count(array_intersect(array_keys($widgetKeys), $usedKeys));
+        $storedKeys = Widget::query()->whereIn('key', array_intersect($widgetKeys, $usedKeys))->pluck('key')->all();
+
+        $this->createDefinitionWidgets($definition, array_filter($widgetKeys, static fn (string $key): bool => in_array($key, $storedKeys, true)), $kept);
+    }
+
+    /**
+     * Creates the widgets a definition's `containers` reference, before those
+     * containers are written to the layout. A section whose key is missing
+     * from `$widgetKeys` is skipped.
+     *
+     * @param  array<string, string>  $widgetKeys
+     */
+    private function createDefinitionWidgets(ThemeDemoPageDefinition $definition, array $widgetKeys, ThemeDemoKept $kept): void
+    {
         $widgetCreator = resolve(WidgetCreator::class);
 
-        foreach ($blueprints as $blueprint) {
+        foreach ($definition->widgets ?? [] as $blueprint) {
             $method = $blueprint['method'];
 
             if (! is_string($method) || $method === '' || ! method_exists($widgetCreator, $method)) {
@@ -768,6 +984,27 @@ final class ThemeDemoPageInstaller
                     'Demo widget blueprint [%s] args must be an array.',
                     $method,
                 ));
+            }
+
+            if ($method === self::SECTION_METHOD && is_string($args[0] ?? null)) {
+                $key = $widgetKeys[$args[0]] ?? null;
+
+                if ($key === null) {
+                    continue;
+                }
+
+                if ($widgetCreator->hasEditedBespokeWidget($key)) {
+                    $kept->sections++;
+
+                    continue;
+                }
+
+                $args[0] = $key;
+            }
+
+            // Every site uses this one row, so its settings are not the demo's to put back.
+            if ($method === 'pageContentWidget' && Widget::query()->where('key', 'page-content')->exists()) {
+                continue;
             }
 
             $widgetCreator->{$method}(...$args);
@@ -788,7 +1025,7 @@ final class ThemeDemoPageInstaller
         foreach ($languages as $language) {
             $translations[(string) $language->code] = [
                 'title' => $definition->title,
-                'content' => $this->contentWithoutDuplicateHeroHeading($definition),
+                'content' => $this->contentWithoutRepeatedHeading($definition),
                 'summary' => $definition->renderData['summary'] ?? null,
                 'meta' => [
                     'description' => $definition->renderData['summary'] ?? null,
@@ -821,18 +1058,19 @@ final class ThemeDemoPageInstaller
         return $translations;
     }
 
-    private function contentWithoutDuplicateHeroHeading(ThemeDemoPageDefinition $definition): string
+    private function contentWithoutRepeatedHeading(ThemeDemoPageDefinition $definition): string
     {
         $content = ltrim($definition->content);
-        $heroTitle = $this->heroTitle($definition);
+        // The page already opens with its title or with the hero's heading.
+        $shownHeadings = array_map($this->normaliseHeadingText(...), [$definition->title, $this->heroTitle($definition)]);
 
-        if ($content === '' || $heroTitle === '') {
+        if ($content === '') {
             return $definition->content;
         }
 
         $contentWithoutHeading = preg_replace_callback(
             '/^<h[1-3][^>]*>.*?<\\/h[1-3]>\\s*/is',
-            fn (array $matches): string => $this->normaliseHeadingText($matches[0]) === $this->normaliseHeadingText($heroTitle)
+            fn (array $matches): string => in_array($this->normaliseHeadingText($matches[0]), $shownHeadings, true)
                 ? ''
                 : $matches[0],
             $content,
@@ -1559,7 +1797,7 @@ HTML;
             'ai-agent' => [
                 'summary' => 'AI Agent demo content for Aria Agents.',
                 'heroHeading' => 'Resolve more, queue less.',
-                'heroSummary' => 'Aria reads the ticket, gathers context from your tools, takes the action, and closes the loop — autonomously. Your team handles the hard 49%; Aria handles the rest.',
+                'heroSummary' => 'Aria reads the ticket, gathers context from your tools, takes the action, and closes the loop, all on its own. Your team handles the hard 49%; Aria handles the rest.',
                 'featuresHeading' => 'AI Agent sections',
                 'featuresSummary' => 'Portable demo content using the AI Agent theme profile.',
                 'features' => [
@@ -1573,7 +1811,7 @@ HTML;
             'aeo-analytics' => [
                 'summary' => 'AEO Analytics demo content for Visible AEO.',
                 'heroHeading' => "Your brand's answer-engine scoreboard.",
-                'heroSummary' => 'Track every time ChatGPT, Perplexity, Gemini, and Copilot mention, cite, or recommend you — and see exactly where you\'re winning and where you\'re invisible.',
+                'heroSummary' => 'Track every time ChatGPT, Perplexity, Gemini, and Copilot mention, cite, or recommend you, and see exactly where you\'re winning and where you\'re invisible.',
                 'featuresHeading' => 'AEO Analytics sections',
                 'featuresSummary' => 'Portable demo content using the AEO Analytics theme profile.',
                 'features' => [
@@ -1587,7 +1825,7 @@ HTML;
             'fintech-trust' => [
                 'summary' => 'Fintech Trust demo content for Tessera Verify.',
                 'heroHeading' => 'Business identity verification, built for regulators and revenue.',
-                'heroSummary' => 'Verify a business in seconds — ownership, registration, sanctions, and risk — with an audit trail your compliance team and your auditors both trust.',
+                'heroSummary' => 'Verify a business in seconds, from ownership and registration to sanctions and risk, with an audit trail your compliance team and your auditors both trust.',
                 'featuresHeading' => 'Fintech Trust sections',
                 'featuresSummary' => 'Portable demo content using the Fintech Trust theme profile.',
                 'features' => [
@@ -1601,7 +1839,7 @@ HTML;
             'crypto-defi' => [
                 'summary' => 'Crypto DeFi demo content for Helix Protocol.',
                 'heroHeading' => 'Put your assets to work, on-chain.',
-                'heroSummary' => 'Helix is a permissionless lending market where deposits earn yield and borrowers tap instant liquidity — settled in seconds, secured by audited contracts.',
+                'heroSummary' => 'Helix is a permissionless lending market where deposits earn yield and borrowers tap instant liquidity, settled in seconds, secured by audited contracts.',
                 'featuresHeading' => 'Crypto DeFi sections',
                 'featuresSummary' => 'Portable demo content using the Crypto DeFi theme profile.',
                 'features' => [
@@ -1615,7 +1853,7 @@ HTML;
             'quant-trading' => [
                 'summary' => 'Quant Trading demo content for Meridian Quant.',
                 'heroHeading' => 'Returns engineered by research, governed by risk.',
-                'heroSummary' => 'Meridian runs a diversified book of systematic strategies across equities, futures, and FX — backed by transparent reporting and hard risk limits. Figures shown are illustrative.',
+                'heroSummary' => 'Meridian runs a diversified book of systematic strategies across equities, futures, and FX, backed by transparent reporting and hard risk limits. Figures shown are illustrative.',
                 'featuresHeading' => 'Quant Trading sections',
                 'featuresSummary' => 'Portable demo content using the Quant Trading theme profile.',
                 'features' => [
@@ -1853,7 +2091,7 @@ HTML;
             'travel-tourism' => [
                 'summary' => 'Travel & Tourism demo content for Meridian Travel.',
                 'heroHeading' => 'Go further, slower.',
-                'heroSummary' => 'We design small-group and tailor-made journeys for travellers who want more than a checklist — local guides, honest pacing, and time to actually be somewhere. Tell us where you\'re dreaming of and we\'ll build the trip around you.',
+                'heroSummary' => 'We design small-group and tailor-made journeys for travellers who want more than a checklist: local guides, honest pacing, and time to actually be somewhere. Tell us where you\'re dreaming of and we\'ll build the trip around you.',
                 'featuresHeading' => 'Travel & Tourism sections',
                 'featuresSummary' => 'Portable demo content using the Travel & Tourism theme profile.',
                 'features' => [
@@ -1895,7 +2133,7 @@ HTML;
             'recruitment-jobs' => [
                 'summary' => 'Recruitment & Jobs demo content for Beacon Talent.',
                 'heroHeading' => 'Find your next role. Or your next hire.',
-                'heroSummary' => 'We\'re a specialist recruitment team working across Tech, Finance, and Healthcare. We take the time to understand the role and the person — so candidates land somewhere they fit, and employers hire people who stay.',
+                'heroSummary' => 'We\'re a specialist recruitment team working across Tech, Finance, and Healthcare. We take the time to understand the role and the person, so candidates land somewhere they fit, and employers hire people who stay.',
                 'featuresHeading' => 'Recruitment & Jobs sections',
                 'featuresSummary' => 'Portable demo content using the Recruitment & Jobs theme profile.',
                 'features' => [

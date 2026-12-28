@@ -190,14 +190,28 @@ it('applies the look chosen on the Foundation theme record and keeps the accent 
         ->and($tokens->presetLook)->toBeTrue();
 });
 
-it('keeps the default look on the default shell', function (): void {
+it('gives a site that chose no other look the default colours', function (): void {
     $tokens = ResolveFoundationThemeTokensAction::run(
         theme: (new Theme)->forceFill(['key' => FoundationThemeServiceProvider::THEME_KEY, 'meta' => []]),
         settings: new FoundationThemeSettings(foundationLookSettingDefaults()),
         presetKey: 'default',
     );
 
-    expect($tokens->presetLook)->toBeFalse();
+    expect($tokens->presetLook)->toBeTrue()
+        ->and($tokens->pageBackground)->toBe('rgb(255, 255, 255)')
+        ->and($tokens->darkPageBackground)->toBe('rgb(23, 17, 28)')
+        ->and($tokens->accentColor)->toBe('#4a2157')
+        ->and($tokens->darkAccentColor)->toBe('#f6b99a')
+        ->and($tokens->inverseBackground)->toBe('#4a2157');
+});
+
+it('keeps a colour the owner set over the default look', function (): void {
+    $tokens = ResolveFoundationThemeTokensAction::run(
+        theme: (new Theme)->forceFill(['key' => FoundationThemeServiceProvider::THEME_KEY, 'meta' => []]),
+        settings: new FoundationThemeSettings([...foundationLookSettingDefaults(), 'accent_color' => '#0b5cad']),
+    );
+
+    expect($tokens->accentColor)->toBe('#0b5cad')->and($tokens->darkAccentColor)->toBeNull();
 });
 
 it('leaves another theme on its own settings even when its preset shares a look name', function (): void {

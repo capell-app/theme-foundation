@@ -12,6 +12,7 @@ use Capell\FoundationTheme\Actions\RemoveUnavailableThemeDemoSectionsAction;
 use Capell\FoundationTheme\Contracts\ProvidesThemeDemoContent;
 use Capell\FoundationTheme\Enums\FoundationSectionWidgetComponentEnum;
 use Capell\FoundationTheme\Support\SearchSwitch;
+use Carbon\CarbonImmutable;
 
 /**
  * A complete general-purpose site that demonstrates Foundation without
@@ -19,9 +20,25 @@ use Capell\FoundationTheme\Support\SearchSwitch;
  */
 final class FoundationDemoContent implements ProvidesThemeDemoContent
 {
-    private const string BRAND = 'Field Office';
+    private const string BRAND = 'Marrowby Reading Room';
 
-    private const string SUPPORT_EMAIL = 'hello@fieldoffice.example';
+    private const string SUPPORT_EMAIL = 'hello@marrowbyreadingroom.example';
+
+    private const string PHONE = '01632 960 147';
+
+    /** The picture of the building is under CC BY 4.0, which asks for this credit wherever it is shown. */
+    private const string HALL_CREDIT = 'Photograph: Tim Sheerman-Chase, cropped.';
+
+    /** @var list<array{day: string, hours: string}> */
+    private const array OPENING_HOURS = [
+        ['day' => 'Monday', 'hours' => 'Closed'],
+        ['day' => 'Tuesday', 'hours' => '10am to 5pm'],
+        ['day' => 'Wednesday', 'hours' => '10am to 5pm'],
+        ['day' => 'Thursday', 'hours' => '10am to 8pm'],
+        ['day' => 'Friday', 'hours' => '10am to 5pm'],
+        ['day' => 'Saturday', 'hours' => '10am to 4pm'],
+        ['day' => 'Sunday', 'hours' => 'Closed'],
+    ];
 
     /**
      * Search is optional. Without it the installer drops the search sections, so links and copy
@@ -34,18 +51,17 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
      */
     public function definitions(string $themeKey, string $themeName, string $baseUrl): array
     {
-        $media = ThemeDemoMedia::groupedForTheme($themeKey);
         $this->searchAvailable = CapellCore::isPackageAvailable(RemoveUnavailableThemeDemoSectionsAction::PACKAGE_BY_SECTION['search']);
 
         $definitions = [
-            $this->homepage($themeKey, $media),
-            $this->directory($themeKey, $media),
-            $this->detail($themeKey, $media),
+            $this->homepage($themeKey),
+            $this->directory($themeKey),
+            $this->detail($themeKey),
             $this->contact($themeKey),
             $this->empty($themeKey),
             $this->notFound($themeKey),
             $this->cta($themeKey),
-            $this->walkThrough($themeKey),
+            $this->rooms($themeKey),
         ];
 
         return array_map(
@@ -159,8 +175,8 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
                 'name' => sprintf('Foundation %s (%s)', ucfirst($sectionType), $definition->surface),
                 'component' => $component->value,
                 'meta' => [
-                    ...$section,
                     'anchor' => $occurrence === 1 ? $sectionType : sprintf('%s-%d', $sectionType, $occurrence),
+                    ...$section,
                 ],
             ];
         }
@@ -168,67 +184,63 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
         return $sectionWidgets;
     }
 
-    /**
-     * @param  array{hero: list<string>, listing: list<string>, detail: list<string>, proof: list<string>, contact: list<string>, cta: list<string>}  $media
-     */
-    private function homepage(string $themeKey, array $media): ThemeDemoPageDefinition
+    private function homepage(string $themeKey): ThemeDemoPageDefinition
     {
+        $home = '/theme-' . $themeKey;
+
         return new ThemeDemoPageDefinition(
             surface: 'homepage',
             name: self::BRAND . ' Home',
-            title: self::BRAND . ' | Practical places, plainly made',
+            title: self::BRAND . ': library, craft studio and meeting room',
             slug: 'theme-' . $themeKey,
-            content: $this->prose(
-                'Practical places, plainly made',
-                'We help small organisations turn overlooked spaces into useful, welcoming places.',
-            ),
+            content: '',
             renderData: [
-                'summary' => 'Field Office is a small research and design practice for community spaces, shared workshops, and useful public rooms.',
+                'summary' => 'A village library, craft studio and meeting room in the old schoolhouse on School Lane, open Tuesday to Saturday.',
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
                 'sections' => [
-                    $this->heroSection(
-                        eyebrow: 'Research and spatial practice',
-                        heading: 'Practical places, plainly made',
-                        summary: 'We help small organisations understand a place, agree what matters, and make the next useful change.',
-                        primaryLabel: 'Start a conversation',
-                        primaryUrl: 'theme-' . $themeKey . '-contact',
-                        secondaryLabel: 'Explore our field notes',
-                        secondaryUrl: '#content-listing',
-                        primaryIsPath: true,
-                    ),
-                    $this->featuresSection(
-                        heading: 'What we work on',
-                        summary: 'Focused support for teams making shared places work harder and feel better.',
-                    ),
-                    $this->searchSection(
-                        heading: 'Find a useful field note',
-                        summary: 'Search our practical notes on briefs, walk-throughs, workshops, and handovers.',
-                        results: $this->suggestedSearchResults($themeKey),
-                    ),
-                    $this->contentListingSection(
-                        heading: 'Notes from the field',
-                        summary: 'Short, practical guidance drawn from the questions we hear most often.',
-                        media: $media,
-                        themeKey: $themeKey,
-                    ),
-                    $this->proofSection(
-                        heading: 'A clear way of working',
-                        summary: 'Enough structure to keep a project moving, without turning it into a process exercise.',
-                    ),
-                    $this->paginationSection(
-                        currentPage: 1,
-                        totalPages: 1,
-                    ),
-                    $this->ctaSection(
-                        heading: 'Have a place with potential?',
-                        summary: 'Tell us what is changing, who the place is for, and what needs to work better.',
-                        primaryLabel: 'Tell us about it',
-                        primaryUrl: 'theme-' . $themeKey . '-contact',
-                        secondaryLabel: 'See how we work',
-                        secondaryUrl: '#proof',
-                        primaryIsPath: true,
-                    ),
+                    [
+                        'type' => 'hero',
+                        'heading' => 'A library, craft studio and meeting room for Marrowby',
+                        'summary' => 'Borrow a book, throw a pot or hire a room in the old schoolhouse on School Lane. Everyone is welcome, member or not.',
+                        'mediaUrl' => SelfHostedDemoMedia::firstScreenUrl('foundation'),
+                        'mediaAlt' => 'Wooden reading tables under tall windows, with bookshelves along one side',
+                        'actions' => [
+                            ['label' => 'See what is on', 'url' => $home . '-directory', 'style' => 'primary'],
+                            ['label' => 'Plan a visit', 'url' => $home . '-contact', 'style' => 'secondary'],
+                        ],
+                    ],
+                    [
+                        'type' => 'features',
+                        'variant' => 'strip',
+                        'items' => [
+                            ['title' => 'Open', 'summary' => 'Tuesday to Saturday, from 10am'],
+                            ['title' => 'Find us', 'summary' => '2 School Lane, Marrowby'],
+                            ['title' => 'Membership', 'summary' => '£12 a year, free for under 18s'],
+                        ],
+                    ],
+                    $this->eventsSection($themeKey, limit: 4, pictures: [
+                        ['image' => $this->picture('wheel'), 'alt' => 'Two hands shaping clay on a potter\'s wheel'],
+                        ['image' => $this->picture('story'), 'alt' => 'The children\'s corner, with low shelves and round seats'],
+                        ['image' => $this->picture('clay'), 'alt' => 'Hands pressing a small piece of clay on a studio table'],
+                    ]),
+                    $this->roomsSection($themeKey),
+                    [
+                        'type' => 'proof',
+                        'variant' => 'quote',
+                        'items' => [
+                            ['quote' => 'I came in to get out of the rain and left with a library card, a pottery class and three new friends.', 'title' => 'Joan Hartley', 'metric' => 'member since 2019'],
+                        ],
+                    ],
+                    [
+                        'type' => 'content-listing',
+                        'variant' => 'dated',
+                        'anchor' => 'notices',
+                        'heading' => 'Notices',
+                        'items' => $this->notices($themeKey),
+                    ],
+                    $this->peopleSection('pale'),
+                    $this->joinSection($themeKey),
                 ],
             ],
             type: PageTypeEnum::Home,
@@ -236,137 +248,146 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
         );
     }
 
-    /**
-     * @param  array{hero: list<string>, listing: list<string>, detail: list<string>, proof: list<string>, contact: list<string>, cta: list<string>}  $media
-     */
-    private function directory(string $themeKey, array $media): ThemeDemoPageDefinition
+    /** @return list<array{title: string, summary: string, publishedDate: string, url?: string}> */
+    private function notices(string $themeKey): array
+    {
+        return [
+            ['title' => 'What we mended at the repair café', 'summary' => 'Twelve kettles, nine lamps and one wedding dress went home working.', 'publishedDate' => $this->longDate($this->daysAgo(9)), 'url' => '/theme-' . $themeKey . '-detail'],
+            ['title' => 'The kiln has been serviced', 'summary' => 'Firing starts again this week. Pots left before the service are ready to collect.', 'publishedDate' => $this->longDate($this->daysAgo(16))],
+            ['title' => 'New large print shelf', 'summary' => 'Sixty titles chosen by our Thursday readers, next to the front desk.', 'publishedDate' => $this->longDate($this->daysAgo(30))],
+        ];
+    }
+
+    private function directory(string $themeKey): ThemeDemoPageDefinition
     {
         return new ThemeDemoPageDefinition(
             surface: 'directory',
-            name: self::BRAND . ' Field Notes',
-            title: 'Field notes | ' . self::BRAND,
+            name: self::BRAND . ' What Is On',
+            title: 'What is on',
             slug: 'theme-' . $themeKey . '-directory',
-            content: $this->prose(
-                'Useful notes for shared places',
-                'Browse practical guidance for planning, testing, adapting, and caring for community spaces.',
-            ),
+            content: '',
             renderData: [
-                'summary' => $this->searchAvailable
-                    ? 'A searchable collection of practical notes for teams responsible for shared spaces.'
-                    : 'A collection of practical notes for teams responsible for shared spaces.',
+                'summary' => 'Classes, clubs and repair days at Marrowby Reading Room, with dates, times and prices.',
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
                 'sections' => [
-                    $this->heroSection(
-                        eyebrow: 'Field notes',
-                        heading: 'Useful notes for shared places',
-                        summary: $this->searchAvailable
-                            ? 'Search by topic or browse the complete collection, from the first walk-through to a useful handover.'
-                            : 'Browse the complete collection, from the first walk-through to a useful handover.',
-                        primaryLabel: $this->searchAvailable ? 'Search the notes' : 'Browse the notes',
-                        primaryUrl: $this->searchAvailable ? '#search' : '#content-listing',
-                        secondaryLabel: 'Discuss a project',
-                        secondaryUrl: 'theme-' . $themeKey . '-contact',
-                        secondaryIsPath: true,
-                    ),
+                    [
+                        'type' => 'hero',
+                        'variant' => 'page',
+                        'trail' => [['label' => 'Home', 'url' => '/theme-' . $themeKey]],
+                        'heading' => 'What is on',
+                        'summary' => 'Classes, clubs and repair days in the old schoolhouse. Turn up unless it says to book.',
+                        'actions' => [],
+                    ],
+                    $this->eventsSection($themeKey, heading: 'Coming up', link: false),
                     $this->searchSection(
-                        heading: 'Search the field notes',
-                        summary: 'Try a place type, project stage, or practical question.',
+                        heading: 'Looking for something else?',
+                        summary: 'Search our pages and notices.',
                         results: $this->suggestedSearchResults($themeKey),
                     ),
-                    $this->contentListingSection(
-                        heading: 'All field notes',
-                        summary: 'The newest notes appear first. Every note is written to be used, shared, and adapted.',
-                        media: $media,
-                        themeKey: $themeKey,
-                    ),
-                    $this->paginationSection(
-                        currentPage: 1,
-                        totalPages: 1,
-                    ),
-                    $this->ctaSection(
-                        heading: 'Need a note we have not written?',
-                        summary: 'Send us the question. If a useful answer already exists, we will point you to it.',
-                        primaryLabel: $this->searchAvailable ? 'Search the notes' : 'Browse the notes',
-                        primaryUrl: $this->searchAvailable ? '#search' : '#content-listing',
-                        secondaryLabel: 'Ask Field Office',
-                        secondaryUrl: 'theme-' . $themeKey . '-contact',
-                        secondaryIsPath: true,
-                    ),
+                    [
+                        'type' => 'cta',
+                        'heading' => 'Run a class with us',
+                        'summary' => 'Tell us what you would like to teach and which evenings suit you. We provide the room and the kettle.',
+                        'actions' => [
+                            ['label' => 'Send us your idea', 'url' => '/theme-' . $themeKey . '-contact#form', 'style' => 'primary'],
+                            ['label' => 'See the rooms', 'url' => '/theme-' . $themeKey . '-rooms', 'style' => 'secondary'],
+                        ],
+                    ],
                 ],
             ],
             layout: LayoutEnum::Results,
         );
     }
 
-    /**
-     * @param  array{hero: list<string>, listing: list<string>, detail: list<string>, proof: list<string>, contact: list<string>, cta: list<string>}  $media
-     */
-    private function detail(string $themeKey, array $media): ThemeDemoPageDefinition
+    private function detail(string $themeKey): ThemeDemoPageDefinition
     {
         return new ThemeDemoPageDefinition(
             surface: 'detail',
-            name: self::BRAND . ' Field Note',
-            title: 'A practical brief for a shared workshop | ' . self::BRAND,
+            name: self::BRAND . ' Notice',
+            title: 'What we mended at the repair café',
             slug: 'theme-' . $themeKey . '-detail',
-            content: $this->prose(
-                'A practical brief for a shared workshop',
-                'Start with the people, activities, constraints, and decisions the space needs to support.',
-            ),
+            content: '<p>Forty people came through the door on Saturday with something broken under one arm. By four o\'clock most of them had gone home with it working.</p>'
+                . '<h2>Kettles first</h2>'
+                . '<p>Twelve kettles arrived in the first hour. Nine had a worn switch, which costs less than two pounds to replace. Tom Baird showed three people how to do the next one themselves.</p>'
+                . '<h2>The wedding dress</h2>'
+                . '<p>Annie Lindqvist spent the afternoon on a dress from 1962 with a torn hem and four missing buttons. The owner\'s granddaughter wears it in June.</p>'
+                . '<h2>What we could not mend</h2>'
+                . '<p>Two televisions and a very old toaster were past saving. We took them to the recycling centre in Harfield so nobody had to carry them home.</p>'
+                . '<p>The next repair café is on ' . $this->longDate($this->nextDay('Saturday', 1)) . ', from 10am to 3pm. It is free and you do not need to book.</p>',
             renderData: [
-                'summary' => 'A short guide to writing a workshop brief that helps a team make useful decisions without fixing the answer too early.',
+                'summary' => 'Twelve kettles, nine lamps and one wedding dress went home working from the last repair café.',
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
                 'sections' => [
-                    $this->heroSection(
-                        eyebrow: 'Field note',
-                        heading: 'A practical brief for a shared workshop',
-                        summary: 'A useful brief names the decisions ahead, the people involved, and the evidence the team still needs.',
-                        primaryLabel: 'Discuss your brief',
-                        primaryUrl: '#form',
-                        secondaryLabel: 'Back to all field notes',
-                        secondaryUrl: 'theme-' . $themeKey . '-directory',
-                        secondaryIsPath: true,
-                        media: $media,
-                        mediaKey: 'detail',
-                        mediaAlt: 'A shared worktable prepared for a planning session',
-                    ),
-                    $this->featuresSection(
-                        heading: 'Three things the brief should make clear',
-                        summary: 'Keep it short enough to use and specific enough to guide the next decision.',
-                    ),
-                    $this->formSection(
-                        heading: 'Bring us your working brief',
-                        summary: 'Share the project stage and the decision that feels hardest to make next.',
-                    ),
-                    $this->ctaSection(
-                        heading: 'Keep exploring the field notes',
-                        summary: 'Find practical guidance for site visits, workshops, prototypes, and handovers.',
-                        primaryLabel: 'Browse all field notes',
-                        primaryUrl: 'theme-' . $themeKey . '-directory',
-                        secondaryLabel: $this->searchAvailable ? 'Search the collection' : 'Ask Field Office',
-                        secondaryUrl: $this->searchAvailable ? 'theme-' . $themeKey . '-directory#search' : 'theme-' . $themeKey . '-contact',
-                        primaryIsPath: true,
-                        secondaryIsPath: true,
-                    ),
+                    [
+                        'type' => 'hero',
+                        'variant' => 'page',
+                        'trail' => [['label' => 'Home', 'url' => '/theme-' . $themeKey], ['label' => 'Notices', 'url' => '/theme-' . $themeKey . '#notices']],
+                        'eyebrow' => $this->longDate($this->daysAgo(9)) . ', by Dev Mistry',
+                        'heading' => 'What we mended at the repair café',
+                        'summary' => 'Twelve kettles, nine lamps and one wedding dress went home working.',
+                        'mediaUrl' => $this->picture('studio'),
+                        'mediaAlt' => 'The craft studio, with workbenches, tools and shelves',
+                        'actions' => [],
+                    ],
+                    [
+                        'type' => 'content-listing',
+                        'variant' => 'dated',
+                        'anchor' => 'more-notices',
+                        'heading' => 'More notices',
+                        'moreUrl' => '/theme-' . $themeKey . '#notices',
+                        'moreLabel' => 'All notices',
+                        'items' => array_slice($this->notices($themeKey), 1),
+                    ],
+                    [
+                        'type' => 'cta',
+                        'heading' => 'Bring something to the next one',
+                        'summary' => $this->longDate($this->nextDay('Saturday', 1)) . ', 10am to 3pm. Anything with a plug, a hem or a hinge.',
+                        'actions' => [
+                            ['label' => 'See what is on', 'url' => '/theme-' . $themeKey . '-directory', 'style' => 'primary'],
+                            ['label' => 'Help on the day', 'url' => '/theme-' . $themeKey . '-contact#form', 'style' => 'secondary'],
+                        ],
+                    ],
                 ],
             ],
         );
     }
 
-    private function walkThrough(string $themeKey): ThemeDemoPageDefinition
+    private function rooms(string $themeKey): ThemeDemoPageDefinition
     {
         return new ThemeDemoPageDefinition(
-            surface: 'walk-through',
-            name: self::BRAND . ' Walk-through',
-            title: 'Planning a useful first walk-through',
-            slug: 'theme-' . $themeKey . '-walk-through',
-            content: '<p>Walk the route with someone who opens the building and someone visiting for the first time. Ask each person where they stop, what they carry, and which signs they rely on.</p>'
-                . '<p>Mark those stops on a floor plan. Before leaving, agree which observation to check on the next visit and who will follow it up.</p>',
+            surface: 'rooms',
+            name: self::BRAND . ' Rooms',
+            title: 'Rooms for hire',
+            slug: 'theme-' . $themeKey . '-rooms',
+            content: '<h2>What is included</h2>'
+                . '<p>Every booking includes tables, chairs, heating and the kitchen next door. Village groups pay half price, and the first hour is free if you are trying a room for the first time.</p>'
+                . '<p>Please leave the room as you found it. The caretaker locks up at 10pm.</p>',
             renderData: [
-                'summary' => 'Prompts for looking, listening, and recording what matters on a site visit.',
+                'summary' => 'Hire the library, craft studio or meeting room by the hour, with tables, chairs and a kitchen included.',
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
+                'sections' => [
+                    [
+                        'type' => 'hero',
+                        'variant' => 'page',
+                        'trail' => [['label' => 'Home', 'url' => '/theme-' . $themeKey]],
+                        'heading' => 'Rooms for hire',
+                        'summary' => 'Three rooms by the hour, for classes, meetings and birthday parties.',
+                        'actions' => [],
+                    ],
+                    [...$this->roomsSection($themeKey), 'heading' => 'Choose a room', 'summary' => null],
+                    [
+                        'type' => 'cta',
+                        'heading' => 'Ask for a date',
+                        'summary' => 'Tell us which room, the day and how many people. We answer within two working days.',
+                        'actions' => [
+                            ['label' => 'Send a message', 'url' => '/theme-' . $themeKey . '-contact#form', 'style' => 'primary'],
+                            ['label' => 'Call ' . self::PHONE, 'url' => 'tel:01632960147', 'style' => 'secondary'],
+                        ],
+                    ],
+                ],
             ],
         );
     }
@@ -375,45 +396,71 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
     {
         return new ThemeDemoPageDefinition(
             surface: 'contact',
-            name: self::BRAND . ' Contact',
-            title: 'Tell us about the place | ' . self::BRAND,
+            name: self::BRAND . ' Visit',
+            title: 'About the Reading Room and how to visit',
             slug: 'theme-' . $themeKey . '-contact',
-            content: $this->prose(
-                'Tell us about the place',
-                'Share what is changing, who uses the space, and what needs to work better.',
-            ),
+            content: '<h2>A schoolhouse that became a library</h2>'
+                . '<p>Marrowby school closed in 1987 and the building stood empty for seven years. In 1994 a group of parents reopened one classroom as a lending library with 900 donated books.</p>'
+                . '<p>The second classroom became a craft studio in 2011 and the old staff room is now the meeting room. The building belongs to the village and every shift is covered by a volunteer.</p>',
             renderData: [
-                'summary' => 'A simple first conversation for teams considering a new brief, a workshop, or a small spatial change.',
+                'summary' => 'Opening hours, directions and what to expect at Marrowby Reading Room, in the old schoolhouse on School Lane.',
+                'page_image' => 'reading-room/library-1',
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
                 'sections' => [
-                    $this->heroSection(
-                        eyebrow: 'Project enquiries',
-                        heading: 'Tell us about the place',
-                        summary: 'Use the form below or write to ' . self::SUPPORT_EMAIL . '. A short, unfinished outline is enough to begin.',
-                        primaryLabel: 'Start the enquiry',
-                        primaryUrl: '#form',
-                        secondaryLabel: 'Write by email',
-                        secondaryUrl: 'mailto:' . self::SUPPORT_EMAIL,
-                    ),
-                    $this->formSection(
-                        heading: 'Start with what you know',
-                        summary: 'Tell us about the place, the people involved, and the next decision ahead.',
-                    ),
-                    $this->featuresSection(
-                        heading: 'What happens next',
-                        summary: 'A calm first step, with no requirement for a finished brief.',
-                    ),
-                    $this->ctaSection(
-                        heading: 'Looking for practical guidance first?',
-                        summary: 'The field notes cover many of the questions that come up before a project begins.',
-                        primaryLabel: $this->searchAvailable ? 'Search the field notes' : 'Browse the field notes',
-                        primaryUrl: 'theme-' . $themeKey . '-directory' . ($this->searchAvailable ? '#search' : ''),
-                        secondaryLabel: $this->searchAvailable ? 'Browse all notes' : 'Back to the homepage',
-                        secondaryUrl: 'theme-' . $themeKey . ($this->searchAvailable ? '-directory' : ''),
-                        primaryIsPath: true,
-                        secondaryIsPath: true,
-                    ),
+                    [
+                        'type' => 'hero',
+                        'variant' => 'page',
+                        'trail' => [['label' => 'Home', 'url' => '/theme-' . $themeKey]],
+                        'heading' => 'About the Reading Room and how to visit',
+                        'summary' => 'We are in the old schoolhouse at the top of School Lane. You do not need to be a member to come in, read or join a class.',
+                        'mediaUrl' => $this->picture('hall'),
+                        'mediaAlt' => 'A brick hall with an outside stair and a bench by the door',
+                        'credit' => self::HALL_CREDIT,
+                        'creditUrl' => 'https://commons.wikimedia.org/wiki/File:The_Pottery_Studio_(Visitor_Centre_and_Gallery),_Watts_Gallery_1.jpg',
+                        'licence' => 'CC BY 4.0',
+                        'licenceUrl' => 'https://creativecommons.org/licenses/by/4.0/',
+                        'actions' => [],
+                    ],
+                    [
+                        'type' => 'opening-hours',
+                        'heading' => 'Opening hours',
+                        'rows' => self::OPENING_HOURS,
+                        'note' => 'We close on bank holidays.',
+                        'notesHeading' => 'Before you come',
+                        'notes' => [
+                            ['title' => 'Getting in', 'description' => 'The side door on School Lane is level and opens at the push of a button. There is an accessible toilet by the library.'],
+                            ['title' => 'With children', 'description' => 'The children\'s corner is open all day. Under eights need an adult with them.'],
+                            ['title' => 'With a dog', 'description' => 'Dogs on a lead are welcome in the library, but not in the craft studio.'],
+                        ],
+                    ],
+                    [
+                        'type' => 'features',
+                        'heading' => 'How to find us',
+                        'items' => [
+                            ['title' => 'By bus', 'summary' => 'The 14 from Harfield stops at the end of School Lane every half hour.'],
+                            ['title' => 'By car', 'summary' => 'Park at the village hall, two minutes away. It is free after 9am.'],
+                            ['title' => 'By bike', 'summary' => 'There are six stands under cover beside the front door.'],
+                        ],
+                    ],
+                    [
+                        ...$this->formSection(
+                            heading: 'Send us a message',
+                            summary: 'We answer within two working days. You can also call ' . self::PHONE . '.',
+                        ),
+                        'anchor' => 'form',
+                    ],
+                    [
+                        'type' => 'features',
+                        'variant' => 'questions',
+                        'tone' => 'pale',
+                        'heading' => 'Common questions',
+                        'items' => [
+                            ['title' => 'Do I have to join to borrow a book?', 'summary' => 'Yes, but it takes two minutes at the desk. Anyone under 18 joins free.'],
+                            ['title' => 'Can I bring my own lunch?', 'summary' => 'Yes. There are tables in the courtyard and a kettle in the kitchen. Please keep food away from the bookshelves.'],
+                            ['title' => 'How do I become a volunteer?', 'summary' => 'Send us a message with the days you are free. New volunteers do two shifts beside someone who knows the desk.'],
+                        ],
+                    ],
                 ],
             ],
             layout: LayoutEnum::System,
@@ -422,61 +469,39 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
 
     private function empty(string $themeKey): ThemeDemoPageDefinition
     {
+        $heading = $this->searchAvailable ? 'Nothing matches that search' : 'Nothing on this subject yet';
+
         return new ThemeDemoPageDefinition(
             surface: 'empty',
             name: self::BRAND . ' No Results',
-            title: $this->emptyHeading() . ' | ' . self::BRAND,
+            title: $heading,
             slug: 'theme-' . $themeKey . '-empty',
-            content: $this->prose(
-                $this->emptyHeading(),
-                $this->searchAvailable
-                    ? 'Try a broader topic, clear the search, or send us the question directly.'
-                    : 'Browse the complete collection, or send us the question directly.',
-            ),
+            content: '',
             renderData: [
-                'summary' => $this->emptyHeading() . '. ' . ($this->searchAvailable
-                    ? 'Try a broader topic or browse the complete collection.'
-                    : 'Browse the complete collection or send us the question.'),
+                'summary' => $heading . '. See what is on, or ask at the desk.',
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
                 'sections' => [
-                    $this->heroSection(
-                        eyebrow: $this->searchAvailable ? 'Search results' : 'Field notes',
-                        heading: $this->emptyHeading(),
-                        summary: $this->searchAvailable
-                            ? 'Try a place type, a project stage, or a broader practical question.'
-                            : 'This topic has no notes yet. The complete collection covers briefs, walk-throughs, workshops, and handovers.',
-                        primaryLabel: 'Browse all field notes',
-                        primaryUrl: 'theme-' . $themeKey . '-directory',
-                        secondaryLabel: 'Back to the homepage',
-                        secondaryUrl: 'theme-' . $themeKey,
-                        primaryIsPath: true,
-                        secondaryIsPath: true,
-                    ),
+                    [
+                        'type' => 'hero',
+                        'variant' => 'page',
+                        'trail' => [['label' => 'Home', 'url' => '/theme-' . $themeKey]],
+                        'heading' => $heading,
+                        'summary' => 'Try a shorter word, or ask us and we will point you to the right shelf.',
+                        'actions' => [
+                            ['label' => 'See what is on', 'url' => '/theme-' . $themeKey . '-directory', 'style' => 'primary'],
+                            ['label' => 'Ask us', 'url' => '/theme-' . $themeKey . '-contact#form', 'style' => 'secondary'],
+                        ],
+                    ],
                     $this->searchSection(
                         heading: 'Try another search',
-                        summary: 'Search by place, activity, project stage, or decision.',
+                        summary: 'Search by class, room or subject.',
                         results: [],
-                        query: 'night shifts',
-                    ),
-                    $this->ctaSection(
-                        heading: 'Still looking for an answer?',
-                        summary: 'Send us the question. We will share a useful starting point if we have one.',
-                        primaryLabel: 'Ask Field Office',
-                        primaryUrl: 'theme-' . $themeKey . '-contact',
-                        secondaryLabel: 'Browse all notes',
-                        secondaryUrl: 'theme-' . $themeKey . '-directory',
-                        primaryIsPath: true,
-                        secondaryIsPath: true,
+                        query: 'night classes',
                     ),
                 ],
             ],
         );
-    }
-
-    private function emptyHeading(): string
-    {
-        return $this->searchAvailable ? 'No field notes match that search' : 'No field notes on this topic yet';
     }
 
     private function notFound(string $themeKey): ThemeDemoPageDefinition
@@ -484,44 +509,24 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
         return new ThemeDemoPageDefinition(
             surface: 'not-found',
             name: self::BRAND . ' 404',
-            title: 'That page could not be found | ' . self::BRAND,
+            title: 'We cannot find that page',
             slug: 'theme-' . $themeKey . '-404',
-            content: $this->prose(
-                'That page could not be found',
-                $this->searchAvailable
-                    ? 'The link may be out of date. Search the field notes or return to the homepage.'
-                    : 'The link may be out of date. Browse the field notes or return to the homepage.',
-            ),
+            content: '',
             renderData: [
-                'summary' => $this->searchAvailable
-                    ? 'That page may have moved. Search the field notes or return to a familiar starting point.'
-                    : 'That page may have moved. Browse the field notes or return to a familiar starting point.',
+                'summary' => 'The page may have moved. See what is on or go back to the home page.',
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
                 'sections' => [
-                    $this->heroSection(
-                        eyebrow: '404',
-                        heading: 'That page could not be found',
-                        summary: $this->searchAvailable
-                            ? 'The link may be out of date. Search the field notes or head back to the homepage.'
-                            : 'The link may be out of date. Browse the field notes or head back to the homepage.',
-                        primaryLabel: $this->searchAvailable ? 'Search the field notes' : 'Browse the field notes',
-                        primaryUrl: 'theme-' . $themeKey . '-directory' . ($this->searchAvailable ? '#search' : ''),
-                        secondaryLabel: 'Back to the homepage',
-                        secondaryUrl: 'theme-' . $themeKey,
-                        primaryIsPath: true,
-                        secondaryIsPath: true,
-                    ),
-                    $this->ctaSection(
-                        heading: 'Find your way back',
-                        summary: 'Browse the complete collection or tell us what you were hoping to find.',
-                        primaryLabel: 'Browse all field notes',
-                        primaryUrl: 'theme-' . $themeKey . '-directory',
-                        secondaryLabel: 'Ask Field Office',
-                        secondaryUrl: 'theme-' . $themeKey . '-contact',
-                        primaryIsPath: true,
-                        secondaryIsPath: true,
-                    ),
+                    [
+                        'type' => 'hero',
+                        'variant' => 'page',
+                        'heading' => 'We cannot find that page',
+                        'summary' => 'It may have moved, or the address may have a typing mistake.',
+                        'actions' => [
+                            ['label' => 'Go to the home page', 'url' => '/theme-' . $themeKey, 'style' => 'primary'],
+                            ['label' => 'See what is on', 'url' => '/theme-' . $themeKey . '-directory', 'style' => 'secondary'],
+                        ],
+                    ],
                 ],
             ],
             type: PageTypeEnum::NotFound,
@@ -533,86 +538,132 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
     {
         return new ThemeDemoPageDefinition(
             surface: 'cta',
-            name: self::BRAND . ' Start A Project',
-            title: 'Start with a site conversation | ' . self::BRAND,
+            name: self::BRAND . ' Membership',
+            title: 'Join as a member',
             slug: 'theme-' . $themeKey . '-cta',
-            content: $this->prose(
-                'Start with a site conversation',
-                'Bring the context, the people involved, and the decision that needs to become clearer.',
-            ),
+            content: '',
             renderData: [
-                'summary' => 'A focused first step for organisations planning a shared space, workshop, or practical change.',
+                'summary' => 'Membership of Marrowby Reading Room is £12 a year, and free for anyone under 18.',
                 'navigation' => $this->navigation($themeKey),
                 'footer' => $this->footer($themeKey),
                 'sections' => [
-                    $this->heroSection(
-                        eyebrow: 'Start a project',
-                        heading: 'Start with a site conversation',
-                        summary: 'We begin with the place as it is, the people who use it, and the next decision that matters.',
-                        primaryLabel: 'Tell us about the place',
-                        primaryUrl: '#form',
-                        secondaryLabel: 'Read the field notes',
-                        secondaryUrl: 'theme-' . $themeKey . '-directory',
-                        secondaryIsPath: true,
-                    ),
-                    $this->featuresSection(
-                        heading: 'A useful first phase',
-                        summary: 'Clear outputs that help a team agree what to do next.',
-                    ),
-                    $this->formSection(
-                        heading: 'Tell us what is changing',
-                        summary: 'An outline is enough. Share the place, the people, and the decision ahead.',
-                    ),
-                    $this->ctaSection(
-                        heading: 'Prefer to explore first?',
-                        summary: 'Browse practical notes from earlier site visits, workshops, and handovers.',
-                        primaryLabel: 'Browse all field notes',
-                        primaryUrl: 'theme-' . $themeKey . '-directory',
-                        secondaryLabel: $this->searchAvailable ? 'Search the notes' : 'Ask Field Office',
-                        secondaryUrl: $this->searchAvailable ? 'theme-' . $themeKey . '-directory#search' : 'theme-' . $themeKey . '-contact',
-                        primaryIsPath: true,
-                        secondaryIsPath: true,
-                    ),
+                    [
+                        'type' => 'hero',
+                        'variant' => 'page',
+                        'trail' => [['label' => 'Home', 'url' => '/theme-' . $themeKey]],
+                        'heading' => 'Join as a member',
+                        'summary' => 'Membership is £12 a year and free for anyone under 18. It pays for books, clay and the heating.',
+                        'mediaUrl' => $this->picture('clay'),
+                        'mediaAlt' => 'Hands pressing a small piece of clay on a studio table',
+                        'actions' => [
+                            ['label' => 'Fill in the form', 'url' => '#form', 'style' => 'primary'],
+                            ['label' => 'Plan a visit first', 'url' => '/theme-' . $themeKey . '-contact', 'style' => 'secondary'],
+                        ],
+                    ],
+                    [
+                        'type' => 'features',
+                        'heading' => 'What members get',
+                        'items' => [
+                            ['title' => 'Eight books at a time', 'summary' => 'Keep them for four weeks, and longer if nobody is waiting.'],
+                            ['title' => 'Two pounds off every class', 'summary' => 'Pottery, book binding, sewing and drawing.'],
+                            ['title' => 'A say in what we do', 'summary' => 'Members vote on new shelves and new classes each March.'],
+                        ],
+                    ],
+                    [
+                        ...$this->formSection(
+                            heading: 'Join today',
+                            summary: 'Send your name and email. Pay at the desk when you collect your card.',
+                            formKey: 'foundation-membership',
+                        ),
+                        'anchor' => 'form',
+                    ],
+                    $this->peopleSection('pale'),
                 ],
             ],
         );
     }
 
     /**
-     * @param  array{hero: list<string>, listing: list<string>, detail: list<string>, proof: list<string>, contact: list<string>, cta: list<string>}  $media
+     * @param  list<array{image: string|null, alt: string}>  $pictures
      * @return array<string, mixed>
      */
-    private function heroSection(
-        string $eyebrow,
-        string $heading,
-        string $summary,
-        string $primaryLabel,
-        string $primaryUrl,
-        string $secondaryLabel,
-        string $secondaryUrl,
-        bool $primaryIsPath = false,
-        bool $secondaryIsPath = false,
-        ?array $media = null,
-        ?string $mediaKey = null,
-        ?string $mediaAlt = null,
-    ): array {
-        $section = [
-            'type' => 'hero',
-            'eyebrow' => $eyebrow,
+    private function eventsSection(string $themeKey, string $heading = 'What is on', ?int $limit = null, array $pictures = [], bool $link = true): array
+    {
+        $home = '/theme-' . $themeKey;
+        $events = [
+            ['title' => 'Story time for under fives', 'summary' => 'Saturday, 10.30am. Free, no need to book.', 'date' => $this->nextDay('Saturday')->toDateString()],
+            ['title' => 'Pottery evening', 'summary' => 'Thursday, 6pm to 8pm. £8, or £6 for members, clay included.', 'date' => $this->nextDay('Thursday', 1)->toDateString()],
+            ['title' => 'Repair café', 'summary' => 'Saturday, 10am to 3pm. Bring anything with a plug, a hem or a hinge.', 'date' => $this->nextDay('Saturday', 1)->toDateString(), 'url' => $home . '-detail'],
+            ['title' => 'Book group', 'summary' => 'Wednesday, 7pm. New readers welcome, even if you did not finish it.', 'date' => $this->nextDay('Wednesday', 2)->toDateString()],
+            ['title' => 'Drawing for beginners', 'summary' => 'Tuesday, 2pm to 4pm. £5, paper and pencils included.', 'date' => $this->nextDay('Tuesday', 3)->toDateString()],
+            ['title' => 'Village history talk', 'summary' => 'Thursday, 7pm. Free, with tea in the interval.', 'date' => $this->nextDay('Thursday', 3)->toDateString()],
+        ];
+        usort($events, fn (array $first, array $second): int => $first['date'] <=> $second['date']);
+
+        return [
+            'type' => 'content-listing',
+            'variant' => 'dated',
             'heading' => $heading,
-            'summary' => $summary,
-            'actions' => [
-                ['label' => $primaryLabel, 'url' => $primaryIsPath ? '/' . $primaryUrl : $primaryUrl, 'style' => 'primary'],
-                ['label' => $secondaryLabel, 'url' => $secondaryIsPath ? '/' . $secondaryUrl : $secondaryUrl, 'style' => 'secondary'],
+            'items' => $limit === null ? $events : array_slice($events, 0, $limit),
+            ...($link ? ['moreUrl' => $home . '-directory', 'moreLabel' => 'All dates'] : []),
+            ...($pictures === [] ? [] : ['pictures' => $pictures]),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function roomsSection(string $themeKey): array
+    {
+        $roomsUrl = '/theme-' . $themeKey . '-rooms';
+
+        return [
+            'type' => 'features',
+            'tone' => 'pale',
+            'heading' => 'Rooms for hire',
+            'summary' => 'Village groups pay half price.',
+            'items' => [
+                ['title' => 'Library', 'summary' => 'Seats 40 for a talk after 5pm. £18 an hour.', 'image' => $this->picture('library'), 'image_alt' => 'Bookshelves beside readers at a long table', 'url' => $roomsUrl, 'link_label' => 'Hire the library'],
+                ['title' => 'Craft studio', 'summary' => 'Benches for 12, two wheels and a kiln. £15 an hour.', 'image' => $this->picture('studio'), 'image_alt' => 'Workbenches, tools and shelves in the craft studio', 'url' => $roomsUrl, 'link_label' => 'Hire the craft studio'],
+                ['title' => 'Meeting room', 'summary' => 'A table for 8 and a screen. £10 an hour.', 'image' => $this->picture('meeting'), 'image_alt' => 'White chairs round a wooden table by the window', 'url' => $roomsUrl, 'link_label' => 'Hire the meeting room'],
             ],
         ];
+    }
 
-        if (is_array($media) && is_string($mediaKey)) {
-            $section['mediaUrl'] = $media[$mediaKey][0] ?? $media['hero'][0];
-            $section['mediaAlt'] = $mediaAlt;
-        }
+    /**
+     * @return array<string, mixed>
+     */
+    private function peopleSection(string $tone): array
+    {
+        return [
+            'type' => 'features',
+            'variant' => 'people',
+            'tone' => $tone,
+            'heading' => 'Who you will meet',
+            'summary' => 'Thirty volunteers keep the doors open. These four run the rooms.',
+            'items' => [
+                ['title' => 'Ruth Okafor', 'summary' => 'Library'],
+                ['title' => 'Dev Mistry', 'summary' => 'Repair café'],
+                ['title' => 'Annie Lindqvist', 'summary' => 'Craft studio'],
+                ['title' => 'Tom Baird', 'summary' => 'Building and bookings'],
+            ],
+        ];
+    }
 
-        return $section;
+    /**
+     * @return array<string, mixed>
+     */
+    private function joinSection(string $themeKey): array
+    {
+        return [
+            'type' => 'cta',
+            'heading' => 'Become a member for £12 a year',
+            'summary' => 'Borrow eight books at a time and pay less for every class. Under 18s join free.',
+            'actions' => [
+                ['label' => 'Join as a member', 'url' => '/theme-' . $themeKey . '-cta', 'style' => 'primary'],
+                ['label' => 'Give an hour instead', 'url' => '/theme-' . $themeKey . '-contact#form', 'style' => 'secondary'],
+            ],
+        ];
     }
 
     /**
@@ -626,7 +677,7 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
             'heading' => $heading,
             'summary' => $summary,
             'action' => resolve(SearchSwitch::class)->resultsUrl(),
-            'placeholder' => 'Search field notes and projects',
+            'placeholder' => 'Search the Reading Room',
             'query' => $query,
             'results' => $results,
         ];
@@ -636,130 +687,24 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
     private function suggestedSearchResults(string $themeKey): array
     {
         return [
-            ['title' => 'A practical brief for a shared workshop', 'pageSlug' => 'theme-' . $themeKey . '-detail', 'summary' => 'Frame the people, activities, constraints, and decisions before fixing the answer.'],
-            ['title' => 'Planning a useful first walk-through', 'pageSlug' => 'theme-' . $themeKey . '-walk-through', 'summary' => 'A short set of prompts for looking, listening, and recording what matters.'],
+            ['title' => 'What we mended at the repair café', 'pageSlug' => 'theme-' . $themeKey . '-detail', 'summary' => 'Twelve kettles, nine lamps and one wedding dress.'],
+            ['title' => 'Rooms for hire', 'pageSlug' => 'theme-' . $themeKey . '-rooms', 'summary' => 'Three rooms by the hour, with prices.'],
         ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function paginationSection(int $currentPage, int $totalPages): array
-    {
-        return [
-            'type' => 'pagination',
-            'heading' => 'More field notes',
-            'summary' => 'Page ' . $currentPage . ' of ' . $totalPages . '.',
-            'currentPage' => $currentPage,
-            'totalPages' => $totalPages,
-            'baseUrl' => '/field-notes',
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function formSection(string $heading, string $summary): array
+    private function formSection(string $heading, string $summary, string $formKey = 'foundation'): array
     {
         return BuildThemeDemoFormSectionAction::run(
-            themeKey: 'foundation',
+            themeKey: $formKey,
             heading: $heading,
             summary: $summary,
             fallbackUrl: 'mailto:' . self::SUPPORT_EMAIL,
-            fallbackLabel: 'Email Field Office',
-            successMessage: 'Thanks — Field Office has received your enquiry.',
+            fallbackLabel: 'Email the Reading Room',
+            successMessage: 'Thank you. We have your message and will answer within two working days.',
         );
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function featuresSection(string $heading, string $summary): array
-    {
-        return [
-            'type' => 'features',
-            'heading' => $heading,
-            'summary' => $summary,
-            'items' => [
-                ['title' => 'Understand the place', 'summary' => 'Walk, listen, map what is already useful, and notice where everyday activity gets harder than it should.'],
-                ['title' => 'Make decisions together', 'summary' => 'Turn competing needs into a brief that gives the team a clear way to choose.'],
-                ['title' => 'Test the smallest useful change', 'summary' => 'Use drawings, mock-ups, and short trials before committing time and budget too early.'],
-            ],
-        ];
-    }
-
-    /**
-     * @param  array{hero: list<string>, listing: list<string>, detail: list<string>, proof: list<string>, contact: list<string>, cta: list<string>}  $media
-     * @return array<string, mixed>
-     */
-    private function contentListingSection(string $heading, string $summary, array $media, string $themeKey): array
-    {
-        $images = array_values(array_unique(array_merge($media['listing'], $media['proof'])));
-
-        $entries = [
-            // Only the first note has a demo page; the others render as cards without a link.
-            ['title' => 'A practical brief for a shared workshop', 'summary' => 'Start with the people, activities, constraints, and decisions the room needs to support.', 'url' => '/theme-' . $themeKey . '-detail'],
-            ['title' => 'Planning a useful first walk-through', 'summary' => 'A compact set of prompts for looking, listening, and recording what matters.'],
-            ['title' => 'Questions to ask before the brief', 'summary' => 'Surface assumptions early and give every stakeholder a clearer role in the next decision.'],
-        ];
-
-        $items = [];
-
-        foreach ($entries as $index => $entry) {
-            $items[] = [
-                ...$entry,
-                'image' => $images[$index % max(count($images), 1)] ?? null,
-                'imageAlt' => $entry['title'],
-            ];
-        }
-
-        return [
-            'type' => 'content-listing',
-            'heading' => $heading,
-            'summary' => $summary,
-            'items' => $items,
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function proofSection(string $heading, string $summary): array
-    {
-        return [
-            'type' => 'proof',
-            'heading' => $heading,
-            'summary' => $summary,
-            'items' => [
-                ['title' => 'An open brief', 'summary' => 'A short working document that records what matters without pretending every answer is known.'],
-                ['title' => 'A visible decision trail', 'summary' => 'Simple records help new voices join the work and keep earlier choices understandable.'],
-                ['title' => 'A practical handover', 'summary' => 'The people caring for the place receive useful drawings, priorities, and next steps.'],
-            ],
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function ctaSection(
-        string $heading,
-        string $summary,
-        string $primaryLabel,
-        string $primaryUrl,
-        string $secondaryLabel,
-        string $secondaryUrl,
-        bool $primaryIsPath = false,
-        bool $secondaryIsPath = false,
-    ): array {
-        return [
-            'type' => 'cta',
-            'heading' => $heading,
-            'summary' => $summary,
-            'actions' => [
-                ['label' => $primaryLabel, 'url' => $primaryIsPath ? '/' . $primaryUrl : $primaryUrl, 'style' => 'primary'],
-                ['label' => $secondaryLabel, 'url' => $secondaryIsPath ? '/' . $secondaryUrl : $secondaryUrl, 'style' => 'secondary'],
-            ],
-        ];
     }
 
     /**
@@ -767,18 +712,22 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
      */
     private function navigation(string $themeKey): array
     {
-        $homeUrl = '/theme-' . $themeKey;
+        $home = '/theme-' . $themeKey;
 
         return [
             'brandName' => self::BRAND,
+            'brandUrl' => $home,
+            'notice' => 'Something broken? Bring it to our next repair café.',
+            'noticeLabel' => 'See what is on',
+            'noticeUrl' => $home . '-directory',
             'items' => [
-                ['label' => 'Work', 'url' => $homeUrl . '#features'],
-                ['label' => 'Field notes', 'url' => $homeUrl . '-directory'],
-                ['label' => 'Approach', 'url' => $homeUrl . '#proof'],
-                ['label' => 'Contact', 'url' => $homeUrl . '-contact'],
+                ['label' => 'What is on', 'url' => $home . '-directory'],
+                ['label' => 'Visit', 'url' => $home . '-contact'],
+                ['label' => 'Rooms for hire', 'url' => $home . '-rooms'],
+                ['label' => 'Notices', 'url' => $home . '#notices'],
             ],
-            'ctaLabel' => 'Start a project',
-            'ctaUrl' => $homeUrl . '-contact',
+            'ctaLabel' => 'Join us',
+            'ctaUrl' => $home . '-cta',
         ];
     }
 
@@ -787,32 +736,68 @@ final class FoundationDemoContent implements ProvidesThemeDemoContent
      */
     private function footer(string $themeKey): array
     {
-        $homeUrl = '/theme-' . $themeKey;
+        $home = '/theme-' . $themeKey;
 
         return [
             'brandName' => self::BRAND,
-            'summary' => 'Research and practical design support for community spaces, shared workshops, and useful public rooms.',
+            'summary' => 'A library, craft studio and meeting room run by volunteers from the village.',
             'columns' => [
                 [
-                    'heading' => 'Explore',
+                    'heading' => 'Find us',
+                    'lines' => ['2 School Lane', 'Marrowby', 'MB4 2RR'],
                     'links' => [
-                        ['label' => 'How we work', 'url' => $homeUrl . '#proof'],
-                        ['label' => 'Field notes', 'url' => $homeUrl . '-directory'],
+                        ['label' => 'Plan a visit', 'url' => $home . '-contact'],
                     ],
                 ],
                 [
-                    'heading' => 'Contact',
+                    'heading' => 'Opening hours',
+                    'hours' => [
+                        ['day' => 'Tuesday to Friday', 'hours' => '10am to 5pm'],
+                        ['day' => 'Thursday late', 'hours' => 'until 8pm'],
+                        ['day' => 'Saturday', 'hours' => '10am to 4pm'],
+                        ['day' => 'Sunday and Monday', 'hours' => 'Closed'],
+                    ],
+                    'links' => [],
+                ],
+                [
+                    'heading' => 'Talk to us',
                     'links' => [
-                        ['label' => 'Start a conversation', 'url' => 'mailto:' . self::SUPPORT_EMAIL],
-                        ['label' => self::SUPPORT_EMAIL, 'url' => 'mailto:' . self::SUPPORT_EMAIL],
+                        ['label' => self::PHONE, 'url' => 'tel:01632960147'],
+                        ['label' => 'Send an email', 'url' => 'mailto:' . self::SUPPORT_EMAIL],
+                        ['label' => 'Send a message', 'url' => $home . '-contact#form'],
+                    ],
+                ],
+                [
+                    'heading' => 'Join in',
+                    'links' => [
+                        ['label' => 'What is on', 'url' => $home . '-directory'],
+                        ['label' => 'Rooms for hire', 'url' => $home . '-rooms'],
+                        ['label' => 'Membership', 'url' => $home . '-cta'],
                     ],
                 ],
             ],
+            'legal' => 'Marrowby Reading Room is run by its members.',
         ];
     }
 
-    private function prose(string $heading, string $summary): string
+    private function picture(string $name): ?string
     {
-        return sprintf('<h2>%s</h2><p>%s</p>', e($heading), e($summary));
+        return SelfHostedDemoMedia::poolUrl('reading-room', $name, 1);
+    }
+
+    /** The coming weekday, a number of weeks on, so the dates in a new demo are always ahead. */
+    private function nextDay(string $weekday, int $weeks = 0): CarbonImmutable
+    {
+        return CarbonImmutable::today()->next($weekday)->addWeeks($weeks);
+    }
+
+    private function daysAgo(int $days): CarbonImmutable
+    {
+        return CarbonImmutable::today()->subDays($days);
+    }
+
+    private function longDate(CarbonImmutable $date): string
+    {
+        return $date->format('l j F');
     }
 }

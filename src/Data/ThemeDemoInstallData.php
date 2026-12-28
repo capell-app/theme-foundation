@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Capell\FoundationTheme\Data;
 
+use Capell\FoundationTheme\Support\Demo\ThemeDemoKept;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Data;
 
 final class ThemeDemoInstallData extends Data
@@ -17,6 +19,10 @@ final class ThemeDemoInstallData extends Data
     public readonly string $baseUrl;
 
     public readonly ?string $profile;
+
+    /** Counted by the installer, for the command to tell. */
+    #[Computed]
+    public readonly ThemeDemoKept $kept;
 
     /**
      * @param  array<int, string>  $siteNames
@@ -36,6 +42,7 @@ final class ThemeDemoInstallData extends Data
         );
         $this->baseUrl = rtrim(trim($baseUrl), '/');
         $this->profile = $profile === null || trim($profile) === '' ? null : trim($profile);
+        $this->kept = new ThemeDemoKept;
     }
 
     /**

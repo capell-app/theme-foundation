@@ -7,9 +7,9 @@ namespace Capell\FoundationTheme\View\Components\Widget\Page;
 use Capell\Core\Contracts\Pageable;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Site;
+use Capell\FoundationTheme\Actions\BuildLayoutNeighborLinksDataAction;
 use Capell\FoundationTheme\View\Components\Widget\AbstractWidget;
 use Capell\Frontend\Facades\Frontend;
-use Capell\Frontend\Support\Loader\PageLoader;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Override;
@@ -52,8 +52,9 @@ class Content extends AbstractWidget
         }
 
         if ((bool) $page->getMeta('with_next_prev')) {
-            $this->previousPage = PageLoader::getPreviousPage($page, $site, $language);
-            $this->nextPage = PageLoader::getNextPage($page, $site, $language);
+            $neighbours = BuildLayoutNeighborLinksDataAction::neighbours($page, $site, $language);
+            $this->previousPage = $neighbours->previousPage;
+            $this->nextPage = $neighbours->nextPage;
         }
     }
 }

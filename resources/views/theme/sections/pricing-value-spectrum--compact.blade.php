@@ -80,8 +80,6 @@
                     {{ json_encode($tiers, JSON_THROW_ON_ERROR) }}
                 </template>
             </div>
-        @else
-            <p class="text-center text-[var(--foundation-muted-fg)]">{{ __('capell-theme-foundation::generic.empty_pricing_plans') }}</p>
         @endif
     </div>
 </section>

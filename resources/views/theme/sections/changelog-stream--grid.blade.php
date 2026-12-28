@@ -21,7 +21,7 @@
                 {{ $section->heading ?? __('capell-theme-foundation::generic.changelog_stream') }}
             </h2>
             @if (! empty($section->summary))
-                <p class="mt-3 text-sm leading-7 text-[var(--foundation-muted-fg)] sm:text-base">{{ $section->summary }}</p>
+                <p class="mt-3 text-base leading-7 text-[var(--foundation-muted-fg)]">{{ $section->summary }}</p>
             @endif
         </div>
 
@@ -56,7 +56,7 @@
                         </h3>
 
                         @if (! empty($entry['summary']))
-                            <p class="mt-2 text-sm leading-6 text-[var(--foundation-muted-fg)]">{{ $entry['summary'] }}</p>
+                            <p class="mt-2 text-base leading-7 text-[var(--foundation-muted-fg)]">{{ $entry['summary'] }}</p>
                         @endif
 
                         @if (! empty($entry['date']))
@@ -70,8 +70,6 @@
                     </article>
                 @endforeach
             </div>
-        @else
-            <p class="text-[var(--foundation-muted-fg)]">{{ __('capell-theme-foundation::generic.empty_changelog') }}</p>
         @endif
     </div>
 </section>

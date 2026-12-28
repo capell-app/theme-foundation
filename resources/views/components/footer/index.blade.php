@@ -3,11 +3,12 @@
     use Capell\FoundationTheme\Actions\ResolveFoundationThemeTokensAction;
     use Capell\FoundationTheme\Actions\ResolveSafeCssColorTokenAction;
     use Capell\FoundationTheme\Data\FoundationThemeTokensData;
+    use Capell\FoundationTheme\Support\SiteLogos;
     use Capell\FoundationTheme\View\Components\Footer\Index as FooterComponent;
     use Capell\Frontend\Actions\RenderHtmlContentAction;
     use Capell\Frontend\Facades\Frontend;
 
-    if (! isset($footerDividerColor)) {
+    if (! isset($hasFooterMenu)) {
         foreach (get_object_vars(new FooterComponent) as $footerVariable => $footerValue) {
             ${$footerVariable} = $footerValue;
         }
@@ -26,6 +27,9 @@
 
         return ResolveSafeCssColorTokenAction::run($stored, $fallback);
     };
+    $logos = filled($shellClass ?? null)
+        ? SiteLogos::onThemePaper($site, (bool) ($shellIsDark ?? false))
+        : SiteLogos::on($site, $resolveFooterColor('footer_background_color', '#f5f5f4'), $resolveFooterColor('footer_dark_background_color', '#1c1a19'));
 @endphp
 
 <style>
@@ -50,6 +54,8 @@
         --bg-color-footer-muted: color-mix(in srgb, var(--bg-color-footer), #ffffff 8%);
         --border-color-footer: {{ $resolveFooterColor('footer_dark_border_color', '#2e2b29') }};
     }
+
+    {!! SiteLogos::plateRules() !!}
 </style>
 
 <button
@@ -69,6 +75,7 @@
 <footer
     id="footer"
     @class([
+        ($shellClass ?? null) . ' theme-site-chrome' => filled($shellClass ?? null),
         'capell-product-footer z-0 bg-[var(--bg-color-footer)] text-sm text-[var(--color-footer)]',
         'capell-product-footer--shadow' => $footerShadow,
         'border-t border-[var(--border-color-footer)]' => $footerDividerColor,
@@ -97,8 +104,8 @@
             <x-capell::footer.site-info
                 :$site
                 :$contactPage
+                :$logos
                 @class([
-                    'shrink-0',
                     'max-w-xl text-center' => ! $hasFooterPrimaryContent,
                     'order-1 text-start lg:col-span-4 lg:pe-8 xl:col-span-3' => $hasFooterPrimaryContent,
                 ])
@@ -144,19 +151,21 @@
         </div>
     @endif
 
-    @if ($subFooterMenuItems?->isNotEmpty() || $footerCopy || count($siteLanguages) > 1)
+    @if ($subFooterMenuItems?->isNotEmpty() || filled($footerCopy) || count($siteLanguages) > 1)
         <div class="bg-[var(--bg-color-footer-muted)]">
             <x-capell::footer.sub-footer
                 :items="$subFooterMenuItems"
                 :$siteLanguages
                 class="sub-footer"
             >
-                {{
-                    RenderHtmlContentAction::run(Lang::get($footerCopy, [
-                        'name' => $site->name,
-                        'year' => date('Y'),
-                    ]))
-                }}
+                @if (filled($footerCopy))
+                    {{
+                        RenderHtmlContentAction::run(Lang::get($footerCopy, [
+                            'name' => e($footerName),
+                            'year' => date('Y'),
+                        ]))
+                    }}
+                @endif
             </x-capell::footer.sub-footer>
         </div>
     @endif

@@ -1,3 +1,4 @@
+{{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 @php
     use Capell\Navigation\Data\NavigationItemRenderData;
     use Illuminate\Support\Collection;
@@ -13,7 +14,7 @@
     'groupItems' => $widgetData['meta']['group_items'] ?? false,
     'showPageContent' => $widgetData['meta']['show_page_content'] ?? false,
     'showPageTitle' => $widgetData['meta']['show_page_title'] ?? false,
-    'items' => [],
+    'items' => collect(),
     'headingContent' => null,
     'headingContentStructure' => null,
     'headingTitle' => null,

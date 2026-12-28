@@ -1,3 +1,4 @@
+{{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 @props([
     'assetRenderDataItems',
     'currency' => $widget->getMeta('currency', '$'),
@@ -8,6 +9,7 @@
     'loop',
     'widget',
 ])
+
 <x-capell-theme-foundation::widget.wrapper
     class="capell-modern-pricing-table widget-ap-pricing-table"
     :$container
@@ -21,38 +23,36 @@
             {{-- prettier-ignore --}}
             <div class="mx-auto mb-12 max-w-2xl text-center">
                 @if ($widget->translation->title)
-                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 md:text-4xl">
+                    <h2 class="text-3xl font-bold tracking-tight text-[var(--widget-ink)] md:text-4xl">
                         {{ $widget->translation->title }}
                     </h2>
                 @endif
 
                 @if ($widget->translation->content)
-                    {{-- prettier-ignore --}}
-                    <p class="mt-3 text-lg text-gray-500">
-                        {{ strip_tags($widget->translation->content) }}
-                    </p>
+                    <x-capell-theme-foundation::widget.intro
+                        class="mt-3 text-lg text-[var(--widget-ink-soft)]"
+                        :content="$widget->translation->content"
+                        :$widget
+                    />
                 @endif
             </div>
         @endif
 
         @if ($billingOptions === 'both')
             <div class="mb-12 flex items-center justify-center gap-4">
-                <span class="text-gray-700">
+                <span class="text-[var(--widget-ink)]">
                     {{ __('capell-theme-foundation::generic.pricing_monthly') }}
                 </span>
                 <button
-                    class="billing-toggle-button relative h-8 w-14 rounded-full bg-stone-800 transition-colors"
+                    class="billing-toggle-button relative h-8 w-14 rounded-full bg-[var(--widget-ink)] transition-colors"
                     data-billing-toggle
                 >
                     <div
-                        class="billing-toggle-dot absolute top-1 start-1 h-6 w-6 rounded-full bg-white transition-all"
+                        class="billing-toggle-dot absolute top-1 start-1 h-6 w-6 rounded-full bg-[var(--widget-paper)] transition-all"
                     ></div>
                 </button>
-                <span class="text-gray-700">
+                <span class="text-[var(--widget-ink)]">
                     {{ __('capell-theme-foundation::generic.pricing_annual') }}
-                </span>
-                <span class="text-sm font-semibold text-emerald-700">
-                    {{ __('capell-theme-foundation::generic.pricing_savings_badge') }}
                 </span>
             </div>
         @endif
@@ -60,15 +60,17 @@
         <div
             class="pricing-grid mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
             data-billing="{{ $billingOptions === 'both' ? 'monthly' : $billingOptions }}"
+            data-period-monthly="{{ __('capell-theme-foundation::generic.pricing_per_month') }}"
+            data-period-annual="{{ __('capell-theme-foundation::generic.pricing_per_year') }}"
         >
-            @forelse ($assetRenderDataItems as $assetRenderDataItem)
+            @foreach ($assetRenderDataItems as $assetRenderDataItem)
                 @php
                     $assetRenderData = $assetRenderDataItem['renderData'];
                     $asset = $assetRenderData->asset;
-                    $price = $asset?->getMeta('price', '0') ?? '0';
+                    $price = $asset?->getMeta('price');
                     $priceAnnual = $asset?->getMeta('price_annual', $price) ?? $price;
                     $featured = (bool) ($asset?->getMeta('featured', false) ?? false);
-                    $ctaLabel = $asset?->getMeta('cta_label', 'Get Started') ?? 'Get Started';
+                    $ctaLabel = $asset?->getMeta('cta_label') ?: __('capell-theme-foundation::generic.pricing_button');
                     // Author-supplied. Blade escaping does not neutralise a `javascript:`
                     // scheme in href context, so the URL is passed through
                     // PublicUrlSanitizer, which rejects anything outside the allowed
@@ -81,7 +83,7 @@
 
                 @if ($featured)
                     <div
-                        class="pricing-plan relative rounded-xl bg-stone-900 p-8 text-white shadow-xl md:-my-4"
+                        class="pricing-plan pricing-plan--featured relative rounded-xl bg-stone-900 p-8 text-white shadow-xl md:-my-4"
                         data-price-monthly="{{ $price }}"
                         data-price-annual="{{ $priceAnnual }}"
                     >
@@ -102,21 +104,27 @@
                         @endif
 
                         @if ($assetRenderData->content)
-                            <p class="mb-6 text-sm text-stone-400">{{ strip_tags($assetRenderData->content) }}</p>
+                            <div class="mb-6 text-sm text-stone-400">
+                                <x-capell-theme-foundation::widget.item-text
+                                    :item="$assetRenderData"
+                                />
+                            </div>
                         @endif
 
-                        <div class="price-container mb-6">
-                            <span
-                                class="plan-price text-4xl font-bold text-white"
-                            >
-                                {{ $price !== 'Custom' ? $currency : '' }}{{ $price }}
-                            </span>
-                            @if ($price !== 'Custom')
-                                <span class="billing-period text-stone-400">
-                                    /month
+                        @if (filled($price))
+                            <div class="price-container mb-6">
+                                <span
+                                    class="plan-price text-4xl font-bold text-white"
+                                >
+                                    {{ $price !== 'Custom' ? $currency : '' }}{{ $price }}
                                 </span>
-                            @endif
-                        </div>
+                                @if ($price !== 'Custom')
+                                    <span class="billing-period text-stone-400">
+                                        {{ __('capell-theme-foundation::generic.pricing_per_month') }}
+                                    </span>
+                                @endif
+                            </div>
+                        @endif
 
                         @if (count($features) > 0)
                             <ul class="mb-8 space-y-3">
@@ -138,7 +146,7 @@
                         @if ($ctaUrl)
                             <a
                                 href="{{ $ctaUrl }}"
-                                class="widget w-full rounded-lg bg-white px-6 py-3 text-center font-semibold text-stone-900 transition-opacity hover:opacity-90"
+                                class="widget widget-price-button block w-full rounded-lg bg-white px-6 py-3 text-center font-semibold text-stone-900 transition-opacity hover:opacity-90"
                             >
                                 {{ $ctaLabel }}
                             </a>
@@ -146,43 +154,53 @@
                     </div>
                 @else
                     <div
-                        class="pricing-plan relative rounded-xl border border-stone-200 bg-white p-8"
+                        class="pricing-plan relative rounded-xl border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] p-8"
                         data-price-monthly="{{ $price }}"
                         data-price-annual="{{ $priceAnnual }}"
                     >
                         @if ($assetRenderData->title)
                             <h3
-                                class="mb-1 text-2xl font-bold tracking-tight text-gray-900"
+                                class="mb-1 text-2xl font-bold tracking-tight text-[var(--foundation-heading-fg)]"
                             >
                                 {{ $assetRenderData->title }}
                             </h3>
                         @endif
 
                         @if ($assetRenderData->content)
-                            <p class="mb-6 text-sm text-gray-500">{{ strip_tags($assetRenderData->content) }}</p>
+                            <div
+                                class="mb-6 text-sm text-[var(--foundation-muted-fg)]"
+                            >
+                                <x-capell-theme-foundation::widget.item-text
+                                    :item="$assetRenderData"
+                                />
+                            </div>
                         @endif
 
-                        <div class="price-container mb-6">
-                            <span
-                                class="plan-price text-4xl font-bold text-gray-900"
-                            >
-                                {{ $price !== 'Custom' ? $currency : '' }}{{ $price }}
-                            </span>
-                            @if ($price !== 'Custom')
-                                <span class="billing-period text-gray-500">
-                                    /month
+                        @if (filled($price))
+                            <div class="price-container mb-6">
+                                <span
+                                    class="plan-price text-4xl font-bold text-[var(--foundation-heading-fg)]"
+                                >
+                                    {{ $price !== 'Custom' ? $currency : '' }}{{ $price }}
                                 </span>
-                            @endif
-                        </div>
+                                @if ($price !== 'Custom')
+                                    <span
+                                        class="billing-period text-[var(--foundation-muted-fg)]"
+                                    >
+                                        {{ __('capell-theme-foundation::generic.pricing_per_month') }}
+                                    </span>
+                                @endif
+                            </div>
+                        @endif
 
                         @if (count($features) > 0)
                             <ul class="mb-8 space-y-3">
                                 @foreach ($features as $feature)
                                     <li
-                                        class="flex items-center gap-2 text-gray-700"
+                                        class="flex items-center gap-2 text-[var(--foundation-body-fg)]"
                                     >
                                         <span
-                                            class="font-bold text-emerald-600"
+                                            class="font-bold text-[var(--widget-green)]"
                                         >
                                             ✓
                                         </span>
@@ -195,18 +213,14 @@
                         @if ($ctaUrl)
                             <a
                                 href="{{ $ctaUrl }}"
-                                class="widget w-full rounded-lg border border-stone-200 bg-white px-6 py-3 text-center font-semibold text-gray-700 transition-colors hover:border-emerald-300 hover:text-emerald-700"
+                                class="block w-full rounded-lg border border-[var(--widget-card-control)] bg-[var(--foundation-card-bg)] px-6 py-3 text-center font-semibold text-[var(--foundation-body-fg)] transition-colors hover:border-[var(--widget-green)] hover:text-[var(--widget-green)]"
                             >
                                 {{ $ctaLabel }}
                             </a>
                         @endif
                     </div>
                 @endif
-            @empty
-                <div class="col-span-full py-12 text-center">
-                    <p class="text-gray-500">{{ __('capell-theme-foundation::generic.empty_pricing_plans') }}</p>
-                </div>
-            @endforelse
+            @endforeach
         </div>
     </section>
 </x-capell-theme-foundation::widget.wrapper>

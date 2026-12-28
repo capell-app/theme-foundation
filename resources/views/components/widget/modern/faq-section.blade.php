@@ -1,3 +1,4 @@
+{{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 @props([
     'assetRenderDataItems',
     'container',
@@ -32,14 +33,18 @@
             <div class="mx-auto mb-12 max-w-2xl text-center">
                 @if ($widget->translation->title)
                     <h2
-                        class="text-3xl font-bold tracking-tight text-gray-900 md:text-4xl"
+                        class="text-3xl font-bold tracking-tight text-[var(--widget-ink)] md:text-4xl"
                     >
                         {{ $widget->translation->title }}
                     </h2>
                 @endif
 
                 @if ($widget->translation->content)
-                    <p class="mt-3 text-lg text-gray-500">{{ strip_tags($widget->translation->content) }}</p>
+                    <x-capell-theme-foundation::widget.intro
+                        class="mt-3 text-lg text-[var(--widget-ink-soft)]"
+                        :content="$widget->translation->content"
+                        :$widget
+                    />
                 @endif
             </div>
         @endif
@@ -49,7 +54,9 @@
                 class="mx-auto mb-8 flex max-w-3xl flex-wrap justify-center gap-2"
             >
                 <button
-                    class="faq-category-tab rounded-full bg-stone-800 px-4 py-2 text-sm font-semibold text-white transition-all"
+                    type="button"
+                    class="faq-category-tab rounded-full px-4 py-2 text-sm font-semibold transition-all"
+                    aria-pressed="true"
                     data-category="all"
                     data-faq-category-tab
                 >
@@ -58,7 +65,9 @@
 
                 @foreach ($categories as $category)
                     <button
-                        class="faq-category-tab rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600 transition-all hover:border-stone-400 hover:text-stone-800"
+                        type="button"
+                        class="faq-category-tab rounded-full px-4 py-2 text-sm font-semibold transition-all"
+                        aria-pressed="false"
                         data-category="{{ $category }}"
                         data-faq-category-tab
                     >
@@ -69,22 +78,22 @@
         @endif
 
         <div class="faq-container mx-auto max-w-3xl space-y-3">
-            @forelse ($assetRenderDataItems as $assetRenderDataItem)
+            @foreach ($assetRenderDataItems as $assetRenderDataItem)
                 @php
                     $assetRenderData = $assetRenderDataItem['renderData'];
                     $category = $assetRenderData->meta['category'] ?? 'uncategorized';
                 @endphp
 
                 <details
-                    class="faq-item group rounded-xl border border-stone-200 bg-white"
+                    class="faq-item group rounded-xl border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)]"
                     data-category="{{ $category }}"
                 >
                     <summary
-                        class="flex cursor-pointer items-center justify-between p-5 text-base font-semibold text-gray-900 select-none"
+                        class="flex cursor-pointer items-center justify-between p-5 text-base font-semibold text-[var(--foundation-heading-fg)] select-none"
                     >
                         <span> {{ $assetRenderData->title }} </span>
                         <span
-                            class="ms-4 flex-shrink-0 text-xl text-stone-500 transition-transform group-open:rotate-45"
+                            class="ms-4 flex-shrink-0 text-xl text-[var(--foundation-muted-fg)] transition-transform group-open:rotate-45"
                         >
                             +
                         </span>
@@ -92,17 +101,15 @@
 
                     @if ($assetRenderData->content)
                         <div
-                            class="border-t border-stone-100 px-5 pt-4 pb-5 leading-relaxed text-stone-600"
+                            class="border-t border-[var(--foundation-border)] px-5 pt-4 pb-5 leading-relaxed text-[var(--foundation-body-fg)]"
                         >
-                            {{ strip_tags($assetRenderData->content) }}
+                            <x-capell-theme-foundation::widget.item-text
+                                :item="$assetRenderData"
+                            />
                         </div>
                     @endif
                 </details>
-            @empty
-                <div class="py-12 text-center">
-                    <p class="text-gray-500">{{ __('capell-theme-foundation::generic.empty_faqs') }}</p>
-                </div>
-            @endforelse
+            @endforeach
         </div>
     </section>
 </x-capell-theme-foundation::widget.wrapper>

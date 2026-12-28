@@ -1,12 +1,17 @@
+{{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 <?php
 
 use Capell\FoundationTheme\Actions\BuildDefaultWidgetRenderDataAction;
+use Capell\FoundationTheme\Actions\WidgetOpensPageAction;
 use Capell\Frontend\Facades\Frontend;
 
 $theme = Frontend::theme();
 
 /** @var \Capell\LayoutBuilder\Models\Widget $widget */
 $renderData = BuildDefaultWidgetRenderDataAction::run($widget, $widget->getMeta('page_copy') ? Frontend::page() : null);
+
+// The first picture of the page is on the first screen. The others wait until somebody scrolls to them.
+$isFirstPicture = static fn (string|int $containerKey, int $widgetIndex): bool => WidgetOpensPageAction::run(Frontend::layout(), (string) $containerKey, $widgetIndex);
 
 ?>
 
@@ -24,6 +29,7 @@ $renderData = BuildDefaultWidgetRenderDataAction::run($widget, $widget->getMeta(
     'containerKey',
     'containerWidth' => null,
     'widget',
+    'widgetIndex' => null,
 ])
 
 <x-capell-theme-foundation::widget.wrapper
@@ -87,11 +93,14 @@ $renderData = BuildDefaultWidgetRenderDataAction::run($widget, $widget->getMeta(
                     :image="$renderData->image"
                     :alt="strip_tags((string) $title)"
                     class="h-full w-full object-cover"
+                    :fetchpriority="$isFirstPicture($containerKey, (int) ($widgetIndex ?? $loop->index)) ? 'high' : null"
+                    :loading="$isFirstPicture($containerKey, (int) ($widgetIndex ?? $loop->index)) ? 'eager' : 'lazy'"
                 />
             @else
                 <x-capell::media
                     :media="$renderData->image"
                     class="h-full w-full object-cover"
+                    :fetchpriority="$isFirstPicture($containerKey, (int) ($widgetIndex ?? $loop->index)) ? 'high' : null"
                 />
             @endif
         </div>

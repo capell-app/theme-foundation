@@ -8,14 +8,26 @@ use Capell\Core\Contracts\Rendering\FrontendResourceContributor;
 use Capell\Core\Data\Rendering\Assets\FrontendResourceContributionData;
 use Capell\Core\Data\Rendering\Assets\FrontendResourceData;
 use Capell\Core\Data\Rendering\FrontendResourceContextData;
+use Capell\Core\Models\Theme;
 use Capell\Core\ThemeStudio\Preview\ThemePreviewContext;
+use Capell\Core\ThemeStudio\Theme\ThemeRegistry;
 use Capell\FoundationTheme\Providers\FoundationThemeServiceProvider;
 use Capell\FoundationTheme\Support\Tailwind\TailwindAssetsGenerator;
+use Capell\Frontend\Data\Assets\PublicResourceSourceData;
 use Capell\Frontend\Data\Assets\ViteResourceSourceData;
+use Capell\Frontend\Support\Assets\ThemeMetaAssetContributor;
+use Capell\Frontend\Support\Assets\ViteManifestReader;
+use Illuminate\Foundation\Vite;
 use Symfony\Component\Filesystem\Path;
 
 final class FoundationThemeAssetContributor implements FrontendResourceContributor
 {
+    public function __construct(
+        private readonly ThemeMetaAssetContributor $themeRowAssets,
+        private readonly ViteManifestReader $manifests,
+        private readonly Vite $vite,
+    ) {}
+
     public function resources(FrontendResourceContextData $context): array
     {
         $resources = [];
@@ -44,10 +56,80 @@ final class FoundationThemeAssetContributor implements FrontendResourceContribut
             );
         }
 
-        return array_map(
-            static fn (FrontendResourceData $resource): FrontendResourceContributionData => new FrontendResourceContributionData($resource),
-            $resources,
+        return [
+            ...$this->projectResources($context),
+            ...array_map(
+                static fn (FrontendResourceData $resource): FrontendResourceContributionData => new FrontendResourceContributionData($resource),
+                $resources,
+            ),
+        ];
+    }
+
+    /**
+     * The project's own stylesheet and scripts.
+     *
+     * The installer names them on the site's first theme. A theme that extends
+     * it is stored without them, so without this the owner loses their own
+     * styles the moment they apply another theme.
+     *
+     * @return list<FrontendResourceContributionData>
+     */
+    private function projectResources(FrontendResourceContextData $context): array
+    {
+        $themeKey = $this->activeThemeKey($context);
+        $registry = resolve(ThemeRegistry::class);
+        $parentKey = $themeKey !== null && $registry->has($themeKey) ? $registry->definition($themeKey)->extends : null;
+
+        if ($parentKey === null || $context->theme?->key === $parentKey) {
+            return [];
+        }
+
+        $parent = Theme::query()->where('key', $parentKey)->first();
+
+        if (! $parent instanceof Theme) {
+            return [];
+        }
+
+        $linked = array_map(
+            static fn (FrontendResourceContributionData $contribution): string => $contribution->resource->handle,
+            $this->themeRowAssets->resources($context),
         );
+        $inherited = $this->themeRowAssets->resources(new FrontendResourceContextData(
+            page: $context->page,
+            site: $context->site,
+            language: $context->language,
+            layout: $context->layout,
+            theme: $parent,
+            runtime: $context->runtime,
+        ));
+
+        return array_values(array_filter(
+            $inherited,
+            fn (FrontendResourceContributionData $contribution): bool => ! in_array($contribution->resource->handle, $linked, true)
+                && $this->isServable($contribution->resource),
+        ));
+    }
+
+    /** One missing file would cost the page every stylesheet, so only link what is there. */
+    private function isServable(FrontendResourceData $resource): bool
+    {
+        return match (true) {
+            $resource->source instanceof ViteResourceSourceData => $this->isBuilt($resource->source),
+            $resource->source instanceof PublicResourceSourceData => is_file(public_path(strtok($resource->source->path, '?#') ?: '')),
+            default => true,
+        };
+    }
+
+    private function isBuilt(ViteResourceSourceData $source): bool
+    {
+        if ($this->vite->isRunningHot()) {
+            return true;
+        }
+
+        $manifestPath = public_path(trim($source->buildDirectory, '/') . '/manifest.json');
+        $manifest = is_file($manifestPath) ? $this->manifests->read($manifestPath) : null;
+
+        return is_array($manifest) && isset($manifest[$source->entry]);
     }
 
     private function frontendCssPath(): string
@@ -75,7 +157,25 @@ final class FoundationThemeAssetContributor implements FrontendResourceContribut
     {
         return $context->runtime->usesIslands
             || $context->runtime->usesLivewire
-            || ($context->runtime->modules['theme-foundation-runtime'] ?? false);
+            || ($context->runtime->modules['theme-foundation-runtime'] ?? false)
+            || $this->themeUsesFoundationScript($context);
+    }
+
+    /** A theme that extends Foundation says so in its definition, as with `uses_alpine`; a site's own theme settings win. */
+    private function themeUsesFoundationScript(FrontendResourceContextData $context): bool
+    {
+        $setting = data_get($context->theme?->meta, 'frontend_runtime.uses_foundation_script');
+
+        if (is_bool($setting)) {
+            return $setting;
+        }
+
+        $themeKey = $this->activeThemeKey($context);
+        $registry = resolve(ThemeRegistry::class);
+
+        return $themeKey !== null
+            && $registry->has($themeKey)
+            && data_get($registry->definition($themeKey)->frontend, 'runtime.uses_foundation_script') === true;
     }
 
     private function themeCssResource(FrontendResourceContextData $context, string $buildDirectory): ?FrontendResourceData
@@ -94,17 +194,42 @@ final class FoundationThemeAssetContributor implements FrontendResourceContribut
         $directory = config('capell-theme-foundation.tailwind.theme_css_output_directory', 'resources/css/capell/themes');
         $directory = is_string($directory) && $directory !== '' ? $directory : 'resources/css/capell/themes';
 
-        $source = $this->projectRelativeThemeCssSource($directory, $themeKey);
+        $projectSource = $this->projectRelativeThemeCssSource($directory, $themeKey);
+        $built = $projectSource === null ? null : new ViteResourceSourceData($projectSource, $buildDirectory);
+        $handle = 'capell-app/theme-foundation:theme-' . $themeKey;
 
-        if ($source === null) {
-            return null;
+        if ($built instanceof ViteResourceSourceData && $this->isBuilt($built)) {
+            return FrontendResourceData::style(
+                handle: $handle,
+                package: FoundationThemeServiceProvider::$packageName,
+                source: $built,
+                criticalCssEligible: true,
+            );
         }
 
-        return FrontendResourceData::style(
-            handle: 'capell-app/theme-foundation:theme-' . $themeKey,
+        return $this->packagedThemeCss($themeKey, $handle);
+    }
+
+    /** The project has not built this theme's styles, as on every production site that has just added it. */
+    private function packagedThemeCss(string $themeKey, string $handle): ?FrontendResourceData
+    {
+        $publicPath = PackagedThemeStylesheet::publicPath($themeKey);
+
+        if (is_file(public_path($publicPath))) {
+            return FrontendResourceData::style(
+                handle: $handle,
+                package: FoundationThemeServiceProvider::$packageName,
+                source: new PublicResourceSourceData($publicPath),
+                criticalCssEligible: true,
+            );
+        }
+
+        $contents = PackagedThemeStylesheet::contents($themeKey);
+
+        return $contents === null ? null : FrontendResourceData::inlineStyle(
+            handle: $handle,
             package: FoundationThemeServiceProvider::$packageName,
-            source: new ViteResourceSourceData($source, $buildDirectory),
-            criticalCssEligible: true,
+            content: $contents,
         );
     }
 

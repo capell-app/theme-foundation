@@ -15,7 +15,7 @@
 
 @if ($page && $ancestors)
     <nav
-        class="capell-page-breadcrumbs breadcrumbs my-4 text-gray-800"
+        class="capell-page-breadcrumbs breadcrumbs my-4"
         aria-label="{{ __('capell-frontend::generic.breadcrumbs') }}"
     >
         <x-capell-theme-foundation::widget.wrapper
@@ -28,12 +28,12 @@
             container-class="flex"
         >
             <ol
-                class="inline-flex flex-wrap items-center space-x-1 md:space-x-2"
+                class="text-[var(--widget-ink-soft)] inline-flex flex-wrap items-center space-x-1 md:space-x-2"
             >
                 @if ($homeUrl && $homeLabel)
                     <li class="inline-flex items-center">
                         <a
-                            class="hover:text-primary focus:text-primary inline-flex items-center text-sm font-medium text-gray-400"
+                            class="hover:text-[var(--widget-ink)] focus:text-[var(--widget-ink)] inline-flex items-center text-sm font-medium text-[var(--widget-ink-soft)]"
                             href="{{ $homeUrl }}"
                             @wireNavigate
                         >
@@ -46,9 +46,9 @@
                 @foreach ($ancestors as $ancestor)
                     <li>
                         <div class="flex items-center">
-                            @svg('heroicon-m-chevron-right', 'me-1 h-4 w-4 text-gray-400')
+                            @svg('heroicon-m-chevron-right', 'me-1 h-4 w-4')
                             <a
-                                class="hover:text-primary focus:text-primary text-gray line-clamp-1 text-sm font-medium dark:text-gray-400"
+                                class="hover:text-[var(--widget-ink)] focus:text-[var(--widget-ink)] line-clamp-1 text-sm font-medium text-[var(--widget-ink-soft)]"
                                 href="{{ $ancestor->pageUrl->full_url }}"
                                 title="{{ htmlspecialchars(strip_tags($ancestor->translation->label)) }}"
                                 @wireNavigate
@@ -62,9 +62,9 @@
                 @if ($showCurrentPage)
                     <li aria-current="page">
                         <div class="flex items-center">
-                            @svg('heroicon-m-chevron-right', 'me-1 h-4 w-4 text-gray-400')
+                            @svg('heroicon-m-chevron-right', 'me-1 h-4 w-4')
                             <span
-                                class="text-sm font-light text-gray-500"
+                                class="text-sm text-[var(--widget-ink-soft)]"
                                 title="{{ htmlspecialchars(strip_tags($currentPageLabel)) }}"
                             >
                                 {{ $currentPageLabel }}

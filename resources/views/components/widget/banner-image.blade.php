@@ -11,11 +11,13 @@
     'size' => $widget->getMeta('size'),
     'title' => $widget->translation?->title,
     'widget',
+    'widgetIndex' => null,
 ])
 {{-- format-ignore-start --}}
 @php
     use Capell\Core\Enums\ContainerWidthEnum;
     use Capell\FoundationTheme\Actions\BuildBannerImageRenderDataAction;
+    use Capell\FoundationTheme\Actions\WidgetOpensPageAction;
     use Capell\Frontend\Facades\Frontend;
 
     $theme = Frontend::theme();
@@ -28,6 +30,9 @@
     $actions = $renderData->actions;
     $hasContent = $renderData->hasContent;
     $imgRounded = $renderData->imageRoundedClass;
+    // The first picture of the page is on the first screen. The others wait until somebody scrolls to them.
+    $isFirstPicture = $backgroundImage !== null
+        && WidgetOpensPageAction::run(Frontend::layout(), (string) $containerKey, (int) ($widgetIndex ?? $loop->index));
 @endphp
 {{-- format-ignore-end --}}
 
@@ -59,6 +64,7 @@
                 :alt="$hasContent ? '' : null"
                 :class="'h-auto w-full object-cover md:h-full' . $imgRounded"
                 :aria-hidden="$hasContent ? 'true' : null"
+                :fetchpriority="$isFirstPicture ? 'high' : null"
             />
         </div>
     @endif
@@ -89,7 +95,7 @@
                 <div
                     @class([
                     'rounded p-6' => $backgroundImage && $hasContent,
-                    'bg-white/90 shadow-sm backdrop-blur' => $backgroundImage && $hasContent,
+                    'capell-widget-panel shadow-sm backdrop-blur' => $backgroundImage && $hasContent,
                 ])
                 >
                     @if ($content || $title)

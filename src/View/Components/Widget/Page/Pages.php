@@ -29,7 +29,7 @@ class Pages extends AbstractPagesWidget
             return;
         }
 
-        $selection = $this->widget->assets()->pluck('asset_id')->all();
+        $selection = $this->chosenPageIds($page);
 
         $morphModel = $this->widget->getMeta('page_model');
 
@@ -75,5 +75,24 @@ class Pages extends AbstractPagesWidget
         if ($this->pages->isEmpty() && config('capell-layout-builder.widget.skip_render_empty', true) === true) {
             $this->skipRender = true;
         }
+    }
+
+    /**
+     * The pages chosen for this place on this page, or else the ones every page shares. Other pages, drafts and earlier
+     * releases have rows for the same widget, which are not for this visitor.
+     *
+     * @return array<array-key, mixed>
+     */
+    private function chosenPageIds(mixed $page): array
+    {
+        if ($this->widget->relationLoaded('assets')) {
+            return $this->widget->assets->pluck('asset_id')->all();
+        }
+
+        $chosen = $page instanceof Model
+            ? $this->widget->assets()->where(['pageable_type' => $page->getMorphClass(), 'pageable_id' => $page->getKey(), 'container' => $this->containerKey, 'occurrence' => $this->occurrence])->pluck('asset_id')->all()
+            : [];
+
+        return $chosen !== [] ? $chosen : $this->widget->assets()->whereNull(['pageable_type', 'pageable_id'])->where('occurrence', $this->occurrence)->pluck('asset_id')->all();
     }
 }

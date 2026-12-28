@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Facades\CapellCore;
 use Capell\FoundationTheme\Support\SearchSwitch;
+use Illuminate\Support\Facades\DB;
 
 function foundationSearchSectionHtml(): string
 {
@@ -40,4 +42,16 @@ it('drops the whole section, heading included, when search is off and there is n
     ]])->render();
 
     expect(trim($html))->toBe('');
+});
+
+it('draws without asking the database, and without a form that nothing answers, while Search is on disk but not installed', function (): void {
+    config(['capell-search.enabled' => true]);
+    CapellCore::forcePackageInstalled('capell-app/search', false);
+    app()->forgetScopedInstances();
+    DB::enableQueryLog();
+
+    expect(foundationSearchSectionHtml())
+        ->not->toContain('role="search"')
+        ->toContain('Planning a walk-through')
+        ->and(DB::getQueryLog())->toBe([]);
 });

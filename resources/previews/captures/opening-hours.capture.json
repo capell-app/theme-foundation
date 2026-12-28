@@ -1,0 +1,18 @@
+{
+    "capturedAt": "2026-12-25T10:52:00.000Z",
+    "browser": "149.0.7827.55",
+    "viewport": {
+        "width": 1200,
+        "height": 900,
+        "deviceScaleFactor": 1
+    },
+    "sourcePage": "/contact",
+    "sourceWidget": "capell.widget.foundation.opening-hours",
+    "httpStatus": 200,
+    "content": "The opening hours of the Foundation demo, drawn by the widget's own view in the main part of a Foundation page",
+    "capture": "resources/previews/captures/opening-hours.png",
+    "captureSha256": "96f69a5006c4be5a0401a506046eb45eee12b8fe20ce14d42ef7b93c5673d446",
+    "generator": "node scripts/build-widget-previews.mjs",
+    "generatedPreview": "resources/previews/foundation-opening-hours.webp",
+    "generatedPreviewSha256": "eac6580972f9d6fd80ca0f233f0ac86e0e33ed3dd16d8424c68874acdb7fb0dd"
+}

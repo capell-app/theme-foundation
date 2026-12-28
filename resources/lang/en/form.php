@@ -86,6 +86,10 @@ return [
     'section_variant_shared' => 'Options are shared by every theme used by this widget’s tracked pages and layouts. Default requests the base section; a theme without it may render nothing.',
     'section_variant_unplaced' => 'This widget has no tracked page or layout uses. These options come from the default admin theme; check them again after placing the widget.',
     'section_variant_stale' => 'The saved variant is unavailable here. It is kept until you pick another; themes without it use their base section.',
+    'section_variant_words_only' => [
+        'features' => 'The Strip, People and Questions looks do not show a tile’s picture, label or link.',
+        'proof' => 'The Quote look does not show the picture, label or link of a quote.',
+    ],
     'section_variant_helper' => 'Choose an alternative layout supported by the themes of this widget’s tracked pages and layouts.',
     'surface_background_color' => 'Surface background colour',
     'type_pairing' => 'Type pairing',
@@ -148,6 +152,7 @@ return [
     'body_font_helper' => 'The typeface for paragraphs and other body text. Headings keep the display font.',
     'body_font_placeholder' => 'Use the type pairing or the brand profile font',
     'body_font_options' => [
+        'schibsted-grotesk' => 'Schibsted Grotesk',
         'inter' => 'Inter',
         'sora' => 'Sora',
         'manrope' => 'Manrope',

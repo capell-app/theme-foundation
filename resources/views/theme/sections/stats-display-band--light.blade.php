@@ -36,8 +36,6 @@
                     />
                 @endforeach
             </div>
-        @else
-            <p class="text-center text-[var(--foundation-muted-fg)]">{{ __('capell-theme-foundation::generic.empty_stats') }}</p>
         @endif
     </div>
 </section>

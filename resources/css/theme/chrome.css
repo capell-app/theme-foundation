@@ -1,3 +1,5 @@
+@import './site-logo.css';
+
 /*
  * Shared public chrome for Capell themes.
  *
@@ -463,6 +465,8 @@
 }
 
 /* ---------- Shared child-theme mobile disclosure ---------- */
+/* `--theme-radius` can be a word such as `md`, which no length can be made from, so a theme gives these menus its own
+   corner in `--capell-menu-radius`. */
 .capell-mobile-nav {
     display: none;
     margin-inline-start: auto;
@@ -478,7 +482,7 @@
     );
     border: 1px solid
         color-mix(in srgb, var(--theme-foreground, CanvasText) 24%, transparent);
-    border-radius: max(0.4rem, var(--theme-radius, 0.5rem));
+    border-radius: var(--capell-menu-radius, 0.5rem);
     color: var(--theme-foreground, CanvasText);
     cursor: pointer;
     display: inline-flex;
@@ -506,7 +510,7 @@
     background: var(--theme-surface, Canvas);
     border: 1px solid
         color-mix(in srgb, var(--theme-foreground, CanvasText) 18%, transparent);
-    border-radius: max(0.65rem, calc(var(--theme-radius, 0.5rem) * 1.4));
+    border-radius: var(--capell-menu-radius, 0.65rem);
     box-shadow: 0 1.5rem 3.5rem color-mix(in srgb, #020617 20%, transparent);
     color: var(--theme-foreground, CanvasText);
     display: grid;
@@ -553,6 +557,115 @@
     margin-top: 0.35rem;
 }
 
+/* An item with pages under it, in the phone panel. */
+.capell-mobile-nav__group-toggle {
+    align-items: center;
+    border-radius: 0.45rem;
+    cursor: pointer;
+    display: flex;
+    font-size: 0.875rem;
+    font-weight: 550;
+    gap: 0.7rem;
+    justify-content: space-between;
+    list-style: none;
+    min-block-size: 2.75rem;
+    padding: 0.72rem 0.8rem;
+}
+
+.capell-mobile-nav__group > a {
+    margin-inline-start: 0.8rem;
+}
+
+/* ---------- Wide-screen sub-menu ---------- */
+.capell-submenu {
+    position: relative;
+}
+
+.capell-submenu__toggle {
+    align-items: center;
+    cursor: pointer;
+    display: inline-flex;
+    gap: 0.5rem;
+    list-style: none;
+    min-block-size: 2.75rem;
+    white-space: nowrap;
+}
+
+.capell-mobile-nav__group-toggle::-webkit-details-marker,
+.capell-submenu__toggle::-webkit-details-marker {
+    display: none;
+}
+
+.capell-mobile-nav__group-toggle::after,
+.capell-submenu__toggle::after {
+    border-block-end: 1.5px solid currentColor;
+    border-inline-end: 1.5px solid currentColor;
+    content: '';
+    flex: none;
+    height: 0.42rem;
+    margin-block-start: -0.2rem;
+    transform: rotate(45deg);
+    transition: transform 160ms ease;
+    width: 0.42rem;
+}
+
+.capell-mobile-nav__group[open] > .capell-mobile-nav__group-toggle::after,
+.capell-submenu[open] > .capell-submenu__toggle::after {
+    margin-block-start: 0.2rem;
+    transform: rotate(225deg);
+}
+
+.capell-submenu:not([open]) .capell-submenu__panel {
+    display: none;
+}
+
+.capell-submenu__panel {
+    background: var(--theme-surface, Canvas);
+    border: 1px solid
+        color-mix(in srgb, var(--theme-foreground, CanvasText) 18%, transparent);
+    border-radius: var(--capell-menu-radius, 0.5rem);
+    box-shadow: 0 1rem 2.5rem color-mix(in srgb, #020617 18%, transparent);
+    color: var(--theme-foreground, CanvasText);
+    display: grid;
+    gap: 0.1rem;
+    inset-block-start: calc(100% + 0.35rem);
+    inset-inline-start: 0;
+    list-style: none;
+    margin: 0;
+    max-inline-size: min(22rem, calc(100vw - 2rem));
+    min-inline-size: 14rem;
+    padding: 0.5rem;
+    position: absolute;
+    z-index: 50;
+}
+
+.capell-submenu__panel a {
+    align-items: center;
+    border-radius: 0.35rem;
+    color: inherit;
+    display: flex;
+    min-block-size: 2.75rem;
+    padding: 0.6rem 0.8rem;
+    text-decoration: none;
+}
+
+.capell-submenu__panel a:hover,
+.capell-submenu__panel a[aria-current='page'] {
+    background: color-mix(
+        in srgb,
+        var(--theme-primary, currentColor) 9%,
+        transparent
+    );
+}
+
+.capell-mobile-nav__group-toggle:focus-visible,
+.capell-submenu__toggle:focus-visible,
+.capell-submenu__panel a:focus-visible {
+    outline: 3px solid
+        color-mix(in srgb, var(--theme-accent, #44403c) 74%, white);
+    outline-offset: 1px;
+}
+
 @media (max-width: 767px) {
     .capell-desktop-nav,
     .capell-desktop-nav-action {
@@ -569,7 +682,9 @@
     .theme-chrome-nav__cta,
     .theme-chrome-nav__mobile-toggle::after,
     .theme-chrome-footer__link,
-    .capell-mobile-nav__toggle::after {
+    .capell-mobile-nav__toggle::after,
+    .capell-mobile-nav__group-toggle::after,
+    .capell-submenu__toggle::after {
         animation: none;
         scroll-behavior: auto;
         transition-duration: 0.01ms;

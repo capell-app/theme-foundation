@@ -29,27 +29,29 @@
                 {{ $section->heading ?? __('capell-theme-foundation::generic.faq_search_discovery') }}
             </h2>
             @if (! empty($section->summary))
-                <p class="mt-3 text-sm leading-7 text-[var(--foundation-muted-fg)] sm:text-base">{{ $section->summary }}</p>
+                <p class="mt-3 text-base leading-7 text-[var(--foundation-muted-fg)]">{{ $section->summary }}</p>
             @endif
         </div>
 
-        <div class="relative mb-4">
-            <label
-                for="faq-search-discovery-categorised-input"
-                class="sr-only"
-            >
-                {{ __('capell-theme-foundation::generic.faq_search_placeholder') }}
-            </label>
-            <input
-                type="search"
-                id="faq-search-discovery-categorised-input"
-                placeholder="{{ __('capell-theme-foundation::generic.faq_search_placeholder') }}"
-                class="w-full rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-control-border)] bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-heading-fg)] focus:border-[var(--foundation-focus-ring)] focus:ring-2 focus:ring-[var(--foundation-focus-ring)] focus:outline-none"
-                data-faq-search-input
-                autocomplete="off"
-            />
-            <p class="mt-2 text-xs text-[var(--foundation-muted-fg)]" role="status" aria-live="polite" data-faq-search-status></p>
-        </div>
+        @if ($faqs !== [])
+            <div class="relative mb-4">
+                <label
+                    for="faq-search-discovery-categorised-input"
+                    class="sr-only"
+                >
+                    {{ __('capell-theme-foundation::generic.faq_search_placeholder') }}
+                </label>
+                <input
+                    type="search"
+                    id="faq-search-discovery-categorised-input"
+                    placeholder="{{ __('capell-theme-foundation::generic.faq_search_placeholder') }}"
+                    class="w-full rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-control-border)] bg-[var(--foundation-card-bg)] px-4 py-3 text-sm text-[var(--foundation-heading-fg)] focus:border-[var(--foundation-focus-ring)] focus:ring-2 focus:ring-[var(--foundation-focus-ring)] focus:outline-none"
+                    data-faq-search-input
+                    autocomplete="off"
+                />
+                <p class="mt-2 text-xs text-[var(--foundation-muted-fg)]" role="status" aria-live="polite" data-faq-search-status></p>
+            </div>
+        @endif
 
         @if ($hasCategories)
             <div
@@ -82,7 +84,7 @@
             class="faq-search-container grid gap-3"
             data-faq-search-list
         >
-            @forelse ($faqs as $faq)
+            @foreach ($faqs as $faq)
                 <details
                     class="faq-search-item group rounded-xl border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)]"
                     data-faq-search-item
@@ -114,9 +116,7 @@
                         </div>
                     @endif
                 </details>
-            @empty
-                <p class="text-center text-[var(--foundation-muted-fg)]">{{ __('capell-theme-foundation::generic.empty_faqs') }}</p>
-            @endforelse
+            @endforeach
         </div>
 
         <p class="hidden py-8 text-center text-[var(--foundation-muted-fg)]" data-faq-search-empty>

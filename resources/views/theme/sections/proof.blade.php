@@ -8,16 +8,13 @@
         class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:py-16"
     >
         <div>
-            <p class="mb-3 text-base font-semibold text-amber-200">
-                {{ __('capell-theme-foundation::generic.proof') }}
-            </p>
             <h2
                 class="text-3xl leading-tight font-(family-name:--theme-heading-font) font-semibold text-white sm:text-4xl"
             >
                 {{ $section->heading }}
             </h2>
             @if ($section->summary)
-                <p class="mt-3 text-sm leading-7 text-white/80 sm:text-base">{{ $section->summary }}</p>
+                <p class="mt-3 text-base leading-7 text-white/80">{{ $section->summary }}</p>
             @endif
         </div>
 
@@ -27,7 +24,7 @@
                     $safeItemImage = PublicUrlSanitizer::sanitize($item['image'] ?? null);
                 @endphp
                 <figure
-                    class="overflow-hidden rounded-[var(--foundation-radius-lg)] border border-white/10 bg-white/[0.04]"
+                    class="overflow-hidden rounded-[var(--foundation-radius-lg)] border border-white/10 bg-white/[0.04] sm:last:odd:col-span-2"
                 >
                     @if (! empty($safeItemImage))
                         <x-capell::image-source
@@ -48,7 +45,7 @@
                             </p>
                         @endif
 
-                        <blockquote class="text-sm leading-7 text-white/80">
+                        <blockquote class="text-base leading-7 text-white/80">
                             {{ $item['quote'] ?? $item['summary'] ?? '' }}
                         </blockquote>
                         <figcaption

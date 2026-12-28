@@ -28,7 +28,7 @@ it('renders a cache-safe post form when the newsletter route exists', function (
         ->not->toContain('name="_token"');
 });
 
-it('renders visibly unavailable controls without a submitting fallback form', function (): void {
+it('draws nothing when Newsletter is absent', function (): void {
     $html = view('capell-theme-foundation::forms.newsletter', [
         'form' => new NewsletterFormData(
             action: '#newsletter',
@@ -40,23 +40,5 @@ it('renders visibly unavailable controls without a submitting fallback form', fu
         'slot' => new HtmlString('<input type="email" name="email"><button type="submit">Join</button>'),
     ])->render();
 
-    expect($html)
-        ->toContain('data-newsletter-unavailable')
-        ->toContain('role="note"')
-        ->toContain('<fieldset')
-        ->toContain('disabled')
-        ->toContain('aria-disabled="true"')
-        ->toContain('Newsletter signup is temporarily unavailable.')
-        ->not->toContain('<form')
-        ->not->toContain('method="get"');
-
-    if ($html === '') {
-        throw new RuntimeException('Expected the newsletter fallback to render HTML.');
-    }
-
-    $document = new DOMDocument;
-    $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
-    $xpath = new DOMXPath($document);
-
-    expect($xpath->query('//fieldset[@disabled and .//input[@type="email"]]/legend[normalize-space()]'))->toHaveCount(1);
+    expect(trim($html))->toBe('');
 });

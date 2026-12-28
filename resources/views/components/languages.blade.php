@@ -1,5 +1,6 @@
 <?php
 
+use Capell\FoundationTheme\Support\LanguageFlag;
 use Capell\Frontend\Facades\Frontend;
 
 $page = Frontend::page();
@@ -32,14 +33,17 @@ $theme = Frontend::theme();
         'dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800' => $darkMode && $theme->withDarkMode,
     ])
     >
-        <img
-            class="h-4 w-4"
-            src="{{ asset("vendor/blade-country-flags/4x3-{$language->flag}.svg") }}"
-            alt=""
-            width="16"
-            height="16"
-            loading="lazy"
-        />
+        @if ($flagUrl = LanguageFlag::url($language->flag))
+            <img
+                class="h-4 w-4"
+                src="{{ $flagUrl }}"
+                alt=""
+                width="16"
+                height="16"
+                loading="lazy"
+            />
+        @endif
+
         <span class="{{ $dropdownLabelClass }}">
             <span>{{ $language->name }}</span>
             @svg('heroicon-m-chevron-down', 'inline h-4 w-4')
@@ -60,14 +64,17 @@ $theme = Frontend::theme();
                 class="{{ $linkClass }}"
                 @wireNavigate
             >
-                <img
-                    class="me-2 inline-block h-4 w-4 align-top"
-                    src="{{ asset("vendor/blade-country-flags/4x3-{$siteLanguage['flag']}.svg") }}"
-                    alt=""
-                    width="16"
-                    height="16"
-                    loading="lazy"
-                />
+                @if ($flagUrl = LanguageFlag::url($siteLanguage['flag'] ?? null))
+                    <img
+                        class="me-2 inline-block h-4 w-4 align-top"
+                        src="{{ $flagUrl }}"
+                        alt=""
+                        width="16"
+                        height="16"
+                        loading="lazy"
+                    />
+                @endif
+
                 {{ $siteLanguage['name'] }}
             </a>
         </div>

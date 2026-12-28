@@ -16,16 +16,15 @@
     >
         <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16">
             <div class="mb-8">
-                <p class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]">
-                    {{ __('capell-theme-foundation::generic.search') }}
-                </p>
-                <h2
-                    class="text-3xl leading-tight font-(family-name:--theme-heading-font) font-semibold text-[var(--foundation-heading-fg)] sm:text-4xl"
-                >
-                    {{ $section->heading ?? __('capell-theme-foundation::generic.search') }}
-                </h2>
+                @if (filled($section->heading ?? null))
+                    <h2
+                        class="text-3xl leading-tight font-(family-name:--theme-heading-font) font-semibold text-[var(--foundation-heading-fg)] sm:text-4xl"
+                    >
+                        {{ $section->heading }}
+                    </h2>
+                @endif
                 @if (! empty($section->summary))
-                    <p class="mt-3 max-w-2xl text-sm leading-7 text-[var(--foundation-muted-fg)] sm:text-base">{{ $section->summary }}</p>
+                    <p class="mt-3 max-w-2xl text-base leading-7 text-[var(--foundation-muted-fg)]">{{ $section->summary }}</p>
                 @endif
             </div>
 
@@ -79,16 +78,16 @@
                         <li class="py-5 first:pt-0 last:pb-0">
                             <{{ $resultTag }}
                                 @if ($resultTag === 'a') href="{{ $safeResultUrl }}" @endif
-                                @class(['widget block', 'group' => $resultTag === 'a'])
+                                @class(['block', 'group' => $resultTag === 'a'])
                             >
                                 <span
-                                    class="widget block text-lg font-semibold text-[var(--foundation-heading-fg)] group-hover:underline"
+                                    class="block text-lg font-semibold text-[var(--foundation-heading-fg)] group-hover:underline"
                                 >
                                     {{ $result['title'] ?? '' }}
                                 </span>
                                 @if (! empty($result['summary']))
                                     <span
-                                        class="widget mt-1 block text-sm leading-6 text-[var(--foundation-muted-fg)]"
+                                        class="mt-1 block text-base leading-7 text-[var(--foundation-muted-fg)]"
                                     >
                                         {{ $result['summary'] }}
                                     </span>
@@ -104,7 +103,7 @@
                     <p class="text-base font-semibold text-[var(--foundation-heading-fg)]">
                         {{ $section->emptyTitle ?? __('capell-theme-foundation::generic.search_empty_title') }}
                     </p>
-                    <p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--foundation-muted-fg)]">
+                    <p class="mt-2 max-w-2xl text-base leading-7 text-[var(--foundation-muted-fg)]">
                         {{ $section->emptyBody ?? __('capell-theme-foundation::generic.search_empty_body') }}
                     </p>
                 </div>

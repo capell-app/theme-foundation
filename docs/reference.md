@@ -56,8 +56,10 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 
 - `AuthMenuWidget`
 - `FoundationLayoutContainerSchemaExtender`
+- `FoundationWidgetContentExtender`
 - `SectionVariantSchemaExtender`
 - `FoundationThemeSettingsSchema`
+- `SettingsThatWinNotice`
 
 ### Livewire components
 
@@ -80,10 +82,12 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 
 - `RunTailwindAssetsOnPackageChange`
 - `SeedStarterHomepageOnInstallCompleted`
+- `TranslateThemeDescriptions`
 
 ### Actions
 
 - `AssertThemeDemoTargetAction`
+- `BuildArticleListItemsAction`
 - `BuildAssetBannerItemsAction`
 - `BuildBannerImageRenderDataAction`
 - `BuildDefaultWidgetRenderDataAction`
@@ -107,6 +111,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `InstallFoundationThemeDemoAction`
 - `InstallFoundationThemeLayoutDefaultsAction`
 - `MoveStoredHeroEyebrowToKickerAction`
+- `PlaceThemeDemoLinksAction`
 - `PrepareFoundationPageWidgetDataAction`
 - `RemoveUnavailableThemeDemoSectionsAction`
 - `ResolveAuthMenuPayloadsAction`
@@ -114,6 +119,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `ResolveFoundationSectionAnchorAction`
 - `ResolveFoundationThemeTokensAction`
 - `ResolveHeroHeadingLevelAction`
+- `ResolveListedTextAction`
 - `ResolveLoadedLayoutContainerBackgroundImageAction`
 - `ResolveLoadedWidgetBackgroundImageAction`
 - `ResolveNewsletterFormDataAction`
@@ -132,9 +138,11 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `ApplyFoundationThemeSiteSpecAction`
 - `ValidateThemeCatalogueEntryAction`
 - `WidgetIsSlotAction`
+- `WidgetOpensPageAction`
 
 ### Data objects
 
+- `ArticleListItemData`
 - `AssetBannerItemData`
 - `AuthMenuInputData`
 - `AuthMenuRenderData`
@@ -274,6 +282,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `packages/theme-foundation/resources/views/components/theme/page-shell.blade.php`
 - `packages/theme-foundation/resources/views/components/widget/announcement-bar.blade.php`
 - `packages/theme-foundation/resources/views/components/widget/asset/accordion.blade.php`
+- `packages/theme-foundation/resources/views/components/widget/asset/article-pod.blade.php`
 - `packages/theme-foundation/resources/views/components/widget/asset/banners.blade.php`
 - `packages/theme-foundation/resources/views/components/widget/asset/carousel.blade.php`
 - `packages/theme-foundation/resources/views/components/widget/asset/extended-background.blade.php`
@@ -288,6 +297,8 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `packages/theme-foundation/resources/views/components/widget/default.blade.php`
 - `packages/theme-foundation/resources/views/components/widget/foundation-section.blade.php`
 - `packages/theme-foundation/resources/views/components/widget/hero.blade.php`
+- `packages/theme-foundation/resources/views/components/widget/intro.blade.php`
+- `packages/theme-foundation/resources/views/components/widget/item-text.blade.php`
 - `packages/theme-foundation/resources/views/components/widget/kitchen-sink/reference.blade.php`
 - `packages/theme-foundation/resources/views/components/widget/modern/alternating-content.blade.php`
 - `packages/theme-foundation/resources/views/components/widget/modern/card-grid.blade.php`
@@ -314,10 +325,12 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `packages/theme-foundation/resources/views/theme/chrome/footer.blade.php`
 - `packages/theme-foundation/resources/views/theme/chrome/navigation.blade.php`
 - `packages/theme-foundation/resources/views/theme/page.blade.php`
+- `packages/theme-foundation/resources/views/theme/partials/desktop-submenu.blade.php`
 - `packages/theme-foundation/resources/views/theme/partials/mobile-navigation.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/changelog-stream--grid.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/changelog-stream.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/contact-split.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/content-listing--dated.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/content-listing--grid.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/content-listing--masonry-safe.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/content-listing--rows.blade.php`
@@ -328,21 +341,32 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `packages/theme-foundation/resources/views/theme/sections/cta.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/faq-search-discovery--categorised.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/faq-search-discovery.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/features--people.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/features--questions.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/features--strip.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/features.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/footer.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/form--encouraging.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/form.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/hero--full-bleed.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/hero--page.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/hero--split.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/hero--stacked.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/hero.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/navigation.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/opening-hours.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/pagination.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/partials/actions.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/partials/contact-split-form-body.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/partials/credit.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/partials/form-body.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/partials/form-encouraging-body.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/partials/form-head.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/partials/hero-copy.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/partials/section-head.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/pricing-value-spectrum--compact.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/pricing-value-spectrum.blade.php`
+- `packages/theme-foundation/resources/views/theme/sections/proof--quote.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/proof.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/results-pagination.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/search.blade.php`

@@ -25,6 +25,21 @@ final class FoundationPresetLooks
 {
     private const string PREVIEW_IMAGE = '/vendor/capell/themes/foundation.webp';
 
+    /** Foundation's own look, used when no other look is chosen. The default preset lists its brand values itself. */
+    private const string DEFAULT_KEY = 'default';
+
+    private const array DEFAULT_LOOK = [
+        'light' => [
+            'page' => '#ffffff', 'surface' => '#ffffff', 'muted' => '#f6f2f7', 'line' => '#ddd6e0', 'lineStrong' => '#766c80', 'bandAccent' => '#f6b99a',
+            'ink' => '#241a2b', 'body' => '#241a2b', 'inkMuted' => '#54495d', 'accent' => '#4a2157',
+        ],
+        'dark' => [
+            'page' => '#17111c', 'surface' => '#17111c', 'muted' => '#241a2b', 'line' => '#3a2f45', 'lineStrong' => '#7d6f8a', 'bandAccent' => '#4a2157',
+            'ink' => '#f7f0fa', 'body' => '#e6dcea', 'inkMuted' => '#bfb1c7', 'accent' => '#f6b99a',
+        ],
+        'settings' => ['body_font' => 'source-sans'],
+    ];
+
     /**
      * @var array<string, array{
      *     name: string,
@@ -205,24 +220,33 @@ final class FoundationPresetLooks
     }
 
     /**
-     * The Foundation settings a look sets, keyed by setting name. Empty for the default preset or an unknown key.
+     * The Foundation settings a look sets, keyed by setting name. Empty for an unknown key.
      *
      * @return array<string, string>
      */
     public static function settingsFor(?string $presetKey): array
     {
-        $look = $presetKey === null ? null : (self::LOOKS[$presetKey] ?? null);
-
-        if ($look === null) {
-            return [];
+        if ($presetKey === self::DEFAULT_KEY) {
+            return self::settingsFrom(self::DEFAULT_LOOK['settings'], self::DEFAULT_LOOK['light'], self::DEFAULT_LOOK['dark']);
         }
 
-        $settings = $look['settings'];
+        $look = self::LOOKS[$presetKey ?? ''] ?? null;
 
+        return $look === null ? [] : self::settingsFrom($look['settings'], $look['light'], $look['dark']);
+    }
+
+    /**
+     * @param  array<string, string>  $settings
+     * @param  array<string, string>  $light
+     * @param  array<string, string>  $dark
+     * @return array<string, string>
+     */
+    private static function settingsFrom(array $settings, array $light, array $dark): array
+    {
         foreach (self::SCHEME_SETTINGS as $colour => $properties) {
             foreach ($properties as $property) {
-                $settings[$property] = strtolower($look['light'][$colour]);
-                $settings['dark_' . $property] = strtolower($look['dark'][$colour]);
+                $settings[$property] = strtolower($light[$colour]);
+                $settings['dark_' . $property] = strtolower($dark[$colour]);
             }
         }
 

@@ -22,7 +22,7 @@
     :$widget
 >
     <section class="ap-showcase-cta capell-showcase">
-        <div class="ap-showcase-cta__panel capell-showcase__inner">
+        <div class="capell-showcase__inner">
             <div class="capell-showcase__section-head mb-0">
                 @if ($title)
                     <h2 class="ap-cta-headline capell-showcase__heading">
@@ -31,7 +31,11 @@
                 @endif
 
                 @if ($content)
-                    <p class="ap-cta-description capell-showcase__copy">{{ html_entity_decode(strip_tags((string) $content), ENT_QUOTES | ENT_HTML5) }}</p>
+                    <x-capell-theme-foundation::widget.intro
+                        class="ap-cta-description capell-showcase__copy"
+                        :content="$content"
+                        :$widget
+                    />
                 @endif
 
                 @if (($primaryButtonText && $safePrimaryButtonUrl) || ($secondaryButtonText && $safeSecondaryButtonUrl))
@@ -57,29 +61,6 @@
                         @endif
                     </div>
                 @endif
-            </div>
-
-            <div class="ap-showcase-cta__proof">
-                <div class="ap-showcase-cta__proof-row">
-                    <span class="ap-showcase-cta__proof-mark">
-                        @svg('heroicon-o-check', 'h-4 w-4')
-                    </span>
-                    <p class="ap-showcase-cta__proof-text">{{ __('capell-theme-foundation::demo.cta_proof_content') }}</p>
-                </div>
-
-                <div class="ap-showcase-cta__proof-row">
-                    <span class="ap-showcase-cta__proof-mark">
-                        @svg('heroicon-o-check', 'h-4 w-4')
-                    </span>
-                    <p class="ap-showcase-cta__proof-text">{{ __('capell-theme-foundation::demo.cta_proof_assets') }}</p>
-                </div>
-
-                <div class="ap-showcase-cta__proof-row">
-                    <span class="ap-showcase-cta__proof-mark">
-                        @svg('heroicon-o-check', 'h-4 w-4')
-                    </span>
-                    <p class="ap-showcase-cta__proof-text">{{ __('capell-theme-foundation::demo.cta_proof_workflow') }}</p>
-                </div>
             </div>
         </div>
     </section>

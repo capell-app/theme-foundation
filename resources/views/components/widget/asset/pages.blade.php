@@ -1,12 +1,14 @@
+{{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 @php
     use Capell\Core\Actions\ResolveRenderableComponentAction;
     use Capell\Core\Enums\AssetComponentEnum;
     use Capell\Core\Enums\RenderableTypeEnum;
     use Capell\Core\Facades\CapellCore;
     use Capell\Core\Support\Security\PublicHtmlSanitizer;
+    use Capell\FoundationTheme\Actions\BuildArticleListItemsAction;
+    use Capell\FoundationTheme\Actions\ResolveListedTextAction;
     use Capell\Frontend\Facades\Frontend;
     use Capell\LayoutBuilder\Actions\ResolvePageContentStructureAction;
-    use Capell\Frontend\Support\View\PublicModelMeta;
 
     $language = Frontend::language();
     $page = Frontend::page();
@@ -39,6 +41,10 @@
         ->filter()
         ->values();
     $isArticleListWidget = in_array($widget->key, ['latest-articles', 'popular-articles'], true);
+    $isArticlePod = $isArticleListWidget && $containerKey === 'sidebar' && $pages->isNotEmpty();
+    $articleItems = $isArticleListWidget
+        ? BuildArticleListItemsAction::run($pages, withImage: $withImage, withDate: $withDate, withSummary: $withSummary)
+        : collect();
     $currentPageRelations = method_exists($page, 'getRelations') ? $page->getRelations() : [];
     $currentPageTranslation = $currentPageRelations['translation'] ?? null;
 
@@ -52,8 +58,8 @@
 <div class="capell-asset-pages contents">
     @if ($pages->isNotEmpty() || ! config('capell-layout-builder.widget.skip_render_empty', true))
         <x-capell-theme-foundation::widget.wrapper
-            class="widget-pages widget-pages"
-            :container-class="$isArticleListWidget && $containerKey === 'sidebar' ? 'space-y-3' : 'space-y-4'"
+            :class="$isArticlePod ? 'widget-article-pod' : 'widget-pages'"
+            :container-class="$isArticlePod ? '' : 'space-y-4'"
             :$container
             :$containerKey
             :$containerWidth
@@ -87,6 +93,12 @@
                 <x-capell::no-results>
                     {!! resolve(PublicHtmlSanitizer::class)->sanitize((string) ($widget->translation?->getMeta('no_results') ?: __('capell-layout-builder::generic.no_pages_found'))) !!}
                 </x-capell::no-results>
+            @elseif ($isArticlePod)
+                <x-capell-theme-foundation::widget.asset.article-pod
+                    :items="$articleItems"
+                    :label="$widget->translation?->title ?: __('capell-theme-foundation::generic.latest_articles')"
+                    :list-id="'article-pod-' . $widget->key . '-' . $loop->index"
+                />
             @else
                 <div
                     @class([
@@ -97,7 +109,7 @@
                     ]
                     : ($containerKey === 'sidebar' && (! $columns && $columns !== 0)
                     ? [
-                        'divide-y divide-gray-100 [&>*:not(:first-child)]:pt-4 [&>*:not(:last-child)]:pb-4',
+                        'divide-y divide-[var(--foundation-border)] [&>*:not(:first-child)]:pt-4 [&>*:not(:last-child)]:pb-4',
                     ]
                     : [
                         '[&>*:not(:first-child)]:pt-2 [&>*:not(:last-child)]:pb-2' => $spacing === 'sm' && (! $columns && $columns !== 0),
@@ -111,51 +123,30 @@
                     ])),
                 ])
                 >
-                    @foreach ($pages as $item)
-                        @php
-                            $itemRelations = method_exists($item, 'getRelations') ? $item->getRelations() : [];
-                            $itemImage = $withImage ? ($itemRelations['image'] ?? null) : null;
-                            $itemPageUrl = $itemRelations['pageUrl'] ?? null;
-                            $itemParent = $withParent ? ($itemRelations['parent'] ?? null) : null;
-                            $itemTranslation = $itemRelations['translation'] ?? null;
-                        @endphp
-
-                        @if ($isArticleListWidget)
-                            @php
-                                $itemImage = $withImage ? PublicModelMeta::get($item, 'image_source') : null;
-                                $itemDate = $withDate ? $item->getPublishDate() : null;
-                            @endphp
-
+                    @if ($isArticleListWidget)
+                        @foreach ($articleItems as $articleItem)
                             <article
                                 @class([
-                                'latest-articles-page-item group/latest grid min-w-0',
-                                'gap-3' => $containerKey !== 'sidebar',
-                                'gap-2.5' => $containerKey === 'sidebar',
+                                'latest-articles-page-item group/latest grid min-w-0 content-start gap-3',
                                 // Cards beside each other are spaced by the grid gap: padding that only the first
                                 // card drops would push the others down.
-                                'first:pt-0 last:pb-0' => $columns <= 1,
-                                'py-4 @3xl:py-5' => $columns <= 1 && $containerKey !== 'sidebar',
-                                'py-5' => $columns <= 1 && $containerKey === 'sidebar',
+                                'py-4 first:pt-0 last:pb-0 @3xl:py-5' => $columns <= 1,
                             ])
                             >
-                                @if ($itemImage)
+                                @if ($articleItem->image)
                                     <a
-                                        href="{{ $itemPageUrl?->full_url }}"
-                                        title="{{ htmlspecialchars(strip_tags($itemTranslation?->title ?? '')) }}"
-                                        @class([
-                                            'widget min-w-0 overflow-hidden after:!hidden after:!content-none',
-                                            'aspect-[16/8] rounded-md bg-[var(--foundation-muted-bg)]' => $containerKey !== 'sidebar',
-                                            'aspect-[16/7] rounded-[4px]' => $containerKey === 'sidebar',
-                                        ])
+                                        href="{{ $articleItem->url }}"
+                                        title="{{ $articleItem->title }}"
+                                        class="block aspect-[16/8] min-w-0 overflow-hidden rounded-md bg-[var(--foundation-muted-bg)] after:!hidden after:!content-none"
                                         @wireNavigate
                                     >
                                         <x-capell::image-source
-                                            :image="$itemImage"
+                                            :image="$articleItem->image"
                                             loading="lazy"
-                                            :alt="$itemTranslation?->title"
+                                            :alt="$articleItem->title"
                                             :width="320"
                                             :height="240"
-                                            sizes="{{ $containerKey === 'sidebar' ? '(min-width: 1024px) 16rem, 92vw' : '(min-width: 1024px) 18rem, 92vw' }}"
+                                            sizes="(min-width: 1024px) 18rem, 92vw"
                                             class="h-full w-full object-cover object-center transition duration-500 group-hover/latest:scale-[1.04]"
                                         />
                                     </a>
@@ -163,41 +154,44 @@
 
                                 <div class="flex min-w-0 flex-col gap-2">
                                     <a
-                                        href="{{ $itemPageUrl?->full_url }}"
-                                        title="{{ htmlspecialchars(strip_tags($itemTranslation?->title ?? '')) }}"
-                                        @class([
-                                            'hover:text-primary focus:text-primary line-clamp-3 leading-snug font-semibold text-[var(--foundation-heading-fg)] no-underline transition after:!hidden after:!content-none dark:text-white',
-                                            'text-[0.95rem]' => $containerKey !== 'sidebar',
-                                            'text-[0.92rem]' => $containerKey === 'sidebar',
-                                        ])
+                                        href="{{ $articleItem->url }}"
+                                        title="{{ $articleItem->title }}"
+                                        class="hover:text-[var(--foundation-accent)] focus:text-[var(--foundation-accent)] line-clamp-3 text-[0.95rem] leading-snug font-semibold text-[var(--widget-ink)] no-underline transition after:!hidden after:!content-none"
                                         @wireNavigate
                                     >
-                                        {{ $itemTranslation?->title }}
+                                        {{ $articleItem->title }}
                                     </a>
 
-                                    @if ($withSummary && $itemTranslation?->summary)
+                                    @if ($articleItem->summary)
                                         <p
-                                            @class([
-                                            'line-clamp-2 text-[var(--foundation-muted-fg)]',
-                                            'text-sm leading-6' => $containerKey !== 'sidebar',
-                                            'text-[0.86rem] leading-5' => $containerKey === 'sidebar',
-                                        ])
+                                            class="line-clamp-2 text-sm leading-6 text-[var(--widget-ink-soft)]"
                                         >
-                                            {{ $itemTranslation->summary }}
+                                            {{ $articleItem->summary }}
                                         </p>
                                     @endif
 
-                                    @if ($itemDate)
+                                    @if ($articleItem->publishedAt)
                                         <time
-                                            class="pt-1 text-xs font-medium tracking-[0.08em] text-[var(--foundation-muted-fg)] uppercase"
-                                            datetime="{{ $itemDate->toW3cString() }}"
+                                            class="pt-1 text-xs text-[var(--widget-ink-soft)]"
+                                            datetime="{{ $articleItem->publishedAt->toW3cString() }}"
                                         >
-                                            {{ $itemDate->format(config('capell-frontend.date_format')) }}
+                                            {{ \Capell\Core\Support\Dates\DisplayDate::write($articleItem->publishedAt, config()->string('capell-frontend.date_format')) }}
                                         </time>
                                     @endif
                                 </div>
                             </article>
-                        @else
+                        @endforeach
+                    @else
+                        @foreach ($pages as $item)
+                            @php
+                                $itemRelations = method_exists($item, 'getRelations') ? $item->getRelations() : [];
+                                $itemImage = $withImage ? ($itemRelations['image'] ?? null) : null;
+                                $itemPageUrl = $itemRelations['pageUrl'] ?? null;
+                                $itemParent = $withParent ? ($itemRelations['parent'] ?? null) : null;
+                                $itemTranslation = $itemRelations['translation'] ?? null;
+                                $itemSummary = $withSummary ? ResolveListedTextAction::run($item, $itemTranslation)?->summary : null;
+                            @endphp
+
                             <x-dynamic-component
                                 :component="$componentItem"
                                 :class="$widget->key . '-page-item'"
@@ -210,13 +204,13 @@
                                 :parent="$itemParent"
                                 :publish-date="$withDate ? $item->getPublishDate() : null"
                                 :$size
-                                :summary="$itemTranslation?->summary"
+                                :summary="$itemSummary"
                                 :title="$itemTranslation?->title"
                                 :url="$itemPageUrl?->full_url"
                                 :$withSummary
                             />
-                        @endif
-                    @endforeach
+                        @endforeach
+                    @endif
                 </div>
 
                 @if (method_exists($pages, 'total'))

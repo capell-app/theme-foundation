@@ -1,0 +1,24 @@
+/*
+ * A plate behind the site's logo, for a background the logo was not drawn for.
+ * SiteLogos (PHP) decides which logo a page shows in light and in dark mode, and
+ * adds these names when the site has no version for that background.
+ */
+html:not(.dark) .site-logo--light-mode-on-white,
+.dark .site-logo--dark-mode-on-white {
+    --site-logo-plate: #ffffff;
+    color: #1c1917;
+}
+
+html:not(.dark) .site-logo--light-mode-on-black,
+.dark .site-logo--dark-mode-on-black {
+    --site-logo-plate: #1c1917;
+    color: #ffffff;
+}
+
+/* The shadow is the plate's edge, so the logo keeps its size and place. */
+.header-logo,
+.footer-logo {
+    border-radius: 0.125rem;
+    background-color: var(--site-logo-plate, transparent);
+    box-shadow: 0 0 0 0.375rem var(--site-logo-plate, transparent);
+}

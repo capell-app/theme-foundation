@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Capell\FoundationTheme\Actions;
 
 use Capell\Core\Models\Page;
+use Capell\Core\Support\Database\RuntimeSchemaState;
+use Capell\Core\Support\TableName;
 use Capell\LayoutBuilder\Models\Widget;
 use Illuminate\Database\Eloquent\Builder;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -72,7 +74,10 @@ final class MoveStoredHeroEyebrowToKickerAction
 
     public function hasStoredEyebrows(): bool
     {
-        return $this->widgets()->exists() || $this->pages()->exists();
+        // An upgrade asks this before it runs the migrations, so on an older site the widgets table may still be to come.
+        $hasWidgets = resolve(RuntimeSchemaState::class)->hasTableOrFail(TableName::resolve('widgets'));
+
+        return ($hasWidgets && $this->widgets()->exists()) || $this->pages()->exists();
     }
 
     /** @return Builder<Widget> */

@@ -14,7 +14,7 @@
         </h2>
 
         @if ($section->summary)
-            <p class="max-w-2xl text-sm leading-7 text-white/80 sm:text-base">{{ $section->summary }}</p>
+            <p class="max-w-2xl text-base leading-7 text-white/80">{{ $section->summary }}</p>
         @endif
 
         <div class="flex flex-wrap justify-center gap-3">

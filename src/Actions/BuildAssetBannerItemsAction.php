@@ -56,7 +56,7 @@ final class BuildAssetBannerItemsAction
             image: $this->image($widget, $widgetAsset, $asset),
             alt: (string) ($translation->label ?? $translation->title ?? ''),
             title: $hasTranslations ? $translation?->title : null,
-            content: $hasTranslations ? $translation?->content : null,
+            content: $hasTranslations ? ResolveListedTextAction::run($asset, $translation)?->content : null,
             url: $this->pageUrl($linkedPage),
             linkText: $this->linkText($linkedPage),
         );

@@ -7,7 +7,7 @@
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
     "launchStatus": "shipped",
-    "description": "Pale green theme for documentation and general publishing sites that developers can build on, with a dark version.",
+    "description": "White theme with aubergine and peach for clubs, libraries and general sites, which developers can build on, with a dark version.",
     "product": {
         "group": "Capell Themes",
         "tier": "free",
@@ -78,7 +78,7 @@
         "install": null,
         "setup": "capell:theme-foundation-setup",
         "demo": "capell:theme-foundation-demo",
-        "demoParams": ["url", "languages", "sites", "initial-installation"],
+        "demoParams": ["url", "languages", "sites"],
         "doctor": null,
         "tailwindAssets": "capell:frontend-tailwind-assets",
         "catalogueReport": "capell:theme-catalogue-report",
@@ -168,9 +168,9 @@
     },
     "marketplace": {
         "summary": "A header that stays in view, ready-made page sections and a settings page for colours and spacing.",
-        "description": "A plain starting theme for documentation and general publishing sites, with a very pale green-grey page, near-black text and deep green-teal links. A dark version switches on from a header button and not from the device setting. Other Capell themes are built on it and install it with them. Its form section needs the Form Builder package.",
+        "description": "A plain starting theme for clubs, libraries and general publishing sites, with a white page, dark aubergine text, purple buttons and bands of peach. A dark version switches on from a header button and not from the device setting. Other Capell themes are built on it and install it with them. Its form section needs the Form Builder package.",
         "problem": "I want a plain, tidy theme for a documentation or general site without starting from nothing.",
-        "outcome": "Your documentation or general site gets a pale green page, a header that stays put and ready-made sections to build pages from.",
+        "outcome": "Your site gets a white page with aubergine and peach, a header that stays put and ready-made sections to build pages from.",
         "faq": [
             {
                 "question": "Do I need to install Foundation Theme myself?",
@@ -187,44 +187,34 @@
         ],
         "screenshots": [
             {
-                "path": "docs/assets/marketplace/extension-card.jpg",
-                "alt": "A marketplace card titled Foundation Theme with two search page previews and a row of three numbered boxes",
-                "caption": "The card shows that other Capell themes build on this one."
-            },
-            {
-                "path": "docs/screenshots/foundation-chrome-homepage.webp",
-                "alt": "A consultancy home page with a white header, a green logo, three feature cards, a search box, note cards and a dark band",
-                "caption": "The default look pairs a pale page with deep green-teal buttons and labels."
+                "path": "docs/screenshots/foundation-homepage.webp",
+                "alt": "A home page for a village library with a photograph, opening times, dated events, pictures of rooms and a peach bar on top",
+                "caption": "Opening times and the next dates come right after the first picture."
             },
             {
                 "path": "docs/screenshots/foundation-directory.webp",
-                "alt": "A page of field notes with a search box and a three-card grid of notes with photos, then a dark call to action",
-                "caption": "A content list shows notes as cards, newest first."
+                "alt": "A What is on page with six dated events, a search box and a peach band that asks for class ideas",
+                "caption": "Events stand in a list with their dates, and a search box follows."
             },
             {
                 "path": "docs/screenshots/foundation-detail.webp",
-                "alt": "A single article page with a headline beside a photo, three feature cards and an enquiry form",
-                "caption": "A page built from ready-made sections, here a hero, features and a form."
+                "alt": "A news page about a repair café with a wide photograph, short chapters and two more notices below",
+                "caption": "A notice or a story is set in short chapters below its picture."
             },
             {
                 "path": "docs/screenshots/foundation-contact.webp",
-                "alt": "An enquiry page with a hero, an empty form for name, email and message, three feature cards and a dark call to action",
-                "caption": "The form section is where visitors send an enquiry."
+                "alt": "A visit page with a photograph of an old schoolhouse, opening hours, directions, a message form and common questions",
+                "caption": "Opening hours, directions and questions sit on one page. The form needs the Form Builder package."
             },
             {
                 "path": "docs/screenshots/foundation-empty.webp",
-                "alt": "A search results page saying no notes match the search night shifts, with the search box and a dark call to action",
-                "caption": "This is what visitors see when a search finds nothing, with ways to carry on."
-            },
-            {
-                "path": "docs/screenshots/foundation-not-found.webp",
-                "alt": "A page not found message with a link home, a short list of suggested links and a pale green footer",
-                "caption": "A missing page points visitors back to useful places on the site."
+                "alt": "A page headed Nothing matches that search with two buttons and the search box ready for another try",
+                "caption": "A search that finds nothing offers another try and ways to carry on."
             },
             {
                 "path": "docs/screenshots/foundation-cta.webp",
-                "alt": "A start-a-project page with a hero, three feature cards, an empty enquiry form and a dark call to action band",
-                "caption": "A dark band asks visitors to browse or search once they have read the page."
+                "alt": "A membership page with a photograph of hands shaping clay, three things members get and a form to join",
+                "caption": "A page with one aim says what people get, then asks them to join."
             }
         ],
         "categories": ["admin", "foundation", "frontend"]
@@ -277,6 +267,11 @@
             {
                 "type": "content-widget",
                 "key": "renderable:layout-widget:capell.widget.foundation.contact-split",
+                "providerBucket": "runtime"
+            },
+            {
+                "type": "content-widget",
+                "key": "renderable:layout-widget:capell.widget.foundation.opening-hours",
                 "providerBucket": "runtime"
             },
             {

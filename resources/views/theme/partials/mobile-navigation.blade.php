@@ -1,12 +1,21 @@
 @php
+    use Capell\Core\Support\Security\PublicUrlSanitizer;
+
+    $safeMobileLink = static fn (mixed $link): array => [
+        'label' => data_get($link, 'label', data_get($link, 'title')),
+        'url' => PublicUrlSanitizer::sanitize(data_get($link, 'url', data_get($link, 'href'))),
+        'active' => (bool) data_get($link, 'active', false),
+    ];
+    $isMobileLink = static fn (array $link): bool => filled($link['label']) && filled($link['url']);
     $mobileLinks = collect($links ?? [])
-        ->filter(
-            static fn (mixed $link): bool => filled(data_get($link, 'label', data_get($link, 'title')))
-                && filled(data_get($link, 'url', data_get($link, 'href'))),
-        )
+        ->map(static fn (mixed $link): array => [
+            ...$safeMobileLink($link),
+            'children' => collect(data_get($link, 'children'))->map($safeMobileLink)->filter($isMobileLink)->values(),
+        ])
+        ->filter(static fn (array $link): bool => $isMobileLink($link) || (filled($link['label']) && $link['children']->isNotEmpty()))
         ->values();
     $mobileCtaLabel = $ctaLabel ?? null;
-    $mobileCtaUrl = \Capell\Core\Support\Security\PublicUrlSanitizer::sanitize($ctaUrl ?? null);
+    $mobileCtaUrl = PublicUrlSanitizer::sanitize($ctaUrl ?? null);
     $mobileMenuId = preg_replace(
         '/[^A-Za-z0-9_-]+/',
         '-',
@@ -16,7 +25,10 @@
 @endphp
 
 @if ($mobileLinks->isNotEmpty() || $hasMobileCta)
-    <details class="capell-mobile-nav">
+    <details
+        class="capell-mobile-nav"
+        data-disclosure-menu
+    >
         <summary
             class="capell-mobile-nav__toggle"
             aria-controls="{{ $mobileMenuId }}"
@@ -32,15 +44,38 @@
             aria-label="{{ __('capell-theme-foundation::generic.mobile_navigation') }}"
         >
             @foreach ($mobileLinks as $link)
-                @continue(! filled($safeMobileLinkUrl = \Capell\Core\Support\Security\PublicUrlSanitizer::sanitize(
-                    data_get($link, 'url', data_get($link, 'href')),
-                )))
-                <a
-                    href="{{ $safeMobileLinkUrl }}"
-                    @if ((bool) data_get($link, 'active', false)) aria-current="page" @endif
-                >
-                    {{ data_get($link, 'label', data_get($link, 'title', '')) }}
-                </a>
+                @if ($link['children']->isNotEmpty())
+                    <details class="capell-mobile-nav__group">
+                        <summary class="capell-mobile-nav__group-toggle">
+                            {{ $link['label'] }}
+                        </summary>
+
+                        @if (filled($link['url']))
+                            <a
+                                href="{{ $link['url'] }}"
+                                @if ($link['active']) aria-current="page" @endif
+                            >
+                                {{ __('capell-theme-foundation::generic.submenu_overview', ['label' => $link['label']]) }}
+                            </a>
+                        @endif
+
+                        @foreach ($link['children'] as $child)
+                            <a
+                                href="{{ $child['url'] }}"
+                                @if ($child['active']) aria-current="page" @endif
+                            >
+                                {{ $child['label'] }}
+                            </a>
+                        @endforeach
+                    </details>
+                @else
+                    <a
+                        href="{{ $link['url'] }}"
+                        @if ($link['active']) aria-current="page" @endif
+                    >
+                        {{ $link['label'] }}
+                    </a>
+                @endif
             @endforeach
 
             @if ($hasMobileCta)

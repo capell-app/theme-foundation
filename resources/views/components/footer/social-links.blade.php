@@ -69,11 +69,11 @@
                 @endif
             @endif
 
-            @if (! empty($link['title']))
+            @if (! empty($link['title']) || (! $icon && empty($link['file'])))
                 <span
                     class="inline-block text-start text-sm leading-none font-medium text-balance"
                 >
-                    {{ $link['title'] ?? str($link['type'])->title() }}
+                    {{ ! empty($link['title']) ? $link['title'] : str($label)->ucfirst() }}
                 </span>
             @endif
         </a>

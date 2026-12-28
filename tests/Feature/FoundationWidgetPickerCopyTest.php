@@ -3,11 +3,14 @@
 declare(strict_types=1);
 
 use Capell\FoundationTheme\Enums\FoundationSectionWidgetComponentEnum;
+use Capell\FoundationTheme\Support\Providers\RegistersWidgetPickerCopy;
 use Capell\LayoutBuilder\Actions\ResolveWidgetPickerPreviewAction;
 use Capell\LayoutBuilder\Data\WidgetPickerPreviewData;
 use Capell\LayoutBuilder\Models\Widget;
 use Capell\LayoutBuilder\Support\Creator\TypeCreator;
+use Capell\LayoutBuilder\Support\Widgets\WidgetPickerCopyRegistry;
 use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Support\ServiceProvider;
 
 function foundationPickerCard(FoundationSectionWidgetComponentEnum $component, string $storedName): WidgetPickerPreviewData
 {
@@ -82,4 +85,23 @@ it('translates the picker copy when a card is built, so a later locale is follow
     app()->setLocale($original);
 
     expect($first)->toStartWith('Held-Banner')->and($second)->toStartWith('Hero banner');
+});
+
+it('still takes the names of a theme from before widgets had icons', function (): void {
+    $name = FoundationSectionWidgetComponentEnum::Hero->name;
+    $theme = new class(app()) extends ServiceProvider
+    {
+        use RegistersWidgetPickerCopy;
+
+        public function describe(string $name): void
+        {
+            // The four arguments the themes of release 1.0.66 pass.
+            $this->registerWidgetPickerCopy('capell-theme-foundation', 'Older', [$name => 'capell.widget.older.hero'], static fn (string $key, string $field): mixed => trans('capell-theme-foundation::widget_picker.' . $key . '.' . $field));
+        }
+    };
+
+    $theme->describe($name);
+
+    expect(resolve(WidgetPickerCopyRegistry::class)->forComponent('capell.widget.older.hero'))
+        ->toMatchArray(['name' => trans('capell-theme-foundation::widget_picker.' . $name . '.name'), 'icon' => null]);
 });

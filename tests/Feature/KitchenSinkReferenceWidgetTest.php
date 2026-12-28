@@ -37,8 +37,7 @@ it('renders kitchen sink reference widgets with semantic accessibility hooks', f
         ->and(domQueryCount($html, '//button[@aria-expanded="false"][@aria-controls = //*[@hidden]/@id]'))->toBe(1)
         ->and(domQueryCount($html, '//*[@aria-roledescription="carousel"]//button[@aria-label]'))->toBe(2)
         ->and(domQueryCount($html, '//form[@action="#"]'))->toBe(0)
-        ->and(domQueryCount($html, '//*[@role="note"][@aria-labelledby = //*[@id]/@id]'))->toBe(1)
-        ->and($html)->toContain(e(__('capell-theme-foundation::generic.form_unavailable')))
+        ->and(domQueryCount($html, '//*[@data-theme-form-fallback]'))->toBe(0)
         ->and($html)->toContain('Reference full-form')
         ->not->toContain('signed')->not->toContain('field_path')->not->toContain('wire:snapshot');
 });

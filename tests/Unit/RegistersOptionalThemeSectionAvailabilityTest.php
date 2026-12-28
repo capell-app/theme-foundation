@@ -36,16 +36,14 @@ function foundationOptionalSectionWidget(string $type): object
 
 /**
  * @param  array<string, mixed>  $data
+ * @param  view-string  $view
  */
-function foundationOptionalSectionRender(array $data): string
+function foundationOptionalSectionRender(array $data, string $view = 'capell-optional-section-fixture::optional-section-availability'): string
 {
     /** @var ViewFactory $factory */
     $factory = resolve(ViewFactory::class);
 
-    return $factory->make(
-        'capell-optional-section-fixture::optional-section-availability',
-        $data,
-    )->render();
+    return $factory->make($view, $data)->render();
 }
 
 beforeEach(function (): void {
@@ -57,9 +55,9 @@ beforeEach(function (): void {
     );
 });
 
-it('hides an optional section when its owning package is not available', function (): void {
+it('hides an optional section when its owning package is not available', function (string $drawnAs): void {
+    /** @var view-string $drawnAs */
     CapellCore::shouldReceive('isPackageAvailable')
-        ->once()
         ->with('capell-app/newsletter')
         ->andReturnFalse();
 
@@ -69,10 +67,13 @@ it('hides an optional section when its owning package is not available', functio
             ['newsletter' => 'capell-app/newsletter'],
         );
 
-    $rendered = foundationOptionalSectionRender(['widget' => foundationOptionalSectionWidget('newsletter')]);
+    $rendered = foundationOptionalSectionRender(['widget' => foundationOptionalSectionWidget('newsletter')], $drawnAs);
 
     expect(trim($rendered))->toBe('unavailable');
-});
+})->with([
+    'by its own name' => 'capell-optional-section-fixture::optional-section-availability',
+    'as a component on a page' => 'capell-optional-section-fixture::.optional-section-availability',
+]);
 
 it('shows a section that no optional package gates', function (): void {
     (new RegistersOptionalThemeSectionAvailabilityTestProvider($this->app))

@@ -7,7 +7,7 @@
 
 .swiper-pagination-bullet:hover:not(.swiper-pagination-bullet-active),
 .swiper-pagination-bullet:focus:not(.swiper-pagination-bullet-active) {
-    background-color: var(--color-primary);
+    background-color: var(--widget-ink, var(--color-primary));
 }
 
 .swiper-autoplay-toggle {

@@ -5,7 +5,8 @@ use Capell\FoundationTheme\Data\FoundationThemeTokensData;
 use Capell\FoundationTheme\Settings\FoundationThemeSettings;
 use Capell\Frontend\Facades\Frontend;
 
-$preparedTokens = Frontend::getFrontendData('foundation.theme.tokens');
+// The visual editor passes the tokens of colours that are not saved yet.
+$preparedTokens = $tokens ?? Frontend::getFrontendData('foundation.theme.tokens');
 $tokens = $preparedTokens instanceof FoundationThemeTokensData
     ? $preparedTokens
     : ResolveFoundationThemeTokensAction::run();
@@ -14,7 +15,22 @@ $tokens = $preparedTokens instanceof FoundationThemeTokensData
 // composition regardless of the theme's configured motionIntensity token.
 $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
 
+$headingFontFile = FoundationThemeSettings::displayFontFileFor($tokens->displayFontStack);
+
+// Only there when links need another shade of our accent. Another theme's page never gets it: it has an accent of its own.
+$linkIsDarker = $tokens->accentColor !== null && $tokens->lightLink() !== $tokens->accentColor;
+
 ?>
+
+@if ($headingFontFile !== null)
+    <link
+        rel="preload"
+        as="font"
+        type="font/woff2"
+        crossorigin
+        href="{{ $headingFontFile }}"
+    />
+@endif
 
 <style>
     :root {
@@ -22,8 +38,11 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
         --color-{{ $paletteColor['name'] }}: {{ $paletteColor['value'] }};
         @endforeach
         --color-brand: {{ $tokens->brandColor }};
-        --color-link: {{ $tokens->accentColor ?? $tokens->linkColor }};
-        --color-link-active: {{ $tokens->accentColor ?? $tokens->linkColorActive }};
+        --color-link: {{ $tokens->linkOnPage($tokens->lightLink()) }};
+        --color-link-active: {{ $tokens->linkOnPage($tokens->accentColor === null ? $tokens->linkColorActive : $tokens->lightLink()) }};
+        @if ($linkIsDarker)
+        --foundation-link: {{ $tokens->lightLink() }};
+        @endif
         --color-divider: {{ $tokens->dividerColor }};
         --foundation-page-bg: {{ $tokens->pageBackground }};
         --foundation-body-fg: {{ $tokens->bodyTextColor ?? '#44403c' }};
@@ -33,7 +52,7 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
         --foundation-section-muted-bg: {{ $tokens->mutedBackground }};
         --foundation-heading-fg: {{ $tokens->headingTextColor ?? '#1c1917' }};
         --foundation-muted-fg: {{ $tokens->mutedTextColor ?? '#6b6560' }};
-        --foundation-inverse-bg: #1c1917;
+        --foundation-inverse-bg: {{ $tokens->inverseBackground }};
         --foundation-focus-ring: {{ $tokens->lightAccent() }};
         --foundation-header-bg: {{ $tokens->headerBackground }};
         --foundation-border: {{ $tokens->borderColor }};
@@ -49,6 +68,7 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
         --foundation-band-bg: {{ $tokens->bandBackground }};
         --foundation-band-alt-bg: {{ $tokens->bandAlternateBackground }};
         --foundation-band-accent-bg: {{ $tokens->bandAccentBackground }};
+        --foundation-band-accent-fg: {{ FoundationThemeTokensData::readableForeground($tokens->bandAccentBackground) }};
         --foundation-band-border: {{ $tokens->bandBorder }};
         --foundation-image-border: {{ $tokens->imageBorder }};
         --foundation-image-radius: {{ $tokens->imageRadius }};
@@ -108,6 +128,11 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
     :root:root:root {
         --theme-body-font: {!! $tokens->bodyFontChoiceStack !!};
     }
+
+    /* The page body asks for the application's own sans face, so a chosen body face has to be named here. */
+    body.site-app-body {
+        font-family: var(--theme-body-font);
+    }
     @endif
 
     /* Light text colours, chosen or default, also reach content typography, which reads RGB channels. */
@@ -140,10 +165,14 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
         --foundation-primary-action-fg: {{ FoundationThemeTokensData::readableForeground($tokens->darkAccent()) }};
         --foundation-accent: {{ $tokens->darkAccent() }};
         --color-link: {{ $tokens->darkAccent() }};
+        @if ($linkIsDarker)
+        --foundation-link: {{ $tokens->darkAccent() }};
+        @endif
         --color-link-active: {{ $tokens->darkAccent() }};
         --foundation-band-bg: {{ $tokens->darkBandBackground }};
         --foundation-band-alt-bg: {{ $tokens->darkBandAlternateBackground }};
         --foundation-band-accent-bg: {{ $tokens->darkBandAccentBackground }};
+        --foundation-band-accent-fg: {{ FoundationThemeTokensData::readableForeground($tokens->darkBandAccentBackground) }};
         --foundation-band-border: {{ $tokens->darkBandBorder }};
         --foundation-image-border: {{ $tokens->darkImageBorder }};
         /* Elevation reads poorly on dark surfaces. */
@@ -163,6 +192,19 @@ $noneMotionTokens = FoundationThemeSettings::MOTION_INTENSITY_OPTIONS['none'];
     /* A preset look sets the page colour for both schemes, so the page shell follows it. Unlayered, so it wins over the shell's utilities. */
     body.site-app-body .foundation-page-shell {
         background-color: var(--foundation-page-bg);
+    }
+    @endif
+
+    @if ($tokens->hasDarkPage())
+
+    /* The page and the menu on phones start with dark words on white. On a dark page they follow its colours. */
+    :root:not(.dark) body.site-app-body {
+        color: var(--foundation-body-fg);
+    }
+    @media (width < 80rem) {
+        :root:not(.dark) body.site-app-body .navbar {
+            background-color: var(--foundation-page-bg);
+        }
     }
     @endif
 </style>

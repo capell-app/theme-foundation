@@ -109,6 +109,14 @@ it('adds design settings idempotently without overwriting saved choices', functi
     'repeatable layout' => ['2026_07_15_210000_add_theme_foundation_responsive_repeatable_layout', 'theme_foundation.responsive_repeatable_layout', 'desktop-grid-mobile-carousel'],
 ]);
 
+it('opens the navigation menu at the end of the line, in either reading direction', function (): void {
+    $css = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/css/theme/sections.css');
+
+    expect(preg_match('/\.fs-nav__menu > div \{([^}]*)\}/', $css, $panel))->toBe(1)
+        ->and($panel[1] ?? '')->toContain('inset-inline-end: 0;')
+        ->not->toMatch('/\b(left|right):/');
+});
+
 it('emits document direction and logical shell utilities for RTL support', function (string $code, string $direction): void {
     \Capell\FoundationTheme\Tests\Support\preparePublicChrome();
     Frontend::language()?->forceFill(['code' => $code]);
@@ -141,8 +149,7 @@ it('emits document direction and logical shell utilities for RTL support', funct
     $navigationDocument = new RenderedHtml($navigation);
     $listingDocument = new RenderedHtml($listing);
     expect(explode(' ', $pageDocument->element('//a[@href="#main-content"]')->getAttribute('class')))->toContain('focus:start-4')
-        ->and(explode(' ', $navigationDocument->element('//details/div')->getAttribute('class')))->toContain('end-0')
-        ->not->toContain('right-0')
+        ->and($navigationDocument->count('//details[contains(concat(" ", normalize-space(@class), " "), " fs-nav__menu ")]/div'))->toBe(1)
         ->and($listingDocument->count('//*[contains(concat(" ", normalize-space(@class), " "), " text-start ")]'))->toBeGreaterThan(0)
         ->and($listingDocument->count('//*[contains(concat(" ", normalize-space(@class), " "), " pe-4 ")]'))->toBeGreaterThan(0)
         ->and($listingDocument->count('//*[contains(concat(" ", normalize-space(@class), " "), " text-left ") or contains(concat(" ", normalize-space(@class), " "), " pr-4 ")]'))->toBe(0);

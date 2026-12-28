@@ -9,9 +9,8 @@ use Capell\FoundationTheme\Support\Editor\StandardThemeEditorSchema;
  * Wave 10.1: the shared editor schema a theme declares in
  * frontend['editor'] must be internally consistent AND every token it exposes
  * must actually reach that theme's rendered CSS — otherwise Theme Studio would
- * render a control that changes nothing. This guards the schema the same way
- * ThemeTokenConsumptionTest guards the raw preset tokens: structure first,
- * then a static consumption check over every theme's stylesheet.
+ * render a control that changes nothing. Structure comes first, then a static
+ * check over every theme's stylesheet.
  */
 
 /**
@@ -160,6 +159,24 @@ it('emits every standard editor token through the runtime token producer', funct
     }
 });
 
+/** @return list<string> the shared controls that a theme does not offer */
+function editorSchemaLeftOut(string $packageDirectory): array
+{
+    $source = implode('', array_map(file_get_contents(...), glob(dirname(__DIR__, 3) . '/' . $packageDirectory . '/src/*ServiceProvider.php') ?: []));
+    preg_match('/without: \\[([^\\]]*)\\]/', $source, $list);
+    preg_match_all("/'([^']+)'/", $list[1] ?? '', $keys);
+
+    return $keys[1];
+}
+
+it('leaves out the shared controls that a theme names', function (): void {
+    $schema = StandardThemeEditorSchema::withExtraTokens(groups: [], tokens: [], without: ['overlayTreatment', 'spacing']);
+
+    expect($schema['tokens'])->not->toHaveKeys(['overlayTreatment', 'spacing'])
+        ->and($schema['groups'])->not->toHaveKey('media')
+        ->and($schema['groups']['layout'])->toBe(['layoutPresentation', 'cardStyle', 'cardDensity']);
+});
+
 it('exposes only tokens that every theme actually consumes in CSS', function (): void {
     $foundationCss = editorSchemaFoundationStylesheet();
     $themeStylesheets = editorSchemaThemeStylesheets();
@@ -170,6 +187,10 @@ it('exposes only tokens that every theme actually consumes in CSS', function ():
         $customProperty = editorSchemaTokenCustomProperty($tokenKey);
 
         foreach ($themeStylesheets as $packageDirectory => $contents) {
+            if (in_array($tokenKey, editorSchemaLeftOut($packageDirectory), true)) {
+                continue;
+            }
+
             $consumed = str_contains($contents, $customProperty) || str_contains($foundationCss, $customProperty);
 
             expect($consumed)->toBeTrue(

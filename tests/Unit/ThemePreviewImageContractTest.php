@@ -58,3 +58,10 @@ it('publishes the fleet previews at the URLs declared to theme consumers', funct
         File::deleteDirectory($directory);
     }
 });
+
+it('publishes the pictures with the files every deployment publishes', function (): void {
+    $pictures = ServiceProvider::pathsToPublish(FoundationThemeServiceProvider::class, 'capell-theme-preview-images');
+
+    expect($pictures)->not->toBeEmpty()
+        ->and(array_diff_assoc($pictures, ServiceProvider::pathsToPublish(FoundationThemeServiceProvider::class, 'laravel-assets')))->toBe([]);
+});

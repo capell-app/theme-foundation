@@ -24,6 +24,11 @@ class Breadcrumbs extends AbstractWidget
     #[Override]
     public function render(array $data = []): View|string|Closure
     {
+        // The blog's article view draws its own trail, ending in the article title.
+        if (Frontend::getFrontendData('blog.article.render_data') !== null) {
+            return '';
+        }
+
         $page = Frontend::page();
         $site = Frontend::site();
         $language = Frontend::language();
@@ -34,8 +39,6 @@ class Breadcrumbs extends AbstractWidget
 
         if ($hasPreparedAncestors) {
             $ancestors = $preparedAncestors;
-        } elseif (Frontend::getFrontendData('blog.article.render_data') !== null) {
-            return '';
         } else {
             $ancestors = $page instanceof Page && $site instanceof Site && $language instanceof Language
                 ? PageLoader::getPageAncestors($page, $language, $site)

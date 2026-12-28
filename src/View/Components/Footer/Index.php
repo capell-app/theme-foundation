@@ -36,6 +36,9 @@ final class Index extends Component
 
     public mixed $footerCopy;
 
+    /** What `:name` in the footer copy stands for. */
+    public string $footerName = '';
+
     public ?string $footerDividerColor;
 
     public bool $hasFooterMenu;
@@ -59,7 +62,9 @@ final class Index extends Component
     public Collection $latestFooterPageLinks;
 
     /**
-     * @var Collection<array-key, array{description: mixed, primaryColor: mixed, title: mixed, url: mixed}>
+     * Each with a description, a primaryColor, a title and a url.
+     *
+     * @var Collection<array-key, mixed>
      */
     public Collection $relatedSites;
 
@@ -75,6 +80,10 @@ final class Index extends Component
 
     public function __construct(
         public string $headingClass = 'font-heading text-sm font-semibold uppercase leading-tight tracking-[0.08em] text-[var(--color-footer-heading)]',
+        /** A child theme draws this same footer under its own class, so only the look is its own. */
+        public ?string $shellClass = null,
+        /** For a child theme whose footer is dark in light mode too, whatever colours the owner chose. */
+        public bool $shellIsDark = false,
     ) {
         $language = Frontend::language();
         $site = Frontend::site();
@@ -120,19 +129,15 @@ final class Index extends Component
         $this->contactPage = array_key_exists('foundation.footer.contact_page', $frontendData)
             ? $frontendData['foundation.footer.contact_page']
             : null;
-        $this->siteLanguages = ($frontendData['foundation.footer.site_languages'] ?? null) instanceof Collection
-            ? $frontendData['foundation.footer.site_languages']
-            : collect();
+        // The languages come as an array, the pages and the sites as collections. Either is read.
+        $this->siteLanguages = $this->listOf($frontendData['foundation.footer.site_languages'] ?? null);
         $this->footerCopy = $site->translation?->getMeta('footer_copy');
+        $this->footerName = self::nameOf($site);
         $this->footerSpacing = $theme->getMeta('footer_spacing', 'default');
         $this->footerDividerColor = (bool) $theme->getMeta('footer_divider') ? $theme->getMeta('footer_border_color') : null;
-        $this->latestFooterPages = ($frontendData['foundation.footer.latest_pages'] ?? null) instanceof Collection
-            ? $frontendData['foundation.footer.latest_pages']
-            : collect();
+        $this->latestFooterPages = $this->listOf($frontendData['foundation.footer.latest_pages'] ?? null);
         $this->latestFooterPageLinks = BuildFooterLatestPageLinksAction::run($this->latestFooterPages);
-        $this->relatedSites = ($frontendData['foundation.footer.related_sites'] ?? null) instanceof Collection
-            ? $frontendData['foundation.footer.related_sites']
-            : collect();
+        $this->relatedSites = $this->listOf($frontendData['foundation.footer.related_sites'] ?? null);
         $this->hasFooterMenu = $this->footerMenuItems?->isNotEmpty() === true;
         $this->hasLatestFooterPages = ! $this->hasFooterMenu && $this->latestFooterPages->isNotEmpty();
         $hasFooterRenderHooks = trim($this->footerRenderHooks) !== '';
@@ -142,6 +147,24 @@ final class Index extends Component
     public function render(): View
     {
         return view('capell::components.footer.index');
+    }
+
+    /** The business name an owner typed, then the title visitors see, then the internal name. */
+    private static function nameOf(Site $site): string
+    {
+        foreach ([data_get($site->meta, 'business_name'), data_get($site->translation, 'title'), $site->name] as $name) {
+            if (is_string($name) && trim($name) !== '') {
+                return trim($name);
+            }
+        }
+
+        return '';
+    }
+
+    /** @return Collection<array-key, mixed> */
+    private function listOf(mixed $prepared): Collection
+    {
+        return is_iterable($prepared) ? collect($prepared) : collect();
     }
 
     private function menuItems(string $key, Site $site, Language $language): mixed

@@ -113,7 +113,7 @@
                             <div
                                 @class([
                                     'pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center
-                                break-words bg-gray-600/75 px-2 py-4 font-medium leading-none leading-tight text-white
+                                break-words bg-gray-900/75 px-2 py-4 font-medium leading-none leading-tight text-white
                                 transform translate-y-full opacity-0 transition-all duration-300
                                 group-hover:translate-y-0 group-hover:opacity-100
                                 group-focus-within:translate-y-0 group-focus-within:opacity-100',

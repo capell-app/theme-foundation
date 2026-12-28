@@ -30,7 +30,7 @@ function assertFoundationScreenshotReceipts(string $repositoryRoot, array $commi
     /** @var array<string, array{generatedAt: DateTimeImmutable, provenance: array<array-key, mixed>, receipts: array<array-key, mixed>}> $reports */
     $reports = [];
     foreach ($committedPaths as $relativePath) {
-        if (! str_starts_with($relativePath, 'docs/screenshot-receipts/') || ! str_starts_with(basename($relativePath), 'theme-foundation--')) {
+        if (! str_starts_with($relativePath, 'docs/screenshot-receipts/') || preg_match('/\Atheme-foundation(?:--|\.batch-)/', basename($relativePath)) !== 1) {
             continue;
         }
 
@@ -82,7 +82,12 @@ function assertFoundationScreenshotReceipts(string $repositoryRoot, array $commi
                 // Per-entry reports are copies of whole batches. Only the named
                 // entry (and its dark variant) establishes image promotion;
                 // incidental batch captures may never have been committed.
-                if (! in_array(basename($reportPath), ['theme-foundation--' . $entry['id'] . '.json', 'theme-foundation--' . $id . '.json'], true)) {
+                // Pictures accepted together share one ".batch-" report, which
+                // holds the receipts of the accepted pictures and no others.
+                $promotes = str_starts_with(basename($reportPath), 'theme-foundation.batch-')
+                    ? in_array($id, array_column($report['receipts'], 'id'), true)
+                    : in_array(basename($reportPath), ['theme-foundation--' . $entry['id'] . '.json', 'theme-foundation--' . $id . '.json'], true);
+                if (! $promotes) {
                     continue;
                 }
                 if ($newest === null || $report['generatedAt'] > $newest['generatedAt']) {

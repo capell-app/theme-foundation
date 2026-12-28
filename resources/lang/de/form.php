@@ -86,6 +86,10 @@ return [
     'section_variant_shared' => 'Die Optionen gelten für alle Themes, die von den erfassten Seiten und Layouts dieses Widgets verwendet werden. „Standard“ fordert den Basisabschnitt an; ein Theme ohne diesen Abschnitt zeigt unter Umständen nichts an.',
     'section_variant_unplaced' => 'Dieses Widget wird auf keiner erfassten Seite und in keinem erfassten Layout verwendet. Diese Optionen stammen aus dem Standard-Admin-Theme; prüfen Sie sie erneut, nachdem Sie das Widget platziert haben.',
     'section_variant_stale' => 'Die gespeicherte Variante ist in diesem Bereich nicht verfügbar. Sie bleibt erhalten, bis Sie eine unterstützte Option auswählen; Themes ohne diese Variante verwenden ihren Basisabschnitt.',
+    'section_variant_words_only' => [
+        'features' => 'Die Varianten „Strip“, „People“ und „Questions“ zeigen Bild, Kennzeichnung und Link einer Kachel nicht an.',
+        'proof' => 'Die Variante „Quote“ zeigt Bild, Kennzeichnung und Link eines Zitats nicht an.',
+    ],
     'section_variant_helper' => 'Wählen Sie ein alternatives Layout, das von den Themes der erfassten Seiten und Layouts dieses Widgets unterstützt wird.',
     'surface_background_color' => 'Hintergrundfarbe der Fläche',
     'type_pairing' => 'Schriftkombination',
@@ -148,6 +152,7 @@ return [
     'body_font_helper' => 'Die Schrift für Absätze und anderen Fließtext. Überschriften behalten die Überschriftenschrift.',
     'body_font_placeholder' => 'Schriftpaar oder Markenprofil-Schrift verwenden',
     'body_font_options' => [
+        'schibsted-grotesk' => 'Schibsted Grotesk',
         'inter' => 'Inter',
         'sora' => 'Sora',
         'manrope' => 'Manrope',

@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 return [
-    'foundation_help' => 'Verwenden Sie --site=Disposable, um ein geprüftes Demo-Ziel auszuwählen, --language=en für jede gewünschte Sprache und --base-url=https://demo.test für die zugehörige Domain. Die vorhandene Site-Konfiguration bleibt erhalten, sofern nicht --force angegeben wird. Bei einem expliziten Ziel wählt --force Foundation aus, aktiviert die Site und ersetzt die angeforderten Site-Übersetzungen und Domains. Die gezielte Einrichtung setzt Demo-Seiten, Widgets und Demo-Layouts erneut auf, auch bei Wiederholungen; verwenden Sie für vorhandene Inhalte eine Wegwerf-Site oder die private Theme-Vorschau.',
+    'foundation_help' => 'Verwenden Sie --site=Disposable, um ein geprüftes Demo-Ziel auszuwählen, --language=en für jede gewünschte Sprache und --base-url=https://demo.test für die zugehörige Domain. Die vorhandene Site-Konfiguration bleibt erhalten, sofern nicht --force angegeben wird. Bei einem expliziten Ziel wählt --force Foundation aus, aktiviert die Site und ersetzt die angeforderten Domains. Die Texte der Site bleiben erhalten. Eine Wiederholung erneuert die Demo-Seiten, Abschnitte und Layouts, die niemand geändert hat, und lässt die übrigen unverändert.',
+    'kept_layouts' => ':count Demo-Layout blieb unverändert, weil es geändert wurde oder aus einer älteren Demo stammt.|:count Demo-Layouts blieben unverändert, weil sie geändert wurden oder aus einer älteren Demo stammen.',
+    'kept_pages' => ':count Demo-Seite blieb unverändert, weil sie bearbeitet wurde oder aus einer älteren Demo stammt.|:count Demo-Seiten blieben unverändert, weil sie bearbeitet wurden oder aus einer älteren Demo stammen.',
+    'kept_sections' => ':count Demo-Abschnitt blieb unverändert, weil er bearbeitet wurde oder aus einer älteren Demo stammt.|:count Demo-Abschnitte blieben unverändert, weil sie bearbeitet wurden oder aus einer älteren Demo stammen.',
+    'own_page' => 'Eine eigene Seite heißt schon „:page“, darum wurde die der Demo nicht angelegt.',
     'target_required' => 'Die Demo-Einrichtung benötigt ein explizites Ziel, wenn bereits Sites vorhanden sind: --sites (Foundation verwendet --site). Verwenden Sie die private Theme-Vorschau für vorhandene Inhalte oder benennen Sie eine Wegwerf-Demo-Site. Die vorhandene Site-Konfiguration bleibt erhalten, sofern Sie nicht bewusst ein explizites Ziel mit --force kombinieren.',
-    'skipped_on_install' => 'Die Foundation-Beispielseiten werden einer neuen Site nicht hinzugefügt. Führen Sie capell:theme-foundation-demo auf einer Wegwerf-Site aus, um sie zu sehen.',
     'contact_label' => 'Kontakt',
     'contact_heading' => 'Das richtige Gespräch beginnen',
     'contact_lede' => 'Erzählen Sie uns, was Sie planen, beheben, umziehen oder gemeinsam mit Partnern umsetzen möchten. Eine Kontaktseite leitet Projektplanung, technischen Support, Migrationen und Partnerschaften an das richtige Capell-Team weiter.',
@@ -32,9 +35,6 @@ return [
     'contact_location_value' => 'London, Großbritannien, und Remote-first',
     'contact_handover_label' => 'Übergabe:',
     'contact_handover_value' => 'Direkt an das richtige Team weitergeleitet',
-    'cta_proof_content' => 'Die Inhalte der Startseite basieren auf Widgets, Medien und Layouts.',
-    'cta_proof_assets' => 'Laufzeit-Assets gehören zum Paket und werden vom Doctor geprüft.',
-    'cta_proof_workflow' => 'Entwickelt für wachsende Teams, die einen verlässlichen Veröffentlichungs-Workflow benötigen.',
     'kitchen_sink_default_note' => 'Verwenden Sie für dieses Muster den Standard-Theme-Vertrag von Foundation.',
     'kitchen_sink_label_purpose' => 'Zweck',
     'kitchen_sink_label_layout' => 'Layout',

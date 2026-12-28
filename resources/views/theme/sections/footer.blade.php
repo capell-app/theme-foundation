@@ -1,42 +1,102 @@
+{{-- Each column holds any of: plain lines such as an address, opening times, and links. --}}
 @php
     use Capell\Core\Support\Security\PublicUrlSanitizer;
+    use Capell\FoundationTheme\Support\BreakableAddress;
+
+    $columns = [];
+
+    foreach (is_array($section->columns ?? null) ? $section->columns : [] as $column) {
+        if (! is_array($column)) {
+            continue;
+        }
+
+        $column = [
+            'heading' => $column['heading'] ?? null,
+            'lines' => array_values(array_filter(is_array($column['lines'] ?? null) ? $column['lines'] : [], fn (mixed $line): bool => is_string($line) && trim($line) !== '')),
+            'hours' => array_values(array_filter(is_array($column['hours'] ?? null) ? $column['hours'] : [], fn (mixed $row): bool => is_array($row) && filled($row['day'] ?? null))),
+            'links' => array_values(array_filter(is_array($column['links'] ?? null) ? $column['links'] : [], fn (mixed $link): bool => is_array($link) && filled($link['label'] ?? null))),
+        ];
+
+        if (filled($column['heading']) || $column['lines'] !== [] || $column['hours'] !== [] || $column['links'] !== []) {
+            $columns[] = $column;
+        }
+    }
+
+    $legalLinks = array_values(array_filter(is_array($section->legalLinks ?? null) ? $section->legalLinks : [], fn (mixed $link): bool => is_array($link) && filled($link['label'] ?? null) && filled(PublicUrlSanitizer::sanitize($link['url'] ?? null))));
 @endphp
-<footer
-    class="theme-footer mt-auto bg-[var(--foundation-inverse-bg)] text-white"
->
+<footer class="theme-footer fs fs-footer">
     <h2 class="sr-only">{{ __('capell-theme-foundation::generic.footer') }}</h2>
-    <div
-        class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.2fr_2fr]"
-    >
-        <div>
-            <p class="text-sm font-semibold">{{ $section->brandName }}</p>
-            @if ($section->summary)
-                <p class="mt-3 max-w-sm text-sm leading-6 text-white/70">{{ $section->summary }}</p>
-            @endif
-        </div>
-        <div class="grid gap-6 sm:grid-cols-3">
-            @foreach ($section->columns as $column)
+    <div class="fs-wrap">
+        <div class="fs-footer__columns">
+            <div>
+                @if (filled($section->brandName ?? null))
+                    <p class="fs-footer__brand">{{ $section->brandName }}</p>
+                @endif
+                @if (filled($section->summary ?? null))
+                    <p class="fs-footer__about">{{ $section->summary }}</p>
+                @endif
+            </div>
+            @foreach ($columns as $column)
                 <div>
-                    <h3 class="text-sm font-semibold">
-                        {{ $column['heading'] }}
-                    </h3>
-                    <ul class="mt-3 space-y-2 text-sm text-white/70">
-                        @foreach ($column['links'] as $link)
-                            @php
-                                $safeLinkUrl = PublicUrlSanitizer::sanitize($link['url'] ?? null);
-                            @endphp
-                            <li>
-                                <{{ $safeLinkUrl ? 'a' : 'span' }}
-                                    @if ($safeLinkUrl) href="{{ $safeLinkUrl }}" @endif
-                                    class="transition hover:text-white"
-                                >
-                                    {{ $link['label'] }}
-                                </{{ $safeLinkUrl ? 'a' : 'span' }}>
-                            </li>
-                        @endforeach
-                    </ul>
+                    @if (filled($column['heading']))
+                        <h3>{{ $column['heading'] }}</h3>
+                    @endif
+                    @foreach ($column['lines'] as $line)
+                        <p>{{ $line }}</p>
+                    @endforeach
+                    @if ($column['hours'] !== [])
+                        <dl>
+                            @foreach ($column['hours'] as $row)
+                                <div>
+                                    <dt>{{ $row['day'] }}</dt>
+                                    <dd>
+                                        {{ filled($row['hours'] ?? null) ? $row['hours'] : __('capell-theme-foundation::generic.opening_closed') }}
+                                    </dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    @endif
+                    @if ($column['links'] !== [])
+                        <ul>
+                            @foreach ($column['links'] as $link)
+                                @php
+                                    $safeLinkUrl = PublicUrlSanitizer::sanitize($link['url'] ?? null);
+                                @endphp
+                                <li>
+                                    @if (filled($safeLinkUrl))
+                                        <a href="{{ $safeLinkUrl }}">
+                                            <span
+                                                >{{ BreakableAddress::html($link['label']) }}</span
+                                            >
+                                        </a>
+                                    @else
+                                        <span>{{ $link['label'] }}</span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </div>
             @endforeach
         </div>
+        @if (filled($section->legal ?? null) || $legalLinks !== [])
+            <div class="fs-footer__base">
+                @if (filled($section->legal ?? null))
+                    <p>{{ $section->legal }}</p>
+                @endif
+                @if ($legalLinks !== [])
+                    <ul>
+                        @foreach ($legalLinks as $link)
+                            <li>
+                                <a
+                                    href="{{ PublicUrlSanitizer::sanitize($link['url']) }}"
+                                    >{{ $link['label'] }}</a
+                                >
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        @endif
     </div>
 </footer>

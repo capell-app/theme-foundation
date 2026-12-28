@@ -1,0 +1,79 @@
+@import './site-logo.css';
+
+/*
+ * The site's own header and footer inside a child theme.
+ *
+ * Foundation draws them (logo, menus, contact details, copyright) with its own
+ * colour names. A child theme only says which paper, ink and accent it uses, as
+ * --site-chrome-*, and this file carries those to every part: the drop-downs,
+ * the mobile menu panel and the footer's lower bar.
+ */
+.theme-site-chrome {
+    --site-chrome-panel: color-mix(
+        in srgb,
+        var(--site-chrome-ink) 7%,
+        var(--site-chrome-paper)
+    );
+    --site-chrome-line: color-mix(
+        in srgb,
+        var(--site-chrome-ink) 16%,
+        var(--site-chrome-paper)
+    );
+    --site-chrome-muted: color-mix(
+        in srgb,
+        var(--site-chrome-ink) 76%,
+        var(--site-chrome-paper)
+    );
+
+    --foundation-header-bg: var(--site-chrome-paper);
+    --foundation-border: var(--site-chrome-line);
+
+    --color-header: var(--site-chrome-ink);
+    --bg-color-header: var(--site-chrome-paper);
+    --border-header: var(--site-chrome-line);
+
+    --color-footer: var(--site-chrome-ink);
+    --color-footer-heading: var(--site-chrome-ink);
+    --color-footer-link: var(--site-chrome-ink);
+    --color-footer-muted: var(--site-chrome-muted);
+    --bg-color-footer: var(--site-chrome-paper);
+    --bg-color-footer-panel: var(--site-chrome-panel);
+    --bg-color-footer-muted: var(--site-chrome-panel);
+    --border-color-footer: var(--site-chrome-line);
+}
+
+/* A theme may take its paper and ink from these same names, so they change one
+   level down: on the element itself the two would refer to each other. */
+.theme-site-chrome > * {
+    --foundation-page-bg: var(--site-chrome-paper);
+    --foundation-surface-bg: var(--site-chrome-paper);
+    --foundation-muted-bg: var(--site-chrome-panel);
+    --foundation-body-fg: var(--site-chrome-ink);
+    --foundation-heading-fg: var(--site-chrome-ink);
+    --foundation-muted-fg: var(--site-chrome-muted);
+    --foundation-focus-ring: var(--site-chrome-accent);
+    --foundation-primary-action: var(--site-chrome-ink);
+    --foundation-primary-action-fg: var(--site-chrome-paper);
+}
+
+.capell-product-footer.theme-site-chrome {
+    border-top: 1px solid var(--site-chrome-line);
+}
+
+.theme-site-chrome #menu [class*='border-'] {
+    border-color: var(--site-chrome-line);
+}
+
+/* The menu panel is a white or near-black sheet over the page up to the width
+   its breakpoint class names, and part of the header above that. */
+@media (max-width: 1023px) {
+    .theme-site-chrome #main-menu {
+        background: var(--site-chrome-paper);
+    }
+}
+
+@media (max-width: 1279px) {
+    .theme-site-chrome #main-menu.max-xl\:fixed {
+        background: var(--site-chrome-paper);
+    }
+}

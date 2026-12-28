@@ -6,6 +6,11 @@
     color: var(--capell-recovery-fg, var(--foundation-body-fg));
 }
 
+/* Without a suggestion there is no box, so no empty stripe stands above the footer. */
+.capell-error-recovery:not(:has(*)) {
+    display: none;
+}
+
 .layout-container > .capell-error-recovery {
     width: min(88%, 56rem);
     margin-inline: auto;

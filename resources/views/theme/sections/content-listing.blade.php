@@ -39,10 +39,6 @@
             );
         }
 
-        .theme-content-listing [data-theme-section-label] {
-            color: var(--foundation-muted-fg);
-        }
-
         .theme-content-listing [data-theme-section-heading] {
             color: var(--theme-content-heading);
         }
@@ -62,20 +58,6 @@
             class="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
         >
             <div>
-                <p
-                    class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]"
-                    data-theme-section-label
-                >
-                    @if ($isGallery)
-                        {{ __('capell-theme-foundation::generic.gallery') }}
-                    @elseif ($isSpotlight)
-                        {{ __('capell-theme-foundation::generic.spotlight') }}
-                    @elseif ($isPathways)
-                        {{ __('capell-theme-foundation::generic.pathways') }}
-                    @else
-                        {{ ucfirst($section->variant ?? __('capell-theme-foundation::generic.content')) }}
-                    @endif
-                </p>
                 <h2
                     class="text-3xl leading-tight font-(family-name:--theme-heading-font) font-semibold text-[var(--foundation-heading-fg)] sm:text-4xl"
                     data-theme-section-heading
@@ -84,7 +66,7 @@
                 </h2>
             </div>
             @if ($section->summary)
-                <p class="max-w-2xl text-sm leading-7 text-[var(--foundation-muted-fg)] sm:text-base" data-theme-section-summary>
+                <p class="max-w-2xl text-base leading-7 text-[var(--foundation-muted-fg)]" data-theme-section-summary>
                     {{ $section->summary }}
                 </p>
             @endif
@@ -141,11 +123,11 @@
                             >
                                 {{ $item['type'] ?? str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}
                             </span>
-                            <span class="widget text-lg font-semibold">
+                            <span class="block text-lg font-semibold">
                                 {{ $item['title'] }}
                             </span>
                             @if (! empty($item['summary']))
-                                <span class="widget mt-2 text-sm leading-6">
+                                <span class="block mt-2 text-base leading-7">
                                     {{ $item['summary'] }}
                                 </span>
                             @endif
@@ -178,9 +160,11 @@
                             @endif
 
                             <div class="grid gap-4 p-6 sm:p-8">
-                                <p class="text-xs font-semibold tracking-[0.14em] text-[var(--foundation-muted-fg)] uppercase">
-                                    {{ $item['type'] ?? __('capell-theme-foundation::generic.spotlight') }}
-                                </p>
+                                @if (filled($item['type'] ?? null))
+                                    <p class="text-xs font-semibold tracking-[0.14em] text-[var(--foundation-muted-fg)] uppercase">
+                                        {{ $item['type'] }}
+                                    </p>
+                                @endif
                                 <h3
                                     class="text-2xl leading-tight font-(family-name:--theme-heading-font) font-semibold text-[var(--foundation-heading-fg)] sm:text-3xl"
                                 >
@@ -271,19 +255,21 @@
                                     @endif
 
                                     <span class="grid content-start p-5">
+                                        @if (filled($item['type'] ?? $item['publishedDate'] ?? null))
+                                            <span
+                                                class="text-xs font-semibold tracking-[0.12em] text-[var(--foundation-muted-fg)] uppercase"
+                                            >
+                                                {{ $item['type'] ?? $item['publishedDate'] ?? '' }}
+                                            </span>
+                                        @endif
                                         <span
-                                            class="text-xs font-semibold tracking-[0.12em] text-[var(--foundation-muted-fg)] uppercase"
-                                        >
-                                            {{ $item['type'] ?? $item['publishedDate'] ?? '' }}
-                                        </span>
-                                        <span
-                                            class="widget mt-3 text-lg font-semibold text-[var(--foundation-heading-fg)]"
+                                            class="block mt-3 text-lg font-semibold text-[var(--foundation-heading-fg)]"
                                         >
                                             {{ $item['title'] }}
                                         </span>
                                         @if (! empty($item['summary']))
                                             <span
-                                                class="widget mt-2 text-sm leading-6 text-[var(--foundation-muted-fg)]"
+                                                class="block mt-2 text-base leading-7 text-[var(--foundation-muted-fg)]"
                                             >
                                                 {{ $item['summary'] }}
                                             </span>
@@ -357,7 +343,7 @@
                                     {{ $item['type'] ?? str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}
                                 </span>
                                 <span
-                                    class="widget text-lg font-semibold text-[var(--foundation-heading-fg)]"
+                                    class="block text-lg font-semibold text-[var(--foundation-heading-fg)]"
                                 >
                                     {{ $item['title'] }}
                                 </span>
@@ -376,7 +362,7 @@
                             </span>
                         </summary>
                         @if (! empty($item['summary']))
-                            <p class="mt-4 max-w-2xl text-sm leading-7 text-[var(--foundation-muted-fg)]">{{ $item['summary'] }}</p>
+                            <p class="mt-4 max-w-2xl text-base leading-7 text-[var(--foundation-muted-fg)]">{{ $item['summary'] }}</p>
                         @endif
                     </details>
                 @endforeach
@@ -386,7 +372,7 @@
                 @foreach ($listingItems as $item)
                     <{{ ($item['url'] ?? null) ? 'a' : 'div' }}
                         @if ($item['url'] ?? null) href="{{ $item['url'] }}" @endif
-                        class="group widget overflow-hidden rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] transition hover:border-[var(--foundation-border-strong)]"
+                        class="group block overflow-hidden rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--foundation-card-bg)] transition hover:border-[var(--foundation-border-strong)]"
                     >
                         @if (! empty($item['image']))
                             <x-capell::image-source
@@ -401,20 +387,22 @@
                             />
                         @endif
 
-                        <span class="widget block p-5">
+                        <span class="block p-5">
+                            @if (filled($item['type'] ?? $item['publishedDate'] ?? null))
+                                <span
+                                    class="text-xs font-medium text-[var(--foundation-muted-fg)]"
+                                >
+                                    {{ $item['type'] ?? $item['publishedDate'] ?? '' }}
+                                </span>
+                            @endif
                             <span
-                                class="text-xs font-medium text-[var(--foundation-muted-fg)]"
-                            >
-                                {{ $item['type'] ?? $item['publishedDate'] ?? '' }}
-                            </span>
-                            <span
-                                class="widget mt-2 block text-base font-semibold text-[var(--foundation-heading-fg)]"
+                                class="mt-2 block text-base font-semibold text-[var(--foundation-heading-fg)]"
                             >
                                 {{ $item['title'] }}
                             </span>
                             @if (! empty($item['summary']))
                                 <span
-                                    class="widget mt-2 block text-sm leading-6 text-[var(--foundation-muted-fg)]"
+                                    class="mt-2 block text-base leading-7 text-[var(--foundation-muted-fg)]"
                                 >
                                     {{ $item['summary'] }}
                                 </span>

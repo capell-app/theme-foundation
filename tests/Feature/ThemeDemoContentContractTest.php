@@ -210,13 +210,13 @@ it('search-led themes separate curated landing content from dedicated results', 
 
     $definitions = collect($provider->definitions($slug, Str::headline($slug), "https://{$slug}.test"));
     $landing = $definitions->firstWhere('surface', 'landing');
-    $results = $definitions->firstWhere('surface', 'directory');
+    $results = $definitions->firstWhere('surface', 'search');
 
     expect($landing)->toBeInstanceOf(ThemeDemoPageDefinition::class)
         ->and($results)->toBeInstanceOf(ThemeDemoPageDefinition::class);
 
     throw_unless($landing instanceof ThemeDemoPageDefinition, RuntimeException::class, "Theme [{$slug}] must define a landing surface.");
-    throw_unless($results instanceof ThemeDemoPageDefinition, RuntimeException::class, "Theme [{$slug}] must define a directory results surface.");
+    throw_unless($results instanceof ThemeDemoPageDefinition, RuntimeException::class, "Theme [{$slug}] must define a search results surface.");
 
     $resultsListingWidgets = collect($results->widgets ?? [])
         ->filter(static fn (array $widget): bool => data_get($widget, 'args.3.type') === 'content-listing');
@@ -322,14 +322,18 @@ it('foundation chrome links to its seeded buyer journeys', function (): void {
         throw_unless(is_array($footer), RuntimeException::class, "{$definition->surface} footer missing.");
 
         expect($navigation['items'] ?? null)->toBe([
-            ['label' => 'Work', 'url' => '/theme-default#features'],
-            ['label' => 'Field notes', 'url' => '/theme-default-directory'],
-            ['label' => 'Approach', 'url' => '/theme-default#proof'],
-            ['label' => 'Contact', 'url' => '/theme-default-contact'],
-        ])->and($navigation['ctaUrl'] ?? null)->toBe('/theme-default-contact')
+            ['label' => 'What is on', 'url' => '/theme-default-directory'],
+            ['label' => 'Visit', 'url' => '/theme-default-contact'],
+            ['label' => 'Rooms for hire', 'url' => '/theme-default-rooms'],
+            ['label' => 'Notices', 'url' => '/theme-default#notices'],
+        ])->and($navigation['ctaUrl'] ?? null)->toBe('/theme-default-cta')
             ->and(data_get($footer, 'columns.0.links'))->toBe([
-                ['label' => 'How we work', 'url' => '/theme-default#proof'],
-                ['label' => 'Field notes', 'url' => '/theme-default-directory'],
+                ['label' => 'Plan a visit', 'url' => '/theme-default-contact'],
+            ])
+            ->and(data_get($footer, 'columns.3.links'))->toBe([
+                ['label' => 'What is on', 'url' => '/theme-default-directory'],
+                ['label' => 'Rooms for hire', 'url' => '/theme-default-rooms'],
+                ['label' => 'Membership', 'url' => '/theme-default-cta'],
             ]);
     }
 });

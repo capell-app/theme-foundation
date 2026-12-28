@@ -65,14 +65,17 @@
                     @wireNavigate
                     class="focus:text-primary hover:text-primary font-heading group flex w-full cursor-pointer items-center gap-x-2 px-6 py-3 text-sm font-semibold focus-visible:bg-gray-50 lg:gap-x-1 lg:!bg-transparent lg:px-4 lg:py-1.5 dark:hover:bg-gray-800 dark:focus-visible:bg-gray-800"
                 >
-                    <img
-                        class="me-2 inline-block h-4 w-4 align-top"
-                        src="{{ asset("vendor/blade-country-flags/4x3-{$pageLanguage['flag']}.svg") }}"
-                        alt=""
-                        width="16"
-                        height="16"
-                        loading="lazy"
-                    />
+                    @if ($flagUrl = \Capell\FoundationTheme\Support\LanguageFlag::url($pageLanguage['flag'] ?? null))
+                        <img
+                            class="me-2 inline-block h-4 w-4 align-top"
+                            src="{{ $flagUrl }}"
+                            alt=""
+                            width="16"
+                            height="16"
+                            loading="lazy"
+                        />
+                    @endif
+
                     {{ $pageLanguage['name'] }}
                 </a>
             </li>

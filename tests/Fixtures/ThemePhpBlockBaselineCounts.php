@@ -8,10 +8,10 @@ final class ThemePhpBlockBaselineCounts
 {
     /** @var array<string, int> */
     public const array FROZEN_BASELINE_COUNTS = [
-        'business' => 17,
-        'foundation' => 172,
-        'platform' => 21,
-        'blog' => 38,
+        'business' => 16,
+        'foundation' => 180,
+        'platform' => 18,
+        'blog' => 28,
         'knowledge' => 14,
     ];
 }

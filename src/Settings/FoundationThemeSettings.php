@@ -379,6 +379,22 @@ class FoundationThemeSettings extends Settings implements SettingsContract
     }
 
     /**
+     * The font file behind a heading font stack, for the browser to fetch before the page is drawn. Null for the system
+     * font and for a stack that is not one of Foundation's.
+     */
+    public static function displayFontFileFor(?string $stack): ?string
+    {
+        $font = array_search($stack, self::DISPLAY_FONT_OPTIONS, true);
+
+        return match ($font) {
+            false => null,
+            // The only face here that Core's font list does not have.
+            self::DEFAULT_DISPLAY_FONT => '/vendor/capell-theme-foundation/fonts/SchibstedGrotesk-Variable.woff2',
+            default => ThemeFontCatalogue::preloadPath($font),
+        };
+    }
+
+    /**
      * The faces a site can choose for body text, keyed by font catalogue key: every catalogue face that ships with
      * Foundation's font bundle or is the system font, except the mono faces, which are for code.
      *

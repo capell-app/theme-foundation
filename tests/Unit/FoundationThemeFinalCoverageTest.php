@@ -25,6 +25,7 @@ use Capell\FoundationTheme\View\Components\Widget\Navigation;
 use Capell\FoundationTheme\View\Components\Widget\Page\Breadcrumbs;
 use Capell\FoundationTheme\View\Components\Widget\Page\Children;
 use Capell\FoundationTheme\View\Components\Widget\Page\Content;
+use Capell\FoundationTheme\View\Components\Widget\Page\Pages as BladePages;
 use Capell\FoundationTheme\View\Components\Widget\Page\Siblings;
 use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Frontend\Facades\Frontend;
@@ -47,6 +48,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Blaze\Blaze;
+use Livewire\Livewire;
 use Ramsey\Uuid\Uuid;
 
 function foundationThemeFinalView(mixed $view): View
@@ -238,6 +240,39 @@ it('mounts the livewire pages widget around selected page assets', function (): 
     }
 
     expect($html)->toContain('Selected page')->not->toContain('Current page');
+});
+
+it('lists only the pages chosen for the page a visitor is on, and none of its draft', function (): void {
+    // Bug caught: the Blade list took the items of every page, so a draft's choice was public before it was published.
+    [$language, $site, $type] = foundationThemeFinalPageSurface();
+    $theme = Theme::factory()->defaultMeta()->create();
+    $layout = Layout::factory()->site($site)->create(['containers' => ['main' => ['widgets' => [['widget_key' => 'selected-pages']]]]]);
+    $pageCalled = static fn (string $title, ?string $slug = null): Page => Page::factory()->site($site)->layout($layout)->type($type)->published()
+        ->withTranslations($language, ['title' => $title], slug: $slug ?? str($title)->slug()->toString())->create();
+    $page = $pageCalled('Visited page');
+    // A draft is a row of its own, with items of its own.
+    $draft = $pageCalled('Draft of the visited page');
+    $widget = Widget::factory()->create(['key' => 'selected-pages', 'meta' => ['limit' => 10, 'order' => PageOrderEnum::Default->value]]);
+
+    foreach ([[$page, 'Chosen live'], [$draft, 'Chosen in the draft']] as [$owner, $title]) {
+        WidgetAsset::factory()->widget($widget)->page($owner, 'main', 1)->asset($pageCalled($title))->create(['order' => 1]);
+    }
+
+    WidgetAsset::factory()->widget($widget)->page($page, 'aside', 1)->asset($pageCalled('Chosen elsewhere on the page'))->create(['order' => 1]);
+    foundationThemeFinalFrontendState($language, $site, $theme, $layout, $page->load('blueprint', 'layout'));
+
+    $blade = new BladePages(['widgets' => []], 'main', 0, new stdClass, $widget->fresh() ?? $widget);
+    expect($blade->pages?->map(static fn (mixed $listed): mixed => $listed instanceof Page ? $listed->translation?->title : null)->all())->toBe(['Chosen live']);
+
+    $livewire = Livewire::test(LivewirePages::class, ['widgetReference' => OpaqueWidgetReference::encode([
+        'container_key' => 'main', 'widget_key' => 'selected-pages', 'language_id' => $language->getKey(), 'layout_id' => $layout->getKey(), 'page_id' => $page->getKey(),
+        'page_type' => $page->getMorphClass(), 'site_id' => $site->getKey(), 'widget_index' => 0, 'occurrence' => 1,
+    ])]);
+
+    foreach (['first visit', 'later request'] as $moment) {
+        expect($livewire->html())->toContain('Chosen live')->not->toContain('Chosen in the draft')->not->toContain('Chosen elsewhere');
+        $livewire->call('$refresh');
+    }
 });
 
 it('covers page asset table query branches and selected record submission', function (): void {

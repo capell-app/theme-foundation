@@ -1,6 +1,6 @@
+{{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 @props([
     'assetRenderDataItems',
-    'layout' => $widget->getMeta('layout', 'grid'),
     'container',
     'containerKey',
     'containerWidth' => null,
@@ -9,6 +9,8 @@
 ])
 
 @php
+    // The page's own layout reaches this view under the same name, so the widget's choice is read here and not as a prop.
+    $layout = $widget->getMeta('layout', 'grid');
     $responsiveGrid = '!flex snap-x [scrollbar-width:none] gap-4 !overflow-x-auto pb-3 md:!grid md:!overflow-visible md:pb-0 [&::-webkit-scrollbar]:hidden';
     $responsiveItem = 'min-w-full snap-start md:min-w-0';
 @endphp
@@ -34,9 +36,11 @@
                     @endif
 
                     @if ($widget->translation->content)
-                        <p class="ap-feature-list-description capell-showcase__copy">
-                            {{ html_entity_decode(strip_tags((string) $widget->translation->content), ENT_QUOTES | ENT_HTML5) }}
-                        </p>
+                        <x-capell-theme-foundation::widget.intro
+                            class="ap-feature-list-description capell-showcase__copy"
+                            :content="$widget->translation->content"
+                            :$widget
+                        />
                     @endif
                 </div>
             @endif
@@ -47,7 +51,7 @@
                 'ap-feature-grid ' . $responsiveGrid => $layout !== 'vertical',
             ])
             >
-                @forelse ($assetRenderDataItems as $assetRenderDataItem)
+                @foreach ($assetRenderDataItems as $assetRenderDataItem)
                     @php
                         $assetRenderData = $assetRenderDataItem['renderData'];
                         $icon = (string) ($assetRenderData->icon ?? '');
@@ -76,16 +80,16 @@
                         @endif
 
                         @if ($assetRenderData->content)
-                            <p class="ap-feature-description ap-feature-item__description">
-                                {{ strip_tags($assetRenderData->content) }}
-                            </p>
+                            <div
+                                class="ap-feature-description ap-feature-item__description"
+                            >
+                                <x-capell-theme-foundation::widget.item-text
+                                    :item="$assetRenderData"
+                                />
+                            </div>
                         @endif
                     </article>
-                @empty
-                    <div class="py-12 text-[var(--foundation-muted-fg)]">
-                        {{ __('capell-theme-foundation::generic.empty_features') }}
-                    </div>
-                @endforelse
+                @endforeach
             </div>
         </div>
     </section>

@@ -6,14 +6,16 @@
             "role": "first-screen",
             "width": 1600,
             "height": 900,
-            "sha256": "19b120b6bb3fed49727426db508fb477188bfd53dde8d23d73d3f34fb34456de",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
+            "sha256": "f297ec539117aaf0ea4b48c56c7be055f2e8f8df24542f9795cd8c6bfd9a9f06",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
             "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "a light-filled documentation workspace with pale green accents; wide hero image. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:East_Asia_Library_Reading_Room.jpg",
+                "maker": "Alecrr",
+                "subject": "A long reading room with wooden tables under tall windows",
+                "retrievedAt": "2026-12-24",
+                "takenAt": "2023-08-08"
             }
         },
         {
@@ -333,214 +335,6 @@
                 "provider": "codex",
                 "model": "codex image_generation",
                 "prompt": "a calm modern workspace with paper, plants and daylight; proof image 1 of 1. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/education/contact-1",
-            "file": "publishes/demo-media/education/contact-1.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "ba6b39bb9cc2fb1b29578035cefbc5b07e3250d96ddd64f12be4565cfc53c2ed",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "libraries, lecture rooms, study tables and campus courtyards; contact image 1 of 1. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/education/cta-1",
-            "file": "publishes/demo-media/education/cta-1.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "390cf1378c5961f05f0641ddbad022b8c74f65c2250220a79be64f2f9707fbb1",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "libraries, lecture rooms, study tables and campus courtyards; cta image 1 of 1. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/education/detail-1",
-            "file": "publishes/demo-media/education/detail-1.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "f9fc8a507b3085ee0ce3c3c09dc355f014654e03d7007591637377c8bb64852b",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "libraries, lecture rooms, study tables and campus courtyards; detail image 1 of 1. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/education/listing-1",
-            "file": "publishes/demo-media/education/listing-1.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "9749263cf92e8be230dfd9b87cafafa141c92859c547aee84dad3176f464ea34",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "libraries, lecture rooms, study tables and campus courtyards; listing image 1 of 3. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/education/listing-2",
-            "file": "publishes/demo-media/education/listing-2.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "795d9401101cb2df050ee403121d84b99def93f0128bd14a3ecfbb11008bbdf8",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "libraries, lecture rooms, study tables and campus courtyards; listing image 2 of 3. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/education/listing-3",
-            "file": "publishes/demo-media/education/listing-3.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "95aea8b0d41a946b38fcc29a0e8593e5042c35c763fad57dd32e25e36763e126",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "libraries, lecture rooms, study tables and campus courtyards; listing image 3 of 3. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/education/proof-1",
-            "file": "publishes/demo-media/education/proof-1.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "03f96711f7bfec82223d726518b77d2e14f5ed46abb95d192ff1a256d7d5abbd",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "libraries, lecture rooms, study tables and campus courtyards; proof image 1 of 2. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/education/proof-2",
-            "file": "publishes/demo-media/education/proof-2.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "fffb96d2ef3f6bf096080a772ac3c0d09e427bead10192ddb52313d74b97c2c0",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "libraries, lecture rooms, study tables and campus courtyards; proof image 2 of 2. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/healthcare/contact-1",
-            "file": "publishes/demo-media/healthcare/contact-1.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "cfce68f5945511659ec1311ca4da1c2eca09fad4bb2ffeafbb80b06816b9b27c",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "bright clinic interiors, care equipment and reassuring waiting spaces; contact image 1 of 1. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/healthcare/cta-1",
-            "file": "publishes/demo-media/healthcare/cta-1.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "eec385530769c338065052bf4a9595be291e18b9d765909f23ae0d9c249da762",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "bright clinic interiors, care equipment and reassuring waiting spaces; cta image 1 of 1. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/healthcare/detail-1",
-            "file": "publishes/demo-media/healthcare/detail-1.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "950c3462b36a60748cfed34cf3edc0e69c13046a77a7f61fca9528a2174f5ba9",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "bright clinic interiors, care equipment and reassuring waiting spaces; detail image 1 of 1. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/healthcare/listing-1",
-            "file": "publishes/demo-media/healthcare/listing-1.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "9d9880b19a8aee5c2e92da83907e3c9d44e68c98eb9b5ea80f782f04e1ee8e23",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "bright clinic interiors, care equipment and reassuring waiting spaces; listing image 1 of 1. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
-                "generatedAt": "2026-11-15"
-            }
-        },
-        {
-            "id": "pool/healthcare/proof-1",
-            "file": "publishes/demo-media/healthcare/proof-1.webp",
-            "role": "section",
-            "width": 1600,
-            "height": 900,
-            "sha256": "90bd51a334c65800cc176df1ea09f28a837820a9912199a4bd69ac76856e5f8d",
-            "licence": "Capell-owned original artwork",
-            "rights": "Generated for Capell demo content. Capell holds all rights; no third-party licence applies.",
-            "provenance": {
-                "provider": "codex",
-                "model": "codex image_generation",
-                "prompt": "bright clinic interiors, care equipment and reassuring waiting spaces; proof image 1 of 1. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
                 "generatedAt": "2026-11-15"
             }
         },
@@ -878,6 +672,131 @@
                 "model": "codex image_generation",
                 "prompt": "product teams at work, abstract hardware details and soft gradient light; proof image 1 of 1. Original editorial photograph-style image. Natural light, considered composition, a quiet area for overlaid copy. No text, lettering, logos, watermarks, signage, readable screens, brand marks or recognisable real people.",
                 "generatedAt": "2026-11-15"
+            }
+        },
+        {
+            "id": "pool/reading-room/hall-1",
+            "file": "publishes/demo-media/reading-room/hall-1.webp",
+            "role": "section",
+            "width": 1600,
+            "height": 900,
+            "sha256": "5540af25eaa60ff5ee21eb3297bb95cc7a255a2b2ae62e2d35cbd4cc6affc923",
+            "licence": "CC BY 4.0",
+            "rights": "Free to use, crop and share with credit to its maker. Cropped to size; the demo page that shows it carries the credit.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:The_Pottery_Studio_(Visitor_Centre_and_Gallery),_Watts_Gallery_1.jpg",
+                "maker": "Tim Sheerman-Chase",
+                "subject": "A brick hall with an outside stair and a bench by the door",
+                "retrievedAt": "2026-12-24"
+            }
+        },
+        {
+            "id": "pool/reading-room/library-1",
+            "file": "publishes/demo-media/reading-room/library-1.webp",
+            "role": "section",
+            "width": 1200,
+            "height": 900,
+            "sha256": "3359dce4bdf9e8e775516ea7ec8400a501a4a72dd99ee6da2b48c9877bb0bd28",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Library_Books_Bookshelves_(Unsplash).jpg",
+                "maker": "Davide Cantelli",
+                "subject": "Bookshelves beside readers at a long table",
+                "retrievedAt": "2026-12-24",
+                "takenAt": "2016-10-23"
+            }
+        },
+        {
+            "id": "pool/reading-room/wheel-1",
+            "file": "publishes/demo-media/reading-room/wheel-1.webp",
+            "role": "section",
+            "width": 1200,
+            "height": 900,
+            "sha256": "6238714e9430e47dfa35c4b5772a22d5af7c2dae1e004628a80c7f7c73cf528d",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Making_pottery_(Unsplash).jpg",
+                "maker": "Jared Sluyter",
+                "subject": "Two hands shaping clay on a wheel",
+                "retrievedAt": "2026-12-24",
+                "takenAt": "2017-03-29"
+            }
+        },
+        {
+            "id": "pool/reading-room/clay-1",
+            "file": "publishes/demo-media/reading-room/clay-1.webp",
+            "role": "section",
+            "width": 1200,
+            "height": 900,
+            "sha256": "6e315ba42770eb5638699a9d93aed064fc2307074dedc5fd422a6a0c437918f0",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Pottery_and_craft_(Unsplash).jpg",
+                "maker": "Alex Jones",
+                "subject": "Hands pressing a small piece of clay on a table",
+                "retrievedAt": "2026-12-24",
+                "takenAt": "2015-01-25"
+            }
+        },
+        {
+            "id": "pool/reading-room/story-1",
+            "file": "publishes/demo-media/reading-room/story-1.webp",
+            "role": "section",
+            "width": 1200,
+            "height": 900,
+            "sha256": "9c9df9747f0fc4bcf4a7e3181b18b8ca1e19be810b10ebec152b722d148e9b81",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Marathon_Library_Children%27s_Section.jpg",
+                "maker": "RionaJean",
+                "subject": "A children's library with low shelves and round seats",
+                "retrievedAt": "2026-12-24",
+                "takenAt": "2024-03-07"
+            }
+        },
+        {
+            "id": "pool/reading-room/meeting-1",
+            "file": "publishes/demo-media/reading-room/meeting-1.webp",
+            "role": "section",
+            "width": 1200,
+            "height": 900,
+            "sha256": "5ce660e085b30f0edb56298a6e773dccae5d5ef1961771003e004a475cb2cec9",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Chairs_in_a_meeting_room_(Unsplash).jpg",
+                "maker": "Breather",
+                "subject": "White chairs round a wooden table by a window",
+                "retrievedAt": "2026-12-24",
+                "takenAt": "2015-01-28"
+            }
+        },
+        {
+            "id": "pool/reading-room/studio-1",
+            "file": "publishes/demo-media/reading-room/studio-1.webp",
+            "role": "section",
+            "width": 1200,
+            "height": 900,
+            "sha256": "f5ba57e42972a3b5eaad4ddcb3865460050c28d6ade23a56231db1ace6c4653f",
+            "licence": "CC0 1.0",
+            "rights": "Dedicated to the public domain by its maker; no credit is required.",
+            "provenance": {
+                "kind": "photograph",
+                "source": "https://commons.wikimedia.org/wiki/File:Lucie_Rie_pottery_workshop,_V%26A_London_02.jpg",
+                "maker": "14GTR",
+                "subject": "A pottery workshop with benches, shelves and stools",
+                "retrievedAt": "2026-12-24",
+                "takenAt": "2024-05-24"
             }
         }
     ]

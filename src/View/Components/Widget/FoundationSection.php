@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\FoundationTheme\View\Components\Widget;
 
+use Capell\Core\Support\Security\PublicUrlSanitizer;
 use Capell\FoundationTheme\Actions\ResolveFoundationImageLoadingAction;
 use Capell\FoundationTheme\Actions\ResolveFoundationSectionAnchorAction;
 use Capell\FoundationTheme\Data\FoundationImageLoadingData;
@@ -27,6 +28,7 @@ final class FoundationSection extends AbstractWidget
         'pagination' => 'capell-theme-foundation::theme.sections.pagination',
         'form' => 'capell-theme-foundation::theme.sections.form',
         'contact-split' => 'capell-theme-foundation::theme.sections.contact-split',
+        'opening-hours' => 'capell-theme-foundation::theme.sections.opening-hours',
         'cta' => 'capell-theme-foundation::theme.sections.cta',
         'footer' => 'capell-theme-foundation::theme.sections.footer',
     ];
@@ -55,6 +57,7 @@ final class FoundationSection extends AbstractWidget
         'pagination',
         'form',
         'contact-split',
+        'opening-hours',
         'cta',
     ];
 
@@ -69,6 +72,7 @@ final class FoundationSection extends AbstractWidget
      *     searchSiteUrl: string|null,
      *     secondaryImageLoading: string,
      *     sectionView: string|null,
+     *     currentPath: string|null,
      *     formDeliveryFragmentUrl: string|null
      * }
      */
@@ -103,9 +107,55 @@ final class FoundationSection extends AbstractWidget
             'section' => new Fluent($sectionMeta),
             'sectionType' => $sectionType,
             'secondaryImageLoading' => $this->secondaryImageLoading(),
-            'sectionView' => self::SECTION_VIEWS[$sectionType] ?? null,
-            'formDeliveryFragmentUrl' => $usesFormEmbed ? null : $this->resolveFormDeliveryFragmentUrl($sectionType),
+            'sectionView' => $this->sectionView($sectionType, $sectionMeta),
+            'currentPath' => $sectionType === 'navigation' ? request()->path() : null,
+            'formDeliveryFragmentUrl' => $usesFormEmbed || ! $this->hasFormAction($sectionMeta)
+                ? null
+                : $this->resolveFormDeliveryFragmentUrl($sectionType),
         ];
+    }
+
+    /**
+     * The view for the presentation someone chose, or the section's own view when there is no such presentation.
+     * A single quote always takes the large quote, because one card in a grid of two leaves half the row empty.
+     *
+     * @param  array<array-key, mixed>  $sectionMeta
+     */
+    private function sectionView(string $sectionType, array $sectionMeta): ?string
+    {
+        $view = self::SECTION_VIEWS[$sectionType] ?? null;
+
+        if ($view === null) {
+            return null;
+        }
+
+        $variant = $sectionMeta['variant'] ?? null;
+
+        // The large quote has no place for a picture, so a lone item that carries one keeps the card that shows it.
+        $loneItem = is_array($sectionMeta['items'] ?? null) && count($sectionMeta['items']) === 1 ? reset($sectionMeta['items']) : null;
+
+        if ($sectionType === 'proof' && ! is_string($variant) && is_array($loneItem) && blank($loneItem['image'] ?? null)) {
+            $variant = 'quote';
+        }
+
+        if (! is_string($variant) || preg_match('/^[a-z][a-z0-9-]*$/', $variant) !== 1 || ! view()->exists($view . '--' . $variant)) {
+            return $view;
+        }
+
+        return $view . '--' . $variant;
+    }
+
+    /**
+     * A form without an address to send to cannot be submitted, so it is never
+     * delivered. Preparing its fragment anyway made the whole page fail.
+     *
+     * @param  array<array-key, mixed>  $sectionMeta
+     */
+    private function hasFormAction(array $sectionMeta): bool
+    {
+        $action = $sectionMeta['action'] ?? null;
+
+        return is_string($action) && filled(PublicUrlSanitizer::sanitize($action));
     }
 
     private function secondaryImageLoading(): string

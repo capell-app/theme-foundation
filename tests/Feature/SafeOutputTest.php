@@ -7,12 +7,14 @@ use Capell\Core\Models\Translation;
 use Capell\FoundationTheme\Actions\ResolveFoundationThemeTokensAction;
 use Capell\FoundationTheme\Actions\ResolveHeroHeadingLevelAction;
 use Capell\FoundationTheme\View\Components\Actions;
+use Capell\FoundationTheme\View\Components\Footer\Index as FooterComponent;
 use Capell\Frontend\Actions\Performance\RecordExtensionRenderContributionAction;
 use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Frontend\Facades\Frontend;
 use Capell\Tests\Support\CssDeclarations;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Livewire\Blaze\Blaze;
 use Symfony\Component\Finder\Finder;
@@ -47,6 +49,22 @@ test('default theme escapes site titles and plain footer text', function (): voi
         ->and(domQueryCount($relatedSites, '//script | //img[@onerror]'))->toBe(0)
         ->and($relatedSites)->toContain('&lt;script&gt;', '&lt;img');
 });
+
+test('the footer line follows the business name, then the site title', function (array $meta, string $name): void {
+    $site = preparePublicChrome('Tideway & Sons');
+    $site->setAttribute('name', 'internal-name');
+    $site->setAttribute('meta', $meta);
+    $translation = $site->getRelation('translation');
+    throw_unless($translation instanceof Translation, RuntimeException::class, 'The site has no translation.');
+    $translation->setAttribute('meta', ['footer_copy' => '© :year :name']);
+
+    expect(renderPublicChromeView('footer.index', ['site' => $site, ...get_object_vars(new FooterComponent)]))
+        ->toContain('© ' . date('Y') . ' ' . $name)
+        ->not->toContain('internal-name');
+})->with([
+    'a business name' => [['business_name' => 'Tideway <b>Pottery</b> Ltd'], 'Tideway &lt;b&gt;Pottery&lt;/b&gt; Ltd'],
+    'no business name' => [['business_name' => ''], 'Tideway &amp; Sons'],
+]);
 
 test('content component sanitizes cms html before rendering', function (): void {
     $html = Blade::render('<x-capell::content :content="$content" />', [
@@ -133,6 +151,12 @@ test('public layout output does not include debug widget comments', function ():
 });
 
 test('language flag images reserve dimensions for stable public layout', function (): void {
+    // A flag shows only when its file is on the site.
+    $public = sys_get_temp_dir() . '/capell-language-flags-' . bin2hex(random_bytes(6));
+    File::ensureDirectoryExists($public . '/vendor/blade-country-flags');
+    File::put($public . '/vendor/blade-country-flags/4x3-fr.svg', '<svg></svg>');
+    app()->usePublicPath($public);
+
     preparePublicChrome();
     $languages = [['id' => 2, 'url' => '/fr', 'flag' => 'fr', 'name' => 'French']];
     $html = Blade::render('<x-capell::languages :languages="$languages" />', compact('languages'));
@@ -153,7 +177,23 @@ test('language flag images reserve dimensions for stable public layout', functio
         }
         expect(domQueryCount($output, '//a[@href="/fr"][normalize-space(.)="French"]'))->toBe(1);
     }
+
+    File::deleteDirectory($public);
 });
+
+test('a language without a flag file on the site shows its name and no broken picture', function (?string $flag): void {
+    preparePublicChrome();
+    $languages = [['id' => 2, 'url' => '/xx', 'flag' => $flag, 'name' => 'Elsewhere']];
+    $html = Blade::render('<x-capell::languages :languages="$languages" />', compact('languages'));
+    $header = Blade::render('<x-capell::header.menu.languages-dropdown :language="$language" :page-languages="$languages"><x-slot:trigger>Languages</x-slot:trigger></x-capell::header.menu.languages-dropdown>', [
+        'language' => Frontend::language(), 'languages' => $languages,
+    ]);
+
+    foreach ([$html, $header] as $output) {
+        expect(domQueryCount($output, '//a[@href="/xx"][normalize-space(.)="Elsewhere"]'))->toBe(1)
+            ->and(domQueryCount($output, '//a[@href="/xx"]//img'))->toBe(0);
+    }
+})->with(['not published' => ['no-such-flag'], 'not set' => [null]]);
 
 test('public action buttons mark their csrf output as non-cacheable', function (): void {
     Route::post('/public-actions/{action}', static fn (): string => 'ok')

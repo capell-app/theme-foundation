@@ -30,6 +30,9 @@ use Throwable;
  */
 final class SectionVariantSchemaExtender implements WidgetSchemaExtender
 {
+    /** Foundation's looks that show words only. A tile's picture, label and link stay stored but are not drawn. */
+    private const array WORDS_ONLY_VARIANTS = ['features' => ['strip', 'people', 'questions'], 'proof' => ['quote']];
+
     /**
      * Options for one section type, labelled from the raw variant key.
      *
@@ -107,12 +110,17 @@ final class SectionVariantSchemaExtender implements WidgetSchemaExtender
         };
         $components[] = Select::make('variant')
             ->label(__('capell-theme-foundation::form.section_variant'))
-            ->helperText(static function (Get $get) use ($resolveScope, $options): string {
+            ->helperText(static function (Get $get) use ($schema, $resolveScope, $options): string {
                 $context = $resolveScope();
                 $message = __('capell-theme-foundation::form.' . ($context->hasTrackedUses ? 'section_variant_shared' : 'section_variant_unplaced'));
                 $variant = $get('variant');
                 if (is_string($variant) && $variant !== '' && ! array_key_exists($variant, $options($get))) {
                     $message .= ' ' . __('capell-theme-foundation::form.section_variant_stale');
+                }
+
+                $sectionType = self::sectionType($get, $schema);
+                if (array_intersect(self::WORDS_ONLY_VARIANTS[$sectionType ?? ''] ?? [], array_keys($options($get))) !== []) {
+                    $message .= ' ' . __('capell-theme-foundation::form.section_variant_words_only.' . $sectionType);
                 }
 
                 return $message;

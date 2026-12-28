@@ -146,7 +146,8 @@
                 this.currentUrl = media[group][index].url || ''
 
                 this.$nextTick(() => {
-                    this.$refs.lightboxDialog?.focus()
+                    // Escape can come first, while the dialog still waits to be hidden.
+                    if (this.currentUrl) this.$refs.lightboxDialog?.focus()
                 })
             },
 

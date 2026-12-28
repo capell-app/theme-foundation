@@ -1,11 +1,13 @@
 {
     "resources/js/capell-frontend.js": {
-        "file": "assets/capell-frontend-LXMP6ITM.js",
+        "file": "assets/capell-frontend-6Y2BPLJZ.js",
         "name": "capell-frontend",
         "src": "resources/js/capell-frontend.js",
         "isEntry": true,
         "dynamicImports": [
             "resources/js/widgets/widget/auth-menu-refresh.js",
+            "resources/js/widgets/widget/disclosure-menu.js",
+            "resources/js/widgets/widget/opening-hours.js",
             "resources/js/utilities/lightbox.js",
             "resources/js/widgets/widget/carousel.js",
             "resources/js/widgets/widget/faq-search.js",
@@ -21,7 +23,7 @@
         ]
     },
     "resources/js/utilities/lightbox.js": {
-        "file": "assets/lightbox-2SRTG7IX.js",
+        "file": "assets/lightbox-DTNGUXQM.js",
         "name": "lightbox",
         "src": "resources/js/utilities/lightbox.js",
         "isDynamicEntry": true
@@ -45,7 +47,7 @@
         "isDynamicEntry": true
     },
     "resources/js/widgets/widget/compare-slider.js": {
-        "file": "assets/compare-slider-4RIF37XW.js",
+        "file": "assets/compare-slider-NH75UHJV.js",
         "name": "compare-slider",
         "src": "resources/js/widgets/widget/compare-slider.js",
         "isDynamicEntry": true
@@ -60,6 +62,12 @@
         "file": "assets/count-up-PTP7ISMN.js",
         "name": "count-up",
         "src": "resources/js/widgets/widget/count-up.js",
+        "isDynamicEntry": true
+    },
+    "resources/js/widgets/widget/disclosure-menu.js": {
+        "file": "assets/disclosure-menu-DJHUGRCW.js",
+        "name": "disclosure-menu",
+        "src": "resources/js/widgets/widget/disclosure-menu.js",
         "isDynamicEntry": true
     },
     "resources/js/widgets/widget/faq-search.js": {
@@ -78,6 +86,12 @@
         "file": "assets/hover-video-poster-R6VQUOWF.js",
         "name": "hover-video-poster",
         "src": "resources/js/widgets/widget/hover-video-poster.js",
+        "isDynamicEntry": true
+    },
+    "resources/js/widgets/widget/opening-hours.js": {
+        "file": "assets/opening-hours-7YWRDCQL.js",
+        "name": "opening-hours",
+        "src": "resources/js/widgets/widget/opening-hours.js",
         "isDynamicEntry": true
     },
     "resources/js/widgets/widget/pricing-spectrum.js": {

@@ -69,17 +69,21 @@ it('renders suggestions without search counts or unnecessary pagination', functi
         ->and($dom->query('//section[contains(@class, "theme-search")]//p[contains(., "2 results")]'))->toHaveCount(0)
         ->and($dom->query('//section[contains(@class, "theme-pagination")]'))->toHaveCount(0)
         ->and($dom->query('//section[contains(@class, "theme-search")]//p[contains(., "No matching results")]'))->toHaveCount(0)
-        ->and($dom->query('//section[contains(@class, "theme-content-listing")]//*[self::a or self::div]/span[contains(concat(" ", @class, " "), " block ") and contains(concat(" ", @class, " "), " p-5 ")]'))->toHaveCount(3)
-        ->and($dom->query('//section[contains(@class, "theme-content-listing")]//*[self::a or self::div]/span/span[contains(concat(" ", @class, " "), " mt-2 ") and contains(concat(" ", @class, " "), " block ")]'))->toHaveCount(6)
+        ->and($dom->query('(//section[contains(@class, "theme-content-listing--dated")]//li[.//h3[normalize-space(.) != ""]])[4]'))->toHaveCount(1)
         ->and($dom->query('//section[contains(@class, "theme-content-listing")]//a[@href="#"]'))->toHaveCount(0);
+})->with(['directory']);
 
-    // The directory uses the Results layout, which lists live pages; only the homepage cards carry demo images.
-    if ($surface === 'homepage') {
-        expect($dom->query('//section[contains(@class, "theme-content-listing")]//*[self::a or self::div]/img/following-sibling::span[contains(concat(" ", @class, " "), " block ") and contains(concat(" ", @class, " "), " p-5 ")]'))->toHaveCount(3);
-    }
-})->with(['homepage', 'directory']);
+it('opens the home page events on their dates and the notices with theirs', function (): void {
+    [$pageUrl] = layoutNativeThemeCreatePage('default', 'Dated Rows', 'homepage');
+    $dom = foundationDemoStateDom((string) $this->get($pageUrl->full_url)->assertOk()->getContent());
 
-it('follows every sample search result to the matching field note', function (string $surface, bool $signedIn): void {
+    expect($dom->query('//section[contains(@class, "theme-content-listing--dated")]//li[.//time[@datetime]]'))->toHaveCount(4)
+        ->and($dom->query('//section[contains(@class, "theme-content-listing--dated")]//li[.//p[@class="fs-row__when"]]'))->toHaveCount(3)
+        ->and($dom->query('//section[contains(@class, "theme-content-listing--dated")]//img[normalize-space(@alt) != ""]'))->toHaveCount(3)
+        ->and($dom->query('//section[contains(@class, "theme-search")]'))->toHaveCount(0);
+});
+
+it('follows every sample search result to the matching page', function (string $surface, bool $signedIn): void {
     [$pageUrl] = layoutNativeThemeCreatePage('default', 'Field Notes', $surface, '/practice');
 
     // Signed in only for the visit: a person without publish rights may not create a live page.
@@ -110,8 +114,8 @@ it('follows every sample search result to the matching field note', function (st
             ->and($destination->elements($authoring))->toBeEmpty();
     }
 
-    expect($titles)->toEqualCanonicalizing(['A practical brief for a shared workshop', 'Planning a useful first walk-through']);
-})->with(['homepage', 'directory'])->with([false, true]);
+    expect($titles)->toEqualCanonicalizing(['What we mended at the repair café', 'Rooms for hire']);
+})->with(['directory'])->with([false, true]);
 
 it('renders inset spaced recovery suggestions on the not found demo', function (): void {
     [$pageUrl] = layoutNativeThemeCreatePage('default', 'Not Found State', 'not-found');
@@ -157,6 +161,7 @@ it('keeps the layout native error heading and recovery content in one page conta
 
 it('renders another page using the error blueprint inside the shared container', function (bool $layoutHook): void {
     [$pageUrl] = layoutNativeThemeCreatePage('default', 'Other Error Blueprint', 'homepage');
+    $pageUrl->loadMissing('pageable.layout');
     $page = $pageUrl->pageable;
     Assert::assertInstanceOf(Page::class, $page);
     $page->update(['blueprint_id' => Blueprint::query()->where('key', 'error')->sole()->getKey()]);
@@ -196,7 +201,7 @@ it('uses concise navigation labels in real discovered error suggestions', functi
     expect($suggestions->firstWhere('url', '/theme-default-contact')?->title)->toBe('Contact');
 });
 
-it('loads the seeded enquiry form for each Foundation form surface', function (string $surface): void {
+it('loads the seeded enquiry form for each Foundation form surface', function (string $surface, string $handle): void {
     [$pageUrl] = layoutNativeThemeCreatePage('default', 'Form State', $surface);
     $response = $this->get($pageUrl->full_url)->assertOk();
     $dom = foundationDemoStateDom((string) $response->getContent());
@@ -204,7 +209,7 @@ it('loads the seeded enquiry form for each Foundation form surface', function (s
     expect($dom->query('//*[@data-theme-form-fallback]'))->toHaveCount(0)
         ->and($dom->query('//*[@*[name()="wire:init"]="loadForm"]'))->toHaveCount(1);
 
-    $component = livewire('public-form', ['handle' => 'foundation-enquiry'])
+    $component = livewire('public-form', ['handle' => $handle])
         ->call('loadForm');
     $formDom = foundationDemoStateDom($component->html());
 
@@ -213,7 +218,7 @@ it('loads the seeded enquiry form for each Foundation form surface', function (s
         ->and($formDom->query('//form//textarea'))->toHaveCount(1)
         ->and($formDom->query('//form//button[@type="submit"]'))->toHaveCount(1)
         ->and($formDom->query('//*[@class="capell-form-element__fallback"]'))->toHaveCount(0);
-})->with(['contact', 'detail', 'cta']);
+})->with([['contact', 'foundation-enquiry'], ['cta', 'foundation-membership-enquiry']]);
 
 it('waits for the article on every Foundation detail capture viewport', function (): void {
     [$pageUrl] = layoutNativeThemeCreatePage('default', 'Detail Capture', 'detail');
@@ -235,6 +240,6 @@ it('waits for the article on every Foundation detail capture viewport', function
 
         expect($entry['waitFor'])->toBe('#main article.capell-page-content')
             ->and($dom->query('//main[@id="main"]//article[contains(concat(" ", @class, " "), " capell-page-content ")]'))->toHaveCount(1)
-            ->and($html)->toContain('A practical brief for a shared workshop');
+            ->and($html)->toContain('What we mended at the repair café');
     }
 });

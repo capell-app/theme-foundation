@@ -10,9 +10,11 @@ use Capell\Core\Models\Language;
 use Capell\Core\Models\Layout;
 use Capell\Core\Models\Page;
 use Capell\Core\Models\Site;
+use Capell\FoundationTheme\Data\ResultsListingData;
 use Capell\FoundationTheme\Support\ResultsSectionContributor;
 use Capell\Frontend\Data\PageListingRequestData;
 use Capell\Frontend\Support\Loader\PageLoader;
+use Capell\LayoutBuilder\Enums\WidgetComponentEnum;
 use Capell\LayoutBuilder\Models\Widget;
 use Capell\LayoutBuilder\Support\CapellLayoutManager;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,13 +51,15 @@ final class PrepareFoundationPageWidgetDataAction
         foreach ($widgets as $widget) {
             $results = $this->resultsSectionContributor->contribute($widget, $layout, $site, $language, $page);
 
-            if ($results !== null) {
+            if ($results instanceof ResultsListingData) {
                 $setFrontendData('foundation.results-listing.' . self::widgetKey($widget), $results);
             }
 
-            $pages = match ($widget->key) {
-                'children' => $this->children($widget, $site, $language, $page),
-                'latest-pages' => $this->latest($widget, $site, $language, $page),
+            // An owner can give any widget this look, whatever its key.
+            $component = $widget->getMetaComponent();
+            $pages = match (true) {
+                $widget->key === 'children', $component === WidgetComponentEnum::PageChildren->value => $this->children($widget, $site, $language, $page),
+                $widget->key === 'latest-pages', $component === WidgetComponentEnum::PageLatest->value => $this->latest($widget, $site, $language, $page),
                 default => null,
             };
 
@@ -121,7 +125,10 @@ final class PrepareFoundationPageWidgetDataAction
             morphModel: is_string($modelClass) && is_a($modelClass, Pageable::class, true) ? $modelClass : null,
             useCache: false,
             modifyQuery: static function (Builder $query) use ($page): void {
-                $query->whereKeyNot($page->getKey());
+                // Pages and articles are numbered separately, so a matching number is another record.
+                if ($query->getModel()->getTable() === $page->getTable()) {
+                    $query->whereKeyNot($page->getKey());
+                }
             },
         ));
     }

@@ -1,0 +1,1123 @@
+/* Foundation's own page sections. Every rule sits under .fs, so nothing here reaches a theme with its own sections. */
+@layer utilities {
+    .fs {
+        background: var(--foundation-section-bg);
+        border: 0;
+        color: var(--foundation-body-fg);
+        font-family: var(--theme-body-font);
+        font-size: 1.0625rem;
+        line-height: 1.55;
+    }
+
+    @media (min-width: 768px) {
+        .fs {
+            font-size: 1.125rem;
+        }
+    }
+
+    .fs.fs-pale {
+        background: var(--foundation-section-muted-bg);
+    }
+
+    .fs .fs-wrap {
+        margin-inline: auto;
+        max-width: 80rem;
+        min-height: 0;
+        padding: clamp(3.5rem, 6.2vw, 5.5rem) 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+        .fs .fs-wrap {
+            padding-inline: 2rem;
+        }
+    }
+
+    .fs :is(h1, h2, h3, .fs-title, .fs-heading, .fs-subheading) {
+        color: var(--foundation-heading-fg);
+        font-family: var(--theme-heading-font);
+        margin: 0;
+        overflow-wrap: break-word;
+        text-wrap: balance;
+    }
+
+    .fs .fs-title {
+        font-size: clamp(2rem, 3.6vw, 2.875rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.08;
+        max-width: none;
+    }
+
+    .fs .fs-heading {
+        font-size: clamp(1.625rem, 2.6vw, 2rem);
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        line-height: 1.15;
+    }
+
+    .fs .fs-subheading {
+        font-size: 1.25rem;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+    }
+
+    .fs p {
+        margin: 0;
+        overflow-wrap: break-word;
+    }
+
+    .fs .fs-lead {
+        color: var(--foundation-muted-fg);
+        font-size: 1.25rem;
+        line-height: 1.5;
+        margin-top: 1.125rem;
+        max-width: 42rem;
+    }
+
+    .fs :is(.fs-intro, .fs-text) {
+        color: var(--foundation-muted-fg);
+        margin-top: 0.375rem;
+        max-width: 42rem;
+    }
+
+    .fs .fs-kicker {
+        color: var(--foundation-muted-fg);
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .fs .fs-credit {
+        color: var(--foundation-muted-fg);
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+
+    .fs .fs-credit a {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    .fs .fs-head {
+        align-items: baseline;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.5rem;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        max-width: none;
+    }
+
+    .fs .fs-more {
+        align-items: center;
+        color: var(--foundation-link, var(--foundation-accent));
+        display: inline-flex;
+        font-weight: 600;
+        min-height: 2.75rem;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .fs a:focus-visible,
+    .fs summary:focus-visible {
+        border-radius: 4px;
+        box-shadow: none;
+        outline: 3px solid var(--foundation-focus-ring);
+        outline-offset: 3px;
+    }
+
+    .fs .fs-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.75rem;
+    }
+
+    .fs .fs-button {
+        align-items: center;
+        background: var(--foundation-primary-action);
+        border: 2px solid var(--foundation-primary-action);
+        border-radius: var(--foundation-radius);
+        color: var(--foundation-primary-action-fg);
+        display: inline-flex;
+        font-family: var(--theme-heading-font);
+        font-size: 1.0625rem;
+        font-weight: 650;
+        justify-content: center;
+        line-height: 1.2;
+        min-height: 3rem;
+        padding: 0.5rem 1.375rem;
+        text-align: center;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .fs .fs-actions .fs-button {
+        white-space: normal;
+    }
+
+    .fs .fs-button:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .fs .fs-button.fs-button--line {
+        background: transparent;
+        color: var(--foundation-link, var(--foundation-accent));
+    }
+
+    /* Notice above the header */
+    .fs.fs-notice {
+        background: var(--foundation-band-accent-bg);
+        color: var(--foundation-band-accent-fg, var(--foundation-heading-fg));
+    }
+
+    .fs.fs-notice .fs-wrap {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1rem;
+        justify-content: center;
+        padding-block: 0.375rem;
+        text-align: center;
+    }
+
+    .fs.fs-notice a {
+        align-items: center;
+        color: inherit;
+        display: inline-flex;
+        font-weight: 600;
+        min-height: 2.75rem;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    /* Header */
+    .fs.fs-nav {
+        background: var(--foundation-header-bg);
+        position: relative;
+        z-index: 40;
+    }
+
+    .fs.fs-nav .fs-wrap {
+        align-items: center;
+        display: flex;
+        gap: 0.75rem;
+        min-height: 4.5rem;
+        padding-block: 0.5rem;
+    }
+
+    .fs.fs-nav .fs-nav__brand {
+        align-items: center;
+        color: var(--foundation-heading-fg);
+        display: inline-flex;
+        font-family: var(--theme-heading-font);
+        font-size: 1.125rem;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        margin-inline-end: auto;
+        min-height: 2.75rem;
+        text-decoration: none;
+    }
+
+    .fs.fs-nav .fs-nav__links {
+        display: none;
+    }
+
+    .fs.fs-nav :is(.fs-nav__links, .fs-nav__menu) :is(a, span) {
+        align-items: center;
+        color: var(--foundation-heading-fg);
+        display: inline-flex;
+        font-weight: 500;
+        min-height: 2.75rem;
+        padding-inline: 0.75rem;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .fs.fs-nav a[aria-current='page'],
+    .fs.fs-nav :is(.fs-nav__links, .fs-nav__menu) a:hover {
+        box-shadow: inset 0 -3px 0 var(--foundation-accent);
+    }
+
+    .fs.fs-nav .fs-button {
+        font-size: 1rem;
+        line-height: 1.15;
+        min-height: 2.75rem;
+        padding: 0.375rem 0.875rem;
+    }
+
+    .fs.fs-nav .fs-nav__menu {
+        position: relative;
+    }
+
+    .fs.fs-nav .fs-nav__menu summary {
+        align-items: center;
+        border: 2px solid var(--foundation-border-strong);
+        border-radius: var(--foundation-radius);
+        color: var(--foundation-heading-fg);
+        cursor: pointer;
+        display: flex;
+        font-size: 1rem;
+        font-weight: 600;
+        list-style: none;
+        min-height: 2.75rem;
+        padding-inline: 0.875rem;
+    }
+
+    .fs.fs-nav .fs-nav__menu summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .fs.fs-nav .fs-nav__menu > div {
+        background: var(--foundation-card-bg);
+        border: 1px solid var(--foundation-border-strong);
+        border-radius: var(--foundation-radius);
+        display: grid;
+        inset-inline-end: 0;
+        margin-top: 0.5rem;
+        max-width: calc(100vw - 2.5rem);
+        min-width: 14rem;
+        padding: 0.5rem;
+        position: absolute;
+        top: 100%;
+    }
+
+    @media (min-width: 1024px) {
+        .fs.fs-nav .fs-wrap {
+            gap: 1.5rem;
+            min-height: 5.25rem;
+        }
+
+        .fs.fs-nav .fs-nav__brand {
+            font-size: 1.375rem;
+        }
+
+        .fs.fs-nav .fs-nav__links {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .fs.fs-nav .fs-nav__menu {
+            display: none;
+        }
+
+        .fs.fs-nav .fs-button {
+            font-size: 1.0625rem;
+            min-height: 3rem;
+            padding-inline: 1.375rem;
+        }
+    }
+
+    /* Hero: words on a panel over the picture */
+    .fs.fs-hero > .fs-wrap {
+        padding-block: 0.5rem 0;
+    }
+
+    .fs.fs-hero .fs-hero__frame {
+        position: relative;
+    }
+
+    .fs.fs-hero .fs-hero__picture,
+    .fs.fs-opening .fs-opening__picture {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+    }
+
+    .fs.fs-hero .fs-hero__picture::after,
+    .fs.fs-opening .fs-opening__picture::after {
+        content: none;
+    }
+
+    .fs.fs-hero .fs-hero__picture img {
+        aspect-ratio: 4 / 3;
+        border-radius: 14px;
+        display: block;
+        height: auto;
+        object-fit: cover;
+        object-position: 72% 50%;
+        width: 100%;
+    }
+
+    .fs.fs-hero .fs-hero__panel {
+        background: var(--foundation-section-bg);
+        border-radius: 10px;
+        margin: -1.75rem 0.75rem 0;
+        padding: 1.5rem 1.25rem 0;
+        position: relative;
+    }
+
+    @media (min-width: 900px) {
+        .fs.fs-hero .fs-hero__frame {
+            align-items: center;
+            display: flex;
+            min-height: 37.5rem;
+        }
+
+        .fs.fs-hero .fs-hero__picture {
+            inset: 0;
+            position: absolute;
+        }
+
+        .fs.fs-hero .fs-hero__picture img {
+            aspect-ratio: auto;
+            height: 100%;
+        }
+
+        .fs.fs-hero .fs-hero__panel {
+            margin: 3rem;
+            max-width: 38rem;
+            padding: 2.75rem 2.75rem 2.5rem;
+        }
+    }
+
+    /* Opening of an inner page */
+    .fs.fs-opening > .fs-wrap {
+        display: block;
+        padding-block: 1.25rem clamp(2.5rem, 4vw, 3.5rem);
+    }
+
+    .fs.fs-opening .fs-opening__copy {
+        margin-top: 1rem;
+        max-width: 52rem;
+    }
+
+    .fs.fs-opening .fs-opening__picture {
+        margin-top: 2.25rem;
+    }
+
+    .fs.fs-opening .fs-opening__picture img {
+        aspect-ratio: 4 / 3;
+        border-radius: 14px;
+        display: block;
+        height: auto;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    @media (min-width: 768px) {
+        .fs.fs-opening .fs-opening__picture img {
+            aspect-ratio: 21 / 8;
+        }
+    }
+
+    .fs .fs-trail ol {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.25rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .fs .fs-trail a {
+        color: var(--foundation-link, var(--foundation-accent));
+        display: inline-flex;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    /* A row is always full, whatever the number of items. */
+    .fs .fs-grid {
+        display: grid;
+        gap: 2rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .fs .fs-grid > * {
+        min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+        .fs .fs-grid {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+
+        .fs .fs-grid > * {
+            grid-column: span 3;
+        }
+
+        .fs .fs-grid > :last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (min-width: 900px) {
+        .fs .fs-grid > *,
+        .fs .fs-grid > :last-child:nth-child(odd) {
+            grid-column: span 2;
+        }
+
+        .fs .fs-grid[data-remainder='only'] > :nth-child(n) {
+            grid-column: 1 / -1;
+        }
+
+        .fs .fs-grid[data-remainder='1'] > :nth-child(-n + 4),
+        .fs .fs-grid[data-remainder='2'] > :nth-child(-n + 2) {
+            grid-column: span 3;
+        }
+    }
+
+    .fs .fs-tile img {
+        aspect-ratio: 4 / 3;
+        border-radius: 10px;
+        display: block;
+        height: auto;
+        margin-bottom: 1.125rem;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    @media (min-width: 640px) {
+        .fs .fs-grid[data-remainder='only'] .fs-tile img {
+            aspect-ratio: 21 / 9;
+        }
+    }
+
+    .fs .fs-tile--words {
+        border-inline-start: 3px solid var(--foundation-accent);
+        padding-inline-start: 1.125rem;
+    }
+
+    .fs.fs-strip .fs-wrap {
+        padding-block: 2.25rem 0;
+    }
+
+    .fs.fs-strip .fs-grid {
+        gap: 1.25rem 2rem;
+    }
+
+    .fs.fs-strip .fs-grid > li {
+        border-inline-start: 3px solid var(--foundation-accent);
+        padding-inline-start: 1rem;
+    }
+
+    @media (min-width: 640px) {
+        .fs.fs-strip .fs-grid > li {
+            border-block-start: 3px solid var(--foundation-accent);
+            border-inline-start: 0;
+            padding: 0.875rem 0 0;
+        }
+    }
+
+    .fs.fs-strip .fs-strip__label {
+        color: var(--foundation-muted-fg);
+        display: block;
+        font-size: 1.0625rem;
+    }
+
+    .fs.fs-strip .fs-strip__value {
+        color: var(--foundation-heading-fg);
+        display: block;
+        font-family: var(--theme-heading-font);
+        font-size: 1.25rem;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+    }
+
+    /* Heading on the left, its list on the right */
+    @media (min-width: 900px) {
+        .fs .fs-beside {
+            display: grid;
+            gap: 4.5rem;
+            grid-template-columns: 4fr 7fr;
+        }
+
+        .fs .fs-beside > :only-child {
+            grid-column: 1 / -1;
+        }
+
+        .fs .fs-beside > .fs-head {
+            align-content: start;
+            margin-bottom: 0;
+        }
+    }
+
+    .fs .fs-people__list {
+        display: grid;
+        gap: 1.375rem 1.25rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .fs .fs-people__list > li {
+        align-items: center;
+        display: flex;
+        gap: 0.875rem;
+    }
+
+    .fs .fs-people__initials {
+        align-items: center;
+        background: var(--foundation-primary-action);
+        border-radius: 50%;
+        color: var(--foundation-primary-action-fg);
+        display: flex;
+        flex: none;
+        font-family: var(--theme-heading-font);
+        font-weight: 650;
+        height: 3.25rem;
+        justify-content: center;
+        width: 3.25rem;
+    }
+
+    .fs .fs-people__name {
+        color: var(--foundation-heading-fg);
+        display: block;
+        font-weight: 650;
+        line-height: 1.25;
+    }
+
+    .fs .fs-people__role {
+        color: var(--foundation-muted-fg);
+        display: block;
+        font-size: 1.0625rem;
+        line-height: 1.3;
+    }
+
+    .fs.fs-questions details {
+        border-block-start: 1px solid var(--foundation-border);
+    }
+
+    .fs.fs-questions details:last-child {
+        border-block-end: 1px solid var(--foundation-border);
+    }
+
+    .fs.fs-questions summary {
+        color: var(--foundation-heading-fg);
+        cursor: pointer;
+        font-family: var(--theme-heading-font);
+        font-size: 1.1875rem;
+        font-weight: 650;
+        min-height: 2.75rem;
+        padding-block: 1rem;
+    }
+
+    .fs.fs-questions details p {
+        max-width: 42rem;
+        padding-block-end: 1.25rem;
+    }
+
+    /* Dated rows */
+    .fs.fs-dated .fs-rows {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .fs.fs-dated .fs-row {
+        border-block-start: 1px solid var(--foundation-border);
+        padding-block: 1.125rem;
+        position: relative;
+    }
+
+    .fs.fs-dated .fs-row:last-child {
+        border-block-end: 1px solid var(--foundation-border);
+    }
+
+    .fs.fs-dated .fs-row--dated {
+        align-items: center;
+        display: grid;
+        gap: 1.375rem;
+        grid-template-columns: 4.75rem minmax(0, 1fr);
+    }
+
+    .fs.fs-dated .fs-row__date {
+        align-content: center;
+        background: var(--foundation-band-accent-bg);
+        border-radius: 8px;
+        color: var(--foundation-band-accent-fg, var(--foundation-heading-fg));
+        display: grid;
+        font-family: var(--theme-heading-font);
+        gap: 0.25rem;
+        height: 4.75rem;
+        justify-items: center;
+        line-height: 1;
+    }
+
+    .fs.fs-dated .fs-row__date > :first-child {
+        font-size: 1.875rem;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+    }
+
+    .fs.fs-dated .fs-row__date > :last-child {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .fs.fs-dated .fs-row__when {
+        color: var(--foundation-muted-fg);
+        font-size: 1.0625rem;
+    }
+
+    .fs.fs-dated .fs-row h3 a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .fs.fs-dated .fs-row h3 a::after {
+        content: '';
+        inset: 0;
+        position: absolute;
+    }
+
+    .fs.fs-dated .fs-row h3 a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .fs .fs-pictures {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+
+    .fs .fs-pictures img {
+        border-radius: 10px;
+        display: block;
+        height: 100%;
+        min-height: 0;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    .fs .fs-pictures[data-count='1'] {
+        aspect-ratio: 4 / 3;
+    }
+
+    .fs .fs-pictures[data-count='2'] {
+        aspect-ratio: 4 / 5;
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .fs .fs-pictures[data-count='3'] {
+        aspect-ratio: 5 / 4;
+        grid-template-columns: 1.15fr 1fr;
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .fs .fs-pictures[data-count='3'] > :first-child {
+        grid-row: span 2;
+    }
+
+    @media (min-width: 1024px) {
+        .fs .fs-dated__columns {
+            display: grid;
+            gap: 4.5rem;
+            grid-template-columns: 7fr 5fr;
+        }
+
+        .fs .fs-dated__columns .fs-pictures {
+            align-self: center;
+            margin-top: 0;
+        }
+    }
+
+    /* A person's words */
+    .fs.fs-quote figure {
+        border-inline-start: 6px solid var(--foundation-band-accent-bg);
+        margin: 0;
+        max-width: 58.75rem;
+        padding-inline-start: clamp(1.25rem, 3vw, 2.25rem);
+    }
+
+    .fs.fs-quote figure + figure {
+        margin-top: 2.5rem;
+    }
+
+    .fs.fs-quote blockquote {
+        color: var(--foundation-heading-fg);
+        font-family: var(--theme-heading-font);
+        font-size: clamp(1.5rem, 3vw, 2.25rem);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1.22;
+        margin: 0;
+        text-wrap: pretty;
+    }
+
+    .fs.fs-quote figcaption {
+        color: var(--foundation-muted-fg);
+        margin-top: 1.125rem;
+    }
+
+    /* Opening hours */
+    @media (min-width: 900px) {
+        .fs .fs-hours__columns {
+            display: grid;
+            gap: 4.5rem;
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .fs .fs-hours__columns > div + div {
+        margin-top: 3rem;
+    }
+
+    @media (min-width: 900px) {
+        .fs .fs-hours__columns > div + div {
+            margin-top: 0;
+        }
+    }
+
+    .fs.fs-hours table {
+        border-collapse: collapse;
+        margin-top: 1.5rem;
+        width: 100%;
+    }
+
+    .fs.fs-hours tbody :is(th, td) {
+        border-block-end: 1px solid var(--foundation-border);
+        color: var(--foundation-body-fg);
+        padding: 0.75rem 1rem 0.75rem 0;
+        text-align: start;
+        vertical-align: top;
+    }
+
+    .fs.fs-hours tbody th {
+        color: var(--foundation-heading-fg);
+        font-weight: 650;
+    }
+
+    .fs.fs-hours .fs-hours__note {
+        margin-top: 1rem;
+    }
+
+    .fs .fs-bars {
+        display: grid;
+        gap: 1.5rem;
+        list-style: none;
+        margin: 1.5rem 0 0;
+        padding: 0;
+    }
+
+    .fs .fs-bars > li {
+        border-inline-start: 4px solid var(--foundation-accent);
+        padding-inline-start: 1.125rem;
+    }
+
+    /* The closing invitation */
+    .fs.fs-join {
+        background: var(--foundation-band-accent-bg);
+        color: var(--foundation-band-accent-fg, var(--foundation-heading-fg));
+    }
+
+    /* The band's colour is the owner's to choose, so its heading follows the text colour that reads on it. */
+    .fs.fs-join .fs-heading {
+        color: inherit;
+    }
+
+    .fs.fs-join .fs-join__row {
+        display: grid;
+        gap: 1.75rem;
+        padding-block: clamp(3rem, 5vw, 4rem);
+    }
+
+    .fs.fs-join .fs-intro {
+        color: inherit;
+        font-size: 1.25rem;
+        margin-top: 0.625rem;
+    }
+
+    .fs.fs-join .fs-actions {
+        margin-top: 0;
+    }
+
+    .fs.fs-join .fs-button--line {
+        border-color: currentColor;
+        color: inherit;
+    }
+
+    @media (min-width: 900px) {
+        .fs.fs-join .fs-join__row {
+            align-items: center;
+            gap: 3rem;
+            grid-template-columns: 1fr auto;
+        }
+    }
+
+    /* Footer */
+    .fs.fs-footer {
+        background: var(--foundation-inverse-bg);
+        color: #ffffff;
+        font-size: 1.0625rem;
+        margin-top: auto;
+    }
+
+    /* On a page shorter than the window the colour runs on to the foot of the window. It would lie over whatever comes
+       after the footer, so this holds only for a footer that nothing follows. */
+    :is(
+            .capell-error-page,
+            .capell-layout-main
+                > :last-child
+                > .layout-container:last-child
+                > :last-child
+                > .layout-widget
+        )
+        .fs.fs-footer:not(.capell-layout-main:has(~ footer) *) {
+        box-shadow: 0 0 0 100vmax var(--foundation-inverse-bg);
+        clip-path: inset(0 0 -100vmax);
+    }
+
+    .fs.fs-footer .fs-wrap {
+        padding-block: 4rem 1.75rem;
+    }
+
+    .fs.fs-footer .fs-footer__columns {
+        display: grid;
+        gap: 2rem 1.5rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fs.fs-footer
+        .fs-footer__columns
+        > :is(:first-child, :has(dl), :has(p + p + p + p)) {
+        grid-column: 1 / -1;
+    }
+
+    @media (min-width: 640px) {
+        .fs.fs-footer .fs-footer__columns {
+            gap: 2.25rem 3rem;
+        }
+
+        .fs.fs-footer .fs-footer__columns > :nth-child(n) {
+            grid-column: auto;
+        }
+
+        /* An odd number of columns leaves the last one alone, so the first takes a whole row. */
+        .fs.fs-footer .fs-footer__columns > :first-child:nth-last-child(odd) {
+            grid-column: 1 / -1;
+        }
+
+        .fs.fs-footer .fs-footer__columns {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 1100px) {
+        .fs.fs-footer .fs-footer__columns {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .fs.fs-footer .fs-footer__columns > div {
+            max-width: 20rem;
+        }
+    }
+
+    .fs.fs-footer h3 {
+        color: #ffffff;
+        font-size: 1.125rem;
+        font-weight: 650;
+        margin-bottom: 0.625rem;
+    }
+
+    .fs.fs-footer .fs-footer__brand {
+        font-family: var(--theme-heading-font);
+        font-size: 1.375rem;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+    }
+
+    .fs.fs-footer .fs-footer__about {
+        margin-top: 0.625rem;
+        max-width: 20rem;
+        opacity: 0.9;
+    }
+
+    .fs.fs-footer dl > div {
+        display: flex;
+        gap: 1.125rem;
+        justify-content: space-between;
+    }
+
+    .fs.fs-footer :is(dl, dd, ul) {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .fs.fs-footer :is(li > a, li > span) {
+        align-items: center;
+        color: #ffffff;
+        display: inline-flex;
+        min-height: 2.75rem;
+    }
+
+    .fs.fs-footer li > a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .fs.fs-footer a:focus-visible {
+        outline-color: #ffffff;
+    }
+
+    .fs.fs-footer .fs-footer__base {
+        align-items: center;
+        border-block-start: 1px solid rgb(255 255 255 / 25%);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.5rem;
+        justify-content: space-between;
+        margin-top: 3rem;
+        padding-top: 1rem;
+    }
+
+    .fs.fs-footer .fs-footer__base ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.5rem;
+    }
+
+    /* A not-found page is set in by default. These sections run from edge to edge there too. */
+    .capell-error-page:has(.fs) {
+        max-width: none;
+        padding: 0;
+    }
+
+    /* The page's own text and the shared form, on a page made of these sections */
+    .foundation-page-shell:has(.fs) .widget-page-content {
+        margin-block: 0;
+    }
+
+    .foundation-page-shell:has(.fs) .widget-page-content > div {
+        max-width: 80rem;
+        padding: clamp(1.5rem, 3vw, 2.5rem) 1.25rem clamp(3.5rem, 6.2vw, 5.5rem);
+        width: 100%;
+    }
+
+    @media (min-width: 768px) {
+        .foundation-page-shell:has(.fs) .widget-page-content > div {
+            padding-inline: 2rem;
+        }
+    }
+
+    .foundation-page-shell:has(.fs)
+        .content-component.capell-standard-page-content {
+        /* Core sets this text without a layer, which outranks every layered rule. */
+        font-size: 1.125rem !important;
+        line-height: 1.6 !important;
+        margin-inline: 0;
+        max-width: 42rem;
+    }
+
+    .foundation-page-shell:has(.fs)
+        .content-component.capell-standard-page-content
+        :is(p, li) {
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    /* A picture that opens the text stands to its left, with the text beside it whatever its length. */
+    @media (min-width: 900px) {
+        .foundation-page-shell:has(.fs)
+            .content-component.capell-standard-page-content:has(
+                > img:first-child
+            ) {
+            align-content: center;
+            max-width: none;
+            min-height: 26rem;
+            padding-inline-start: calc(41.6% + 4rem);
+            position: relative;
+        }
+
+        .foundation-page-shell:has(.fs)
+            .content-component.capell-standard-page-content
+            > img:first-child {
+            aspect-ratio: auto;
+            float: none;
+            height: 26rem;
+            inset-block-start: 0;
+            inset-inline-start: 0;
+            margin: 0;
+            max-width: none;
+            object-fit: cover;
+            position: absolute;
+            width: 41.6%;
+        }
+
+        .foundation-page-shell:has(.fs)
+            .content-component.capell-standard-page-content:has(
+                > img:first-child
+            )
+            > :not(img) {
+            max-width: 42rem;
+        }
+    }
+
+    .foundation-page-shell:has(.fs) .theme-form {
+        background: var(--foundation-section-bg);
+        border: 0;
+    }
+
+    .foundation-page-shell:has(.fs) .theme-form button[type='submit'] {
+        background: var(--foundation-primary-action);
+        border-radius: var(--foundation-radius);
+        color: var(--foundation-primary-action-fg);
+        font-size: 1.0625rem;
+        min-height: 3rem;
+        padding-inline: 1.375rem;
+    }
+
+    .foundation-page-shell:has(.fs)
+        .theme-form
+        :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+        border-color: var(--foundation-control-border);
+        font-size: 1.0625rem;
+        min-height: 2.75rem;
+    }
+
+    .foundation-page-shell:has(.fs) .theme-form label {
+        font-size: 1.0625rem;
+    }
+
+    /* A look can be dark for visitors on the light scheme, so the form takes its colours from the look. */
+    .foundation-page-shell:has(.fs)
+        .theme-form
+        :is(h2, h3, label, legend, input, select, textarea) {
+        color: var(--foundation-heading-fg);
+    }
+
+    .foundation-page-shell:has(.fs)
+        .theme-form
+        :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+        background-color: var(--foundation-page-bg);
+    }
+
+    .foundation-page-shell:has(.fs)
+        .theme-form
+        p:not([role='alert'], [role='status'], [role] p, [class*='error']) {
+        color: var(--foundation-muted-fg);
+    }
+}
+
+/* The suggestions of a not-found page made of these sections. Outside the layer, because the shared rules that these
+   replace have none. The box runs from edge to edge and its padding sets the words in as far as those of a section.
+   After the footer it keeps the colour of the page behind it. */
+.capell-error-page:has(.fs) .capell-error-recovery {
+    --fs-recovery-inset: 1.25rem;
+    background: var(--foundation-page-bg);
+    margin-inline: 0;
+    max-width: none;
+    padding-inline: calc(
+        max(0px, (100% - 80rem) / 2) + var(--fs-recovery-inset)
+    );
+    position: relative;
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .capell-error-page:has(.fs) .capell-error-recovery {
+        --fs-recovery-inset: 2rem;
+    }
+}

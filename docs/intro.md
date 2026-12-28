@@ -1,5 +1,5 @@
-A documentation site or a general publishing site gets a warm off-white page with near-black text, near-black buttons and Schibsted Grotesk headings. The header stays in view as visitors scroll, and the footer shows your menu, or your latest pages if you have no menu.
+A documentation site or a general publishing site gets a white page with dark aubergine text, purple buttons, bands of peach and Schibsted Grotesk headings. The header stays in view as visitors scroll, and the footer shows your menu, or your latest pages if you have no menu.
 
 This is the plain starting theme that other Capell themes build on, and they bring it with them when you install them. Pages are put together from ready-made sections. One is a hero, the large opening area at the top, and another is a call to action, which asks visitors to do something. Others cover features, content lists and search results. A form section is there too, and it needs the Form Builder package. You set an accent colour, heading font, corner radius and spacing, as well as colours, on the theme's settings page.
 
-The dark version is a warm near-black page with light buttons. It appears when a visitor presses the dark button in the header, and not from the device's own dark setting. The browser remembers the choice for later visits.
+The dark version is a near-black page with peach buttons. It appears when a visitor presses the dark button in the header, and not from the device's own dark setting. The browser remembers the choice for later visits.

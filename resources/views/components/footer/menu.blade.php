@@ -1,11 +1,12 @@
 @props([
     'items' => null,
     'headingClass' => '',
-    'menuItemClass' => 'focus:text-primary hover:text-primary text-sm leading-snug font-semibold break-words text-[var(--color-footer-link)] xl:text-base',
-    'menuSubItemClass' => 'focus:text-primary hover:text-primary py-1 text-xs leading-tight font-medium text-[var(--color-footer-muted)] xl:text-sm',
+    'menuItemClass' => 'focus:text-primary hover:text-primary text-sm leading-snug font-semibold text-[var(--color-footer-link)] xl:text-base',
+    'menuSubItemClass' => 'focus:text-primary hover:text-primary text-xs leading-tight font-medium text-[var(--color-footer-muted)] xl:text-sm',
 ])
 @php
     use Capell\Core\Support\Security\PublicUrlSanitizer;
+    use Capell\FoundationTheme\Support\BreakableAddress;
     use Illuminate\Support\Collection;
 
     /**
@@ -52,7 +53,9 @@
                             @wireNavigate
                             class="{{ $menuItemClass }}"
                         >
-                            {{ $item->label }}
+                            <span
+                                >{{ BreakableAddress::html($item->label) }}</span
+                            >
                         </a>
                         @if ($item->children->count() > 0)
                             <ul
@@ -71,7 +74,9 @@
                                                 'active' => $child->active,
                                             ])
                                         >
-                                            {{ $child->label }}
+                                            <span
+                                                >{{ BreakableAddress::html($child->label) }}</span
+                                            >
                                         </a>
                                     </li>
                                 @endforeach

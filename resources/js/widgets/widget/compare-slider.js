@@ -163,6 +163,11 @@ export function initCompareSlider(container) {
         { signal },
     )
 
+    // The browser can start dragging the picture under the handle, which ends our own drag.
+    container.addEventListener('dragstart', (event) => event.preventDefault(), {
+        signal,
+    })
+
     handle.addEventListener(
         'pointermove',
         (event) => {

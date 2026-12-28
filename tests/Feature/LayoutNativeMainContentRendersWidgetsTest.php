@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\ThemeStudio\Theme\ThemeRegistry;
+use Capell\FoundationTheme\Contracts\ProvidesThemeDemoContent;
+use Capell\FoundationTheme\Support\Demo\ThemeDemoPageDefinition;
 use Capell\Frontend\Enums\RenderHookLocation;
 use Capell\Frontend\Facades\Frontend;
 use Capell\Frontend\Support\Render\RenderHookRegistry;
@@ -20,7 +22,7 @@ require_once __DIR__ . '/../../../../tests/Packages/Support/ThemeLayoutNativeSup
 // those views as Blaze functions silently drops content; disabling Blaze during
 // a nested render instead pollutes the cache used by later enabled renders.
 
-it('renders real layout-builder widget content in the main landmark for a layout-native theme', function (string $themeKey, string $firstSection, string $secondSection): void {
+it('renders real layout-builder widget content in the main landmark for a layout-native theme', function (string $themeKey): void {
     expect(Blaze::isEnabled())->toBeTrue();
 
     $registry = resolve(ThemeRegistry::class);
@@ -36,6 +38,15 @@ it('renders real layout-builder widget content in the main landmark for a layout
     );
 
     expect($registry->has($themeKey))->toBeTrue();
+
+    // The headings come from the sample itself, so a new look or new words need no change here.
+    $sample = resolve(layoutNativeDemoContentClass($themeKey));
+    assert($sample instanceof ProvidesThemeDemoContent);
+    $homepage = collect($sample->definitions($themeKey, $themeKey, 'https://sample.test'))->firstWhere('surface', 'homepage');
+    assert($homepage instanceof ThemeDemoPageDefinition);
+    $headings = array_values(array_filter(array_column($homepage->sections(), 'heading'), is_string(...)));
+    expect(count($headings))->toBeGreaterThan(1);
+    [$firstSection, $secondSection] = $headings;
 
     $response = get($pageUrl->full_url);
 
@@ -64,8 +75,8 @@ it('renders real layout-builder widget content in the main landmark for a layout
         ->toContain('id="main"')
         ->toContain('data-after-content-hook="visible"')
         ->toContain(e($pageTitle))
-        ->toContain($firstSection)
-        ->toContain($secondSection)
+        ->toContain(e($firstSection))
+        ->toContain(e($secondSection))
         ->not->toContain('data-capell-editor')->not->toContain('signed-editor')->not->toContain('$__blaze');
 
     get($pageUrl->full_url)->assertOk()
@@ -82,6 +93,6 @@ it('renders real layout-builder widget content in the main landmark for a layout
     $registry->reset();
     CapellCore::clearPackages();
 })->with([
-    'Foundation sections' => ['default', 'Find a useful field note', 'Notes from the field'],
-    'Platform widgets' => ['platform', 'The operating surface your product team runs on', 'A workspace built around how teams actually ship'],
+    'Foundation' => ['default'],
+    'Platform' => ['platform'],
 ]);

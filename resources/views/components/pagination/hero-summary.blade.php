@@ -23,14 +23,12 @@
                 'total' => $results->total(),
             ]),
         ])
-        ->class('capell-pagination-hero-summary pagination-info tracking-loose text-sm leading-none font-normal text-gray-500 dark:text-gray-400')
+        ->class('capell-pagination-hero-summary pagination-info tracking-loose text-sm leading-none font-normal')
 }}
 >
     @if ($isPaginated)
         {{ __('capell-frontend::messages.showing') }}
-        <span
-            class="pagination-range font-semibold tracking-normal dark:text-white"
-        >
+        <span class="pagination-range font-semibold tracking-normal">
             {{ $from }} to {{ $to }}
         </span>
         {{ __('capell-frontend::messages.of') }}
@@ -38,9 +36,7 @@
         {{ __('capell-frontend::messages.showing') }}
     @endif
 
-    <span
-        class="pagination-total font-semibold tracking-normal dark:text-white"
-    >
+    <span class="pagination-total font-semibold tracking-normal">
         {{ $results->total() }}
     </span>
     {{ $resultsFoundText }}

@@ -12,6 +12,7 @@
         "borderStrongColor": "rgb(168, 162, 158)",
         "cardBackground": "rgb(255, 255, 255)",
         "primaryAction": "rgb(28, 25, 23)",
+        "inverseBackground": "#1c1917",
         "bandBackground": "rgb(250, 250, 249)",
         "bandAlternateBackground": "rgb(245, 245, 244)",
         "bandAccentBackground": "rgb(240, 239, 237)",

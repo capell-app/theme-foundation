@@ -1,62 +1,60 @@
 @php
     use Capell\Core\Support\Security\PublicUrlSanitizer;
+
+    $features = array_values(array_filter(is_array($section->features ?? null) ? $section->features : [], is_array(...)));
+    $tileHeading = filled($section->heading ?? null) ? 'h3' : 'h2';
 @endphp
 <section
-    class="theme-features border-b border-[var(--foundation-border)] bg-[var(--foundation-section-bg)]"
+    @class(['theme-features fs fs-features', 'fs-pale' => ($section->tone ?? null) === 'pale'])
 >
-    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-        <div class="mb-8 max-w-3xl">
-            <p class="mb-3 text-base font-semibold text-[var(--foundation-muted-fg)]">
-                {{ __('capell-theme-foundation::generic.features') }}
-            </p>
-            <h2
-                class="text-3xl leading-tight font-(family-name:--theme-heading-font) font-semibold text-[var(--foundation-heading-fg)] sm:text-4xl"
+    <div class="fs-wrap">
+        @include('capell-theme-foundation::theme.sections.partials.section-head', ['heading' => $section->heading ?? null, 'summary' => $section->summary ?? null])
+
+        @if ($features !== [])
+            <div
+                class="fs-grid"
+                data-remainder="{{ count($features) === 1 ? 'only' : count($features) % 3 }}"
             >
-                {{ $section->heading }}
-            </h2>
-            @if ($section->summary)
-                <p class="mt-3 text-sm leading-7 text-[var(--foundation-muted-fg)] sm:text-base">{{ $section->summary }}</p>
-            @endif
-        </div>
-
-        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            @foreach ($section->features as $feature)
-                @php
-                    $safeFeatureImage = PublicUrlSanitizer::sanitize($feature['image'] ?? null);
-                @endphp
-                <article
-                    class="overflow-hidden rounded-[var(--foundation-radius-lg)] border border-[var(--foundation-border)] bg-[var(--theme-surface)] dark:bg-[var(--foundation-section-bg)]"
-                >
-                    @if (! empty($safeFeatureImage))
-                        <x-capell::image-source
-                            :image="$safeFeatureImage"
-                            alt="{{ $feature['image_alt'] ?? $feature['title'] }}"
-                            width="800"
-                            height="480"
-                            loading="{{ $secondaryImageLoading ?? 'lazy' }}"
-                            decoding="async"
-                            class="aspect-[5/3] w-full object-cover"
-                        />
-                    @endif
-
-                    <div class="p-5">
-                        @if (! empty($feature['type']))
-                            <p class="mb-3 text-xs font-semibold tracking-[0.12em] text-[var(--foundation-muted-fg)] uppercase">
-                                {{ $feature['type'] }}
-                            </p>
+                @foreach ($features as $feature)
+                    @php
+                        $safeFeatureImage = PublicUrlSanitizer::sanitize($feature['image'] ?? null);
+                        $safeFeatureUrl = PublicUrlSanitizer::sanitize($feature['url'] ?? null);
+                    @endphp
+                    <div
+                        @class(['fs-tile', 'fs-tile--words' => blank($safeFeatureImage)])
+                    >
+                        @if (filled($safeFeatureImage))
+                            <x-capell::image-source
+                                :image="$safeFeatureImage"
+                                alt="{{ $feature['image_alt'] ?? $feature['title'] ?? '' }}"
+                                width="800"
+                                height="600"
+                                loading="{{ $secondaryImageLoading ?? 'lazy' }}"
+                                decoding="async"
+                                sizes="(min-width: 768px) 33vw, 100vw"
+                            />
                         @endif
-
-                        <h3
-                            class="text-base font-semibold text-[var(--foundation-heading-fg)]"
-                        >
-                            {{ $feature['title'] }}
-                        </h3>
-                        <p class="mt-2 text-sm leading-6 text-[var(--foundation-muted-fg)]">
-                            {{ $feature['description'] ?? $feature['summary'] ?? '' }}
-                        </p>
+                        @if (filled($feature['type'] ?? null))
+                            <p class="fs-kicker">{{ $feature['type'] }}</p>
+                        @endif
+                        @if (filled($feature['title'] ?? null))
+                            <{{ $tileHeading }} class="fs-subheading">
+                                {{ $feature['title'] }}
+                            </{{ $tileHeading }}>
+                        @endif
+                        @if (filled($feature['description'] ?? $feature['summary'] ?? null))
+                            <p class="fs-text">{{ $feature['description'] ?? $feature['summary'] }}</p>
+                        @endif
+                        @if (filled($safeFeatureUrl) && filled($feature['link_label'] ?? null))
+                            <a
+                                class="fs-more"
+                                href="{{ $safeFeatureUrl }}"
+                                >{{ $feature['link_label'] }}</a
+                            >
+                        @endif
                     </div>
-                </article>
-            @endforeach
-        </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 </section>

@@ -73,4 +73,4 @@ it('loads the prepared Foundation enquiry through the real HTTP Livewire endpoin
             putenv($value === false ? $name : $name . '=' . $value);
         }
     }
-})->with(['contact', 'detail', 'cta']);
+})->with(['contact', 'cta']);

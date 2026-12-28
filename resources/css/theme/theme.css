@@ -1015,11 +1015,19 @@
         text-wrap: pretty;
     }
 
+    /* A long address or name breaks inside its column. Only `anywhere` also
+       lets the column be narrower than its longest word. */
+    .capell-product-footer :where(a, .footer-contact) {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
     .capell-product-footer :where(nav, .footer-contact) a {
         align-items: center;
         border-radius: calc(var(--foundation-radius) * 0.75);
         display: inline-flex;
         min-height: 2.75rem;
+        padding-block: max(0px, (2.75rem - 1lh) / 2);
         text-underline-offset: 0.25em;
         transition:
             color 160ms ease,
@@ -1233,8 +1241,7 @@
         }
     }
 
-    .theme-form-fallback,
-    [data-newsletter-unavailable] {
+    .theme-form-fallback {
         align-items: start;
         background: color-mix(
             in srgb,
@@ -1268,8 +1275,7 @@
         width: 2.5rem;
     }
 
-    .theme-form-fallback__message,
-    .theme-newsletter-unavailable__message {
+    .theme-form-fallback__message {
         line-height: 1.6;
         margin: 0;
         text-wrap: pretty;
@@ -1304,13 +1310,6 @@
                 transparent
             );
         outline-offset: 3px;
-    }
-
-    .theme-newsletter-unavailable__controls {
-        border: 0;
-        margin: 0;
-        opacity: 0.48;
-        padding: 0;
     }
 
     [data-newsletter-form] :where(input, select, textarea) {
@@ -1657,19 +1656,261 @@
 
     @media (max-width: 63.999rem) {
         .sidebar-sticky {
-            border-top: 1px solid rgb(231 229 228);
+            border-top: 1px solid var(--foundation-border);
             margin-top: 1.5rem;
             padding-top: 1.5rem;
             position: static;
         }
+    }
 
-        .dark .sidebar-sticky {
-            border-top-color: var(--foundation-border);
+    /*
+     * The colours of the words in a page widget. Its title and introduction stand
+     * on the page, or on the colour that the owner gave the widget; its cards keep
+     * the card colour of the theme. Every one follows the theme's tokens, so it
+     * changes with the scheme, the theme and the owner's own colours.
+     */
+    .widget {
+        --widget-paper: var(--widget-own, var(--foundation-page-bg));
+        --widget-ink: var(--widget-own-ink, var(--foundation-heading-fg));
+        --widget-ink-soft: var(--widget-own-ink, var(--foundation-muted-fg));
+        /* The edge of a control on the page, and of one on a card: 3:1. */
+        --widget-control: color-mix(
+            in srgb,
+            var(--widget-ink) 60%,
+            var(--widget-paper)
+        );
+        --widget-card-control: color-mix(
+            in srgb,
+            var(--foundation-body-fg) 65%,
+            var(--foundation-card-bg)
+        );
+        --widget-quote-mark: color-mix(
+            in srgb,
+            var(--foundation-body-fg) 25%,
+            var(--foundation-card-bg)
+        );
+        --widget-blue: #1d4ed8;
+        --widget-green: #047857;
+        --widget-blue-soft: color-mix(
+            in srgb,
+            var(--widget-blue) 8%,
+            var(--foundation-card-bg)
+        );
+        --widget-green-soft: color-mix(
+            in srgb,
+            var(--widget-green) 6%,
+            var(--foundation-card-bg)
+        );
+    }
+
+    .dark .widget {
+        --widget-blue: #93c5fd;
+        --widget-green: #6ee7b7;
+    }
+
+    /* The blue of an icon and the green of a figure are deep where the theme's words
+       are dark, and pale where they are light: a look can be dark in both schemes. */
+    @supports (color: oklch(from red l c h)) {
+        .widget,
+        .dark .widget {
+            --widget-blue: oklch(
+                from var(--foundation-heading-fg) clamp(0.488, l, 0.81)
+                    calc(0.243 - clamp(0, (l - 0.6) * 9999, 1) * 0.138) 264.376
+            );
+            --widget-green: oklch(
+                from var(--foundation-heading-fg) clamp(0.508, l, 0.845)
+                    calc(0.118 + clamp(0, (l - 0.6) * 9999, 1) * 0.025) 165.612
+            );
+        }
+
+        /* Black or white, whichever is easier to read on the owner's colour. */
+        .widget {
+            --widget-own-white: clamp(0, (0.179 - y) * 9999, 1);
+            --widget-own-ink: color(
+                from var(--widget-own) xyz-d65
+                    calc(0.9505 * var(--widget-own-white))
+                    var(--widget-own-white)
+                    calc(1.089 * var(--widget-own-white))
+            );
         }
     }
 
+    .widget[style*='--widget-background-color']:not(
+            [style*='color: transparent']
+        ) {
+        --widget-own: var(--widget-background-color);
+    }
+
+    .widget.bg-black {
+        --widget-own: var(--color-black);
+    }
+
+    .widget.bg-dark-gray {
+        --widget-own: var(--color-dark-gray);
+    }
+
+    .widget.bg-danger {
+        --widget-own: var(--color-danger);
+    }
+
+    .widget.bg-info {
+        --widget-own: var(--color-info);
+    }
+
+    .widget.bg-light-gray {
+        --widget-own: var(--color-light-gray);
+    }
+
+    .widget.bg-primary {
+        --widget-own: var(--color-primary);
+    }
+
+    .widget.bg-secondary {
+        --widget-own: var(--color-secondary);
+    }
+
+    .widget.bg-success {
+        --widget-own: var(--color-success);
+    }
+
+    .widget.bg-warning {
+        --widget-own: var(--color-warning);
+    }
+
+    .widget.bg-white {
+        --widget-own: var(--color-white);
+    }
+
+    .dark .widget.bg-light-gray[class~='dark:bg-gray-600'] {
+        --widget-own: var(--color-gray-600);
+    }
+
+    /* A picture under a dark veil. The veil is drawn first and the words after it. */
+    .widget:has(> .capell-widget-wrapper),
+    .widget-assets-testimonials[style*='--widget-background-image'] {
+        --widget-own: #000000;
+    }
+
+    .widget > .capell-widget-wrapper ~ * {
+        position: relative;
+    }
+
+    /* A panel in the theme's card colour, on a widget whose own colour is another. */
+    .capell-widget-panel {
+        --color-base: from var(--foundation-body-fg) r g b;
+        --color-heading: from var(--foundation-heading-fg) r g b;
+        --color-muted: from var(--foundation-muted-fg) r g b;
+        --color-link: var(--foundation-link, var(--foundation-accent));
+        --color-link-active: var(--foundation-link, var(--foundation-accent));
+        background-color: color-mix(
+            in srgb,
+            var(--foundation-card-bg) 90%,
+            transparent
+        );
+        color: var(--foundation-body-fg);
+    }
+
+    /* A card keeps the words of the theme, whatever colour the widget has. */
+    .widget [class~='bg-[var(--foundation-card-bg)]'] {
+        color: var(--foundation-body-fg);
+    }
+
+    /* The page cards that a widget lists come from Core in fixed greys on white. */
+    .widget :is(.capell-asset-index, .capell-asset-tile) {
+        --color-white: var(--foundation-card-bg);
+        --color-slate-950: var(--foundation-heading-fg);
+        --color-slate-600: var(--foundation-body-fg);
+        --color-slate-500: var(--foundation-muted-fg);
+        --color-slate-400: var(--foundation-muted-fg);
+        --color-slate-300: var(--foundation-border-strong);
+        --color-slate-200: var(--foundation-border);
+        --color-slate-100: var(--foundation-muted-bg);
+        --color-gray-800: var(--foundation-body-fg);
+        --color-gray-600: var(--foundation-muted-fg);
+        --color-gray-400: var(--foundation-muted-fg);
+        --color-blue-600: var(--widget-blue);
+        --color-blue-700: var(--widget-blue);
+        --color-primary: var(--widget-blue);
+        color: var(--foundation-body-fg);
+    }
+
+    /* A quiet button is found by its edge. */
+    .widget .capell-button--default {
+        border-color: var(--widget-card-control);
+    }
+
+    .widget .capell-button--default:hover {
+        border-color: var(--foundation-heading-fg);
+    }
+
+    /* Under the pointer a filled button moves away from its words, never towards them. */
+    .widget .capell-button--primary:hover {
+        background: color-mix(
+            in srgb,
+            var(--foundation-primary-action) 86%,
+            var(--foundation-heading-fg)
+        );
+    }
+
+    .widget .swiper-pagination {
+        --swiper-pagination-bullet-inactive-color: var(--widget-control);
+        --swiper-pagination-bullet-inactive-opacity: 1;
+        --swiper-pagination-color: var(--widget-ink);
+    }
+
+    /* The shared content style reads its colours as channels. */
+    .widget:is(
+        [style*='--widget-background-color']:not([style*='color: transparent']),
+        .bg-black,
+        .bg-dark-gray,
+        .bg-danger,
+        .bg-info,
+        .bg-light-gray,
+        .bg-primary,
+        .bg-secondary,
+        .bg-success,
+        .bg-warning,
+        .bg-white,
+        :has(> .capell-widget-wrapper)
+    ) {
+        --color-base: from var(--widget-own-ink) r g b;
+        --color-heading: from var(--widget-own-ink) r g b;
+        --color-muted: from var(--widget-own-ink) r g b;
+        --color-link: var(--widget-ink);
+        --color-link-active: var(--widget-ink);
+        color: var(--widget-ink);
+    }
+
+    .faq-category-tab {
+        background: transparent;
+        border: 1px solid var(--widget-control);
+        color: var(--widget-ink-soft);
+    }
+
+    .faq-category-tab:hover {
+        border-color: var(--widget-ink);
+        color: var(--widget-ink);
+    }
+
+    .faq-category-tab[aria-pressed='true'] {
+        background: var(--widget-ink);
+        border-color: var(--widget-ink);
+        color: var(--widget-paper);
+    }
+
+    .carousel-dot {
+        background: var(--widget-control);
+    }
+
+    .carousel-dot.is-active {
+        background: var(--widget-ink);
+        box-shadow:
+            0 0 0 2px var(--widget-paper),
+            0 0 0 3px var(--widget-ink);
+    }
+
     .capell-showcase {
-        --capell-showcase-ink: #1c1917;
+        --capell-showcase-ink: var(--foundation-heading-fg);
         --capell-showcase-muted: var(--foundation-muted-fg);
         --capell-showcase-line: var(--foundation-border);
         --capell-showcase-blue: var(--foundation-primary-action);
@@ -1731,7 +1972,7 @@
     .ap-hero {
         background:
             linear-gradient(135deg, rgb(28 25 23 / 90%), rgb(28 25 23 / 72%)),
-            var(--capell-showcase-ink);
+            #1c1917;
         min-height: var(
             --ap-hero-min-height,
             min(650px, calc(100vh - var(--header-height, 0px)))
@@ -1861,7 +2102,7 @@
     .ap-hero__button--secondary,
     .ap-showcase-button--secondary {
         background: rgb(255 255 255 / 8%);
-        border: 1px solid rgb(255 255 255 / 22%);
+        border: 1px solid rgb(255 255 255 / 45%);
         color: white;
     }
 
@@ -1886,14 +2127,6 @@
         gap: 0.5rem;
         justify-content: space-between;
         padding: 0.85rem 1rem;
-    }
-
-    .ap-hero__panel-title {
-        color: #1c1917;
-        font-size: 0.78rem;
-        font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .ap-hero__panel-dots {
@@ -2194,7 +2427,7 @@
 
     .ap-gallery-caption {
         align-items: center;
-        color: #475569;
+        color: var(--foundation-muted-fg);
         display: flex;
         font-size: 0.82rem;
         font-weight: 650;
@@ -2202,7 +2435,15 @@
         padding: 0.8rem 0.9rem;
     }
 
+    .ap-gallery-text {
+        color: var(--foundation-muted-fg);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        padding: 0 0.9rem 0.9rem;
+    }
+
     .ap-gallery-placeholder {
+        color: var(--foundation-muted-fg);
         min-height: 8.75rem;
         padding: 1rem;
     }
@@ -2214,49 +2455,12 @@
         color: white;
     }
 
-    .ap-showcase-cta__panel {
-        align-items: center;
-        display: grid;
-        gap: clamp(1.5rem, 4vw, 3rem);
-        grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 0.75fr);
-    }
-
     .ap-showcase-cta .capell-showcase__heading {
         color: white;
     }
 
     .ap-showcase-cta .capell-showcase__copy {
         color: rgb(214 211 209);
-    }
-
-    .ap-showcase-cta__proof {
-        background: rgb(255 255 255 / 7%);
-        border: 1px solid rgb(255 255 255 / 12%);
-        border-radius: 0.75rem;
-        display: grid;
-        gap: 0.85rem;
-        padding: 1rem;
-    }
-
-    .ap-showcase-cta__proof-row {
-        align-items: center;
-        display: flex;
-        gap: 0.75rem;
-    }
-
-    .ap-showcase-cta__proof-mark {
-        background: rgb(34 197 94 / 14%);
-        border-radius: 0.5rem;
-        color: #34d399;
-        flex: 0 0 auto;
-        padding: 0.45rem;
-    }
-
-    .ap-showcase-cta__proof-text {
-        color: rgb(231 229 228);
-        font-size: 0.9rem;
-        font-weight: 650;
-        margin: 0;
     }
 
     @media (min-width: 1024px) {
@@ -2637,8 +2841,7 @@
     @media (max-width: 900px) {
         .ap-card-grid,
         .ap-feature-grid,
-        .ap-gallery-grid,
-        .ap-showcase-cta__panel {
+        .ap-gallery-grid {
             grid-template-columns: 1fr;
         }
 
@@ -2665,12 +2868,15 @@
         }
 
         /* One row: brand on the left, account control before the menu
-           button, which the navigation positions in the top-right corner. */
-        .capell-product-header__inner {
+           button, which the navigation positions in the top-right corner.
+           The element name lets it beat the padding utility on the same
+           element, whichever stylesheet a site loads last. */
+        header .capell-product-header__inner {
             background: var(--bg-color-header);
             border-bottom: 1px solid var(--foundation-border);
             min-height: auto;
-            padding-inline: max(1rem, 5vw) calc(1rem + 2.75rem + 0.75rem);
+            /* The side space of the page below, so the logo and the first heading start on one line. */
+            padding-inline: 6% calc(1rem + 2.75rem + 0.75rem);
         }
 
         .capell-product-header__brand {
@@ -2678,4 +2884,132 @@
             padding-block: 0.9rem;
         }
     }
+}
+
+/* Page text keeps its 16 px on a phone, where the shared content style makes
+   it smaller. That style is in no layer, so this rule is in none either. */
+@media (max-width: 640px) {
+    body.site-app-body .content-component:not(.capell-item-text) {
+        font-size: 1rem;
+    }
+}
+
+/* An item's words in a card, a step or a quote. The shared content style sets a
+   size, colour and spacing of its own; these words take those of their place. */
+.content-component.capell-item-text {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    text-align: inherit;
+}
+
+.content-component.capell-item-text
+    :is(a, strong, em, blockquote, h1, h2, h3, h4, h5, h6) {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.content-component.capell-item-text > * {
+    margin-block: 0;
+}
+
+.content-component.capell-item-text > * + * {
+    margin-block-start: 0.75em;
+}
+
+.content-component.capell-item-text :is(ul, ol) {
+    padding-inline-start: 1.25em;
+    text-align: start;
+}
+
+.content-component.capell-item-text a {
+    font-weight: inherit;
+    text-decoration-line: underline;
+}
+
+.content-component.capell-item-text strong {
+    font-weight: bolder;
+}
+
+/* A quote widget draws its own quote mark. */
+.content-component.capell-item-text > p::before,
+.content-component.capell-item-text > p::after {
+    content: none;
+}
+
+/* A widget with a dark or coloured ground of its own keeps the words made for it. A
+   theme that colours every heading and link in its shell would paint them in the
+   page's ink. These rules are in no layer, as the themes' are. */
+.widget
+    :is(
+        .ap-hero__title,
+        .ap-hero__button--secondary,
+        .ap-showcase-button--secondary,
+        .pricing-plan--featured h3
+    ),
+.widget .ap-showcase-cta .capell-showcase__heading,
+.widget
+    .ap-showcase-feature-list
+    :is(.capell-showcase__heading, .ap-feature-item__title) {
+    color: #ffffff;
+}
+
+.widget
+    :is(
+        .ap-hero__button--primary,
+        .ap-showcase-button--primary,
+        .pricing-plan--featured a.widget
+    ) {
+    color: #1c1917;
+}
+
+.widget .capell-widget-hero__action {
+    color: var(--widget-paper);
+}
+
+.widget .tab-item a:hover {
+    color: var(--foundation-primary-action-fg);
+}
+
+.widget .capell-button--default {
+    color: var(--foundation-heading-fg);
+}
+
+.widget .capell-button--primary {
+    color: var(--foundation-primary-action-fg);
+}
+
+/* So do the title and the page text that stand on the owner's colour, unless a panel
+   lies between. */
+.widget [class~='text-[var(--widget-ink)]'],
+.widget:is(
+        [style*='--widget-background-color'],
+        [style*='--widget-background-image'],
+        [class*=' bg-'],
+        :has(> .capell-widget-wrapper)
+    )
+    :is(
+        .content-component:not(.capell-widget-panel *)
+            > :is(h1, h2, h3, h4, h5, h6),
+        .content-component.capell-standard-page-content,
+        .content-component.capell-standard-page-content
+            :is(
+                h1,
+                h2,
+                h3,
+                h4,
+                h5,
+                h6,
+                p,
+                li,
+                dt,
+                dd,
+                a,
+                strong,
+                blockquote,
+                figcaption
+            )
+    ) {
+    color: var(--widget-ink);
 }

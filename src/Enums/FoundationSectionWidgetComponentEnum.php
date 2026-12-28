@@ -15,6 +15,7 @@ enum FoundationSectionWidgetComponentEnum: string
     case Pagination = 'capell.widget.foundation.pagination';
     case Form = 'capell.widget.foundation.form';
     case ContactSplit = 'capell.widget.foundation.contact-split';
+    case OpeningHours = 'capell.widget.foundation.opening-hours';
     case Cta = 'capell.widget.foundation.cta';
     case Footer = 'capell.widget.foundation.footer';
 
@@ -30,9 +31,29 @@ enum FoundationSectionWidgetComponentEnum: string
             'pagination' => self::Pagination,
             'form' => self::Form,
             'contact-split' => self::ContactSplit,
+            'opening-hours' => self::OpeningHours,
             'cta' => self::Cta,
             'footer' => self::Footer,
             default => null,
+        };
+    }
+
+    /** The icon in the Add widget window. */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Navigation => 'heroicon-o-bars-3',
+            self::Hero => 'heroicon-o-photo',
+            self::Features => 'heroicon-o-star',
+            self::Proof => 'heroicon-o-check-badge',
+            self::ContentListing => 'heroicon-o-list-bullet',
+            self::Search => 'heroicon-o-magnifying-glass',
+            self::Pagination => 'heroicon-o-chevron-double-right',
+            self::Form => 'heroicon-o-clipboard-document-list',
+            self::ContactSplit => 'heroicon-o-envelope',
+            self::OpeningHours => 'heroicon-o-clock',
+            self::Cta => 'heroicon-o-cursor-arrow-rays',
+            self::Footer => 'heroicon-o-bars-3-bottom-left',
         };
     }
 }

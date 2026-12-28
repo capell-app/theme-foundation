@@ -19,25 +19,4 @@
 
         {{ $slot }}
     </form>
-@else
-    <div
-        data-newsletter-unavailable
-        role="note"
-        {{ $attributes }}
-    >
-        <p class="theme-newsletter-unavailable__message">
-            {{ __('capell-theme-foundation::generic.newsletter_unavailable') }}
-        </p>
-
-        <fieldset
-            class="theme-newsletter-unavailable__controls"
-            disabled
-            aria-disabled="true"
-        >
-            <legend class="sr-only">
-                {{ __('capell-theme-foundation::generic.newsletter_controls') }}
-            </legend>
-            {{ $slot }}
-        </fieldset>
-    </div>
 @endif

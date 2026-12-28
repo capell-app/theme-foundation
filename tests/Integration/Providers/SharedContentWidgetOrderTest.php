@@ -46,7 +46,7 @@ it('retains shared renderables and orders content widgets identically on fresh a
         expect(CapellCore::isPackageInstalled(LayoutBuilderServiceProvider::$packageName))->toBeTrue()
             ->and(CapellCore::isPackageInstalled($manifest['name']))->toBeFalse();
         $registry = $late->make(RenderableRegistry::class);
-        expect(FoundationSectionWidgetComponentEnum::cases())->toHaveCount(11);
+        expect(FoundationSectionWidgetComponentEnum::cases())->toHaveCount(12);
         foreach (FoundationSectionWidgetComponentEnum::cases() as $component) {
             expect($registry->get('layout-widget', $component->value)->blade)->toBe('capell-theme-foundation::widget.foundation-section');
         }

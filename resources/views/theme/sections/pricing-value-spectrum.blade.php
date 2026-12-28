@@ -48,7 +48,7 @@
                 {{ $section->heading ?? __('capell-theme-foundation::generic.pricing_value_spectrum') }}
             </h2>
             @if (! empty($section->summary))
-                <p class="mt-3 text-sm leading-7 text-[var(--foundation-muted-fg)] sm:text-base">
+                <p class="mt-3 text-base leading-7 text-[var(--foundation-muted-fg)]">
                     {{ $section->summary }}
                 </p>
             @endif
@@ -155,10 +155,6 @@
                     {{ json_encode($tiers, JSON_THROW_ON_ERROR) }}
                 </template>
             </div>
-        @else
-            <p class="text-center text-[var(--foundation-muted-fg)]">
-                {{ __('capell-theme-foundation::generic.empty_pricing_plans') }}
-            </p>
         @endif
     </div>
 </section>

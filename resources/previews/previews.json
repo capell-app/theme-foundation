@@ -35,6 +35,10 @@
         {
             "widget": "capell.widget.foundation.form",
             "path": "resources/previews/foundation-form.webp"
+        },
+        {
+            "widget": "capell.widget.foundation.opening-hours",
+            "path": "resources/previews/foundation-opening-hours.webp"
         }
     ]
 }

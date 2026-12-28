@@ -1,8 +1,9 @@
+{{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 @php
     use Capell\Frontend\Facades\Frontend;
     use Capell\LayoutBuilder\Actions\ResolvePageContentStructureAction;
-    use Spatie\Image\Image;
 
+    $page = Frontend::page();
     $theme = Frontend::theme();
 @endphp
 
@@ -140,25 +141,20 @@
                     $imageSource = $assetRenderData->image;
                     $media = $imageSource?->media;
 
-                    if (! $media) {
-                        throw new RuntimeException('Image not found for WidgetAsset: ' . $widgetAsset->asset_type . ' ' . $widgetAsset->id);
-                    }
-
-                    $imageWidth = $imageSource->width ?? $media->getCustomProperty('width');
-                    $imageHeight = $imageSource->height ?? $media->getCustomProperty('height');
-
-                    if (Str::startsWith($media->mime_type, 'image/') && (! $imageWidth || ! $imageHeight)) {
-                        $image = Image::load($media->getPath());
-
-                        $imageWidth = $image->getWidth();
-                        $imageHeight = $image->getHeight();
-                    } else {
-                        $imageHeight = 400;
-                        $imageWidth = 400;
+                    if (! $media && ! $assetRenderData->title) {
+                        continue;
                     }
 
                     $width = 400;
-                    $height = floor($width * ($imageHeight / $imageWidth));
+                    $height = 400;
+                    $imageWidth = $imageSource?->width ?? $media?->getCustomProperty('width');
+                    $imageHeight = $imageSource?->height ?? $media?->getCustomProperty('height');
+
+                    // A file that is gone or is no photograph has no size to read; the page still opens.
+                    if ($media && Str::startsWith($media->mime_type, 'image/') && (! $imageWidth || ! $imageHeight) && is_file($media->getPath())) {
+                        [$fileWidth, $fileHeight] = @getimagesize($media->getPath()) ?: [1, 1];
+                        $height = (int) floor($width * ($fileHeight / max(1, $fileWidth)));
+                    }
                 @endphp
                 {{-- format-ignore-end --}}
                     <div
@@ -166,31 +162,42 @@
                             'swiper-slide widget-media-item group relative h-64 overflow-hidden text-center text-white',
                             'rounded-lg' => $rounded,
                         ])
-                        role="button"
-                        tabindex="0"
-                        onkeydown="
-                            if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault()
-                                this.querySelector(
-                                    '[data-lightbox], .lightbox',
-                                )?.click()
-                            }
-                        "
+                        @if ($media)
+                            role="button"
+                            tabindex="0"
+                            onkeydown="
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault()
+                                    this.querySelector(
+                                        '[data-lightbox], .lightbox',
+                                    )?.click()
+                                }
+                            "
+                        @endif
                     >
-                        <x-capell::media
-                            :class="'swiper-slide-img object-cover h-64 mx-auto bg-gray-50 transition-transform duration-300 group-hover:scale-105 group-focus:scale-105' . ($theme->withDarkMode ? ' dark:bg-gray-900' : '')"
-                            :$loop
-                            :media="$media"
-                            :alt="$assetRenderData->alt"
-                            :width="$width"
-                            :height="$height"
-                            sizes="(min-width: 1024px) 20rem, (min-width: 640px) 33vw, 80vw"
-                            lightbox="true"
-                            rounded="true"
-                        />
-                        @if ($assetRenderData->title)
+                        @if (! $media)
+                            {{-- No picture was chosen for this item, so its title is the slide. --}}
                             <div
-                                class="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-full transform items-center justify-center bg-gray-600/75 px-2 py-4 text-sm leading-none leading-tight font-medium break-words text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus:translate-y-0 group-focus:opacity-100"
+                                class="flex h-64 items-center justify-center rounded-lg bg-gray-600 px-4 text-lg font-medium break-words text-white"
+                            >
+                                {{ $assetRenderData->title }}
+                            </div>
+                        @else
+                            <x-capell::media
+                                :class="'swiper-slide-img object-cover h-64 mx-auto bg-gray-50 transition-transform duration-300 group-hover:scale-105 group-focus:scale-105' . ($theme->withDarkMode ? ' dark:bg-gray-900' : '')"
+                                :$loop
+                                :media="$media"
+                                :alt="$assetRenderData->alt"
+                                :width="$width"
+                                :height="$height"
+                                sizes="(min-width: 1024px) 20rem, (min-width: 640px) 33vw, 80vw"
+                                lightbox="true"
+                                rounded="true"
+                            />
+                        @endif
+                        @if ($media && $assetRenderData->title)
+                            <div
+                                class="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-full transform items-center justify-center bg-gray-900/75 px-2 py-4 text-sm leading-none leading-tight font-medium break-words text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus:translate-y-0 group-focus:opacity-100"
                             >
                                 {{ $assetRenderData->title }}
                             </div>

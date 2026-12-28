@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Capell\FoundationTheme\Providers;
 
+use Capell\Admin\Contracts\Dashboard\FirstRunTaskContributor;
+use Capell\Admin\Contracts\Themes\ThemeEditorExtension;
 use Capell\Admin\Data\Extensions\ExtensionManagementSurfaceData;
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\Core\Actions\RegisterBlazeOptimizedViewsAction;
@@ -26,6 +28,7 @@ use Capell\Core\Models\Layout;
 use Capell\Core\Models\Page;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\Theme;
+use Capell\Core\Support\Assets\FinishedStylesheetRegistry;
 use Capell\Core\Support\Extensions\ExtensionContributionReceiptRegistry;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
 use Capell\Core\Support\Renderables\RenderableRegistry;
@@ -34,6 +37,7 @@ use Capell\Core\ThemeStudio\Data\ThemeDefinitionData;
 use Capell\Core\ThemeStudio\Data\ThemePresetData;
 use Capell\Core\ThemeStudio\Settings\ThemeStudioSettings;
 use Capell\Core\ThemeStudio\Theme\ThemeRegistry;
+use Capell\FoundationTheme\Actions\BuildLayoutNeighborLinksDataAction;
 use Capell\FoundationTheme\Actions\PrepareFoundationPageWidgetDataAction;
 use Capell\FoundationTheme\Actions\ResolveAuthMenuPayloadsAction;
 use Capell\FoundationTheme\Actions\ResolveFoundationThemeTokensAction;
@@ -54,21 +58,28 @@ use Capell\FoundationTheme\Enums\FoundationSectionWidgetComponentEnum;
 use Capell\FoundationTheme\Enums\FoundationThemeAssetEnum;
 use Capell\FoundationTheme\Filament\AuthMenuWidget;
 use Capell\FoundationTheme\Filament\Extenders\FoundationLayoutContainerSchemaExtender;
+use Capell\FoundationTheme\Filament\Extenders\FoundationWidgetContentExtender;
 use Capell\FoundationTheme\Filament\Extenders\SectionVariantSchemaExtender;
 use Capell\FoundationTheme\Filament\Settings\FoundationThemeSettingsSchema;
+use Capell\FoundationTheme\Filament\Themes\SettingsThatWinNotice;
 use Capell\FoundationTheme\Listeners\RunTailwindAssetsOnPackageChange;
 use Capell\FoundationTheme\Listeners\SeedStarterHomepageOnInstallCompleted;
+use Capell\FoundationTheme\Listeners\TranslateThemeDescriptions;
 use Capell\FoundationTheme\Livewire\Assets\Table\PageAssets;
 use Capell\FoundationTheme\Livewire\Widget\Pages;
 use Capell\FoundationTheme\Settings\FoundationThemeSettings;
 use Capell\FoundationTheme\Support\Assets\FoundationThemeAssetContributor;
+use Capell\FoundationTheme\Support\Assets\PackagedThemePicture;
+use Capell\FoundationTheme\Support\Assets\PackagedThemeStylesheet;
 use Capell\FoundationTheme\Support\Assets\ThemeFrontendScriptContributor;
 use Capell\FoundationTheme\Support\Assets\ThemeFrontendScriptRegistry;
 use Capell\FoundationTheme\Support\AuthMenuWidget as AuthMenuWidgetDefinition;
 use Capell\FoundationTheme\Support\Blade\BladeDirectives;
 use Capell\FoundationTheme\Support\CapellOptionalExtensionAvailability;
+use Capell\FoundationTheme\Support\Dashboard\StarterHomepageFirstRunTasks;
 use Capell\FoundationTheme\Support\Demo\SelfHostedDemoMedia;
 use Capell\FoundationTheme\Support\DesignSpec\FoundationThemeProjectBuildArtifactHandler;
+use Capell\FoundationTheme\Support\Editor\FoundationThemePreviewCss;
 use Capell\FoundationTheme\Support\FoundationLayoutContainerThemePresentationProjector;
 use Capell\FoundationTheme\Support\FoundationThemeRuntimeManifestContributor;
 use Capell\FoundationTheme\Support\Fragments\FoundationSectionPublicLayoutWidgetPayloadContributor;
@@ -92,6 +103,7 @@ use Capell\FoundationTheme\View\Components\ThemeFormEmbed;
 use Capell\FoundationTheme\View\Components\Widget\Asset\Accordion as AssetAccordionComponent;
 use Capell\FoundationTheme\View\Components\Widget\Asset as AssetComponent;
 use Capell\FoundationTheme\View\Components\Widget\Asset\Carousel as AssetCarouselComponent;
+use Capell\FoundationTheme\View\Components\Widget\Asset\Modern as AssetModernComponent;
 use Capell\FoundationTheme\View\Components\Widget\FoundationSection as FoundationSectionComponent;
 use Capell\FoundationTheme\View\Components\Widget\Page\Breadcrumbs as PageBreadcrumbsComponent;
 use Capell\FoundationTheme\View\Components\Widget\Page\Children as PageChildrenComponent;
@@ -117,9 +129,11 @@ use Capell\Frontend\Support\Loader\PageLoader;
 use Capell\Frontend\Support\Loader\SiteLoader;
 use Capell\Frontend\Support\Render\PublicRenderDataContributorRegistry;
 use Capell\LayoutBuilder\Contracts\Extenders\LayoutContainerSchemaExtender;
+use Capell\LayoutBuilder\Contracts\Extenders\WidgetContentExtender;
 use Capell\LayoutBuilder\Contracts\Extenders\WidgetSchemaExtender;
 use Capell\LayoutBuilder\Contracts\LayoutContainerThemePresentationProjector;
 use Capell\LayoutBuilder\Contracts\PublicLayoutWidgetPayloadContributor;
+use Capell\LayoutBuilder\Contracts\ThemePreviewCssContributor;
 use Capell\LayoutBuilder\Data\WidgetExtensions\WidgetExtensionCapabilitiesData;
 use Capell\LayoutBuilder\Data\WidgetExtensions\WidgetExtensionDefinitionData;
 use Capell\LayoutBuilder\Enums\FrontendComponentKeyEnum;
@@ -132,6 +146,7 @@ use Illuminate\Contracts\Console\Kernel as KernelContract;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Console\Kernel;
+use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -166,7 +181,7 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         return new ThemeDefinitionData(
             key: self::THEME_KEY,
             name: 'Foundation',
-            description: 'Clean starter theme for structured Capell sites, content previews, and shared child-theme defaults.',
+            description: 'For clubs, libraries and local groups, with opening hours, dates and notices up front.',
             package: self::$packageName,
             previewImage: '/vendor/capell/themes/foundation.webp',
             tags: ['Foundation', 'Structured', 'Default'],
@@ -175,16 +190,16 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
                 new ThemePresetData(
                     key: 'default',
                     name: 'Foundation',
-                    description: 'Warm neutral greys, Schibsted Grotesk headings over Inter and generous spacing.',
+                    description: 'Deep aubergine and peach on white, Schibsted Grotesk headings over Source Sans 3 and generous spacing.',
                     previewImage: '/vendor/capell/themes/foundation.webp',
                     values: [
-                        'primaryColor' => '#1c1917',
-                        'accentColor' => '#44403c',
-                        'neutralColor' => '#78716c',
-                        'surfaceColor' => '#fafaf9',
-                        'foregroundColor' => '#1c1917',
-                        'headingFont' => 'inter',
-                        'bodyFont' => 'inter',
+                        'primaryColor' => '#241a2b',
+                        'accentColor' => '#4a2157',
+                        'neutralColor' => '#54495d',
+                        'surfaceColor' => '#ffffff',
+                        'foregroundColor' => '#241a2b',
+                        'headingFont' => 'schibsted-grotesk',
+                        'bodyFont' => 'source-sans',
                         'spacing' => 'balanced',
                         'cardStyle' => 'hairline',
                         'layoutPresentation' => 'structured',
@@ -197,13 +212,15 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
                 ),
                 ...FoundationPresetLooks::presets(),
             ],
-            includedSections: ['navigation', 'hero', 'features', 'proof', 'content-listing', 'search', 'pagination', 'form', 'contact-split', 'cta', 'footer'],
+            includedSections: ['navigation', 'hero', 'features', 'proof', 'content-listing', 'search', 'pagination', 'form', 'contact-split', 'opening-hours', 'cta', 'footer'],
             assets: ['css' => 'vendor/capell-theme-foundation/theme-foundation.css'],
             runtime: FrontendRuntime::Blade,
             frontend: [
                 'sectionVariants' => [
-                    'hero' => ['default', 'split', 'stacked', 'full-bleed'],
-                    'content-listing' => ['default', 'grid', 'rows', 'masonry-safe'],
+                    'hero' => ['default', 'page', 'split', 'stacked', 'full-bleed'],
+                    'features' => ['default', 'strip', 'people', 'questions'],
+                    'proof' => ['default', 'quote'],
+                    'content-listing' => ['default', 'dated', 'grid', 'rows', 'masonry-safe'],
                     'cta' => ['default', 'band', 'card', 'inline'],
                     'form' => ['default', 'encouraging'],
                     'pricing-value-spectrum' => ['default', 'compact'],
@@ -269,6 +286,8 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         $this->app->scoped(FoundationThemeAssetContributor::class);
         $this->app->scoped(ActivePresetSectionVariants::class);
         $this->app->tag([ApplyFoundationThemeSiteSpecAction::class], SiteSpecApplier::TAG);
+        $this->app->tag([StarterHomepageFirstRunTasks::class], FirstRunTaskContributor::TAG);
+        $this->app->tag([SettingsThatWinNotice::class], ThemeEditorExtension::TAG);
         $this->app->tag([MoveHeroEyebrowToKickerUpgradeStep::class], MoveHeroEyebrowToKickerUpgradeStep::TAG);
         $this->app->singleton(ThemeFrontendScriptRegistry::class);
         $this->app->scoped(ThemeFrontendScriptContributor::class);
@@ -305,6 +324,7 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         $this->registerLayoutContainerThemePresentationProjectors();
         $this->registerThemeChromeComponents();
         $this->registerThemeStudioDefinition();
+        Event::listen(LocaleUpdated::class, [TranslateThemeDescriptions::class, 'handle']);
     }
 
     #[Override]
@@ -627,6 +647,14 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
             setFrontendData: fn (string $key, mixed $value): FrontendContextReader => $event->context->setFrontendData($key, $value),
         );
 
+        // An article brings its own links to the articles before and after it.
+        if ((bool) $page->getMeta('with_next_prev') && $event->context->getFrontendData('blog.article.render_data') === null) {
+            $event->context->setFrontendData(
+                BuildLayoutNeighborLinksDataAction::PREPARED_KEY,
+                BuildLayoutNeighborLinksDataAction::load($page, $site, $language),
+            );
+        }
+
         $frontendData = $event->context->getFrontendData();
         if (! is_array($frontendData) || ! array_key_exists('foundation.page.ancestors', $frontendData)) {
             $event->context->setFrontendData(
@@ -789,28 +817,21 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
     }
 
     /**
-     * The Add widget picker shows a plain name and one line for each section widget, not the stored
+     * The Add widget window shows an icon, a plain name and one line for each section widget, not the stored
      * "Foundation Hero (homepage)" name and the shared general-purpose text.
      */
     private function registerWidgetPickerCopy(): void
     {
         $this->callAfterResolving(WidgetPickerCopyRegistry::class, static function (WidgetPickerCopyRegistry $registry): void {
-            // Only the keys are stored. The lines are translated when the card is built, per request locale.
-            $line = static function (FoundationSectionWidgetComponentEnum $component, string $field): string {
-                $value = trans('capell-theme-foundation::widget_picker.' . $component->name . '.' . $field);
-
-                return is_string($value) ? $value : '';
-            };
-
             foreach (FoundationSectionWidgetComponentEnum::cases() as $component) {
                 if (! Lang::has('capell-theme-foundation::widget_picker.' . $component->name . '.name')) {
                     continue;
                 }
 
-                $registry->register(
+                $registry->registerLines(
                     $component->value,
-                    static fn (): string => $line($component, 'name'),
-                    static fn (): string => $line($component, 'description'),
+                    static fn (string $field): mixed => trans('capell-theme-foundation::widget_picker.' . $component->name . '.' . $field),
+                    $component->icon(),
                     // FoundationDemoContent names each widget "Foundation Hero (homepage)" or "Foundation Content-listing (directory)".
                     static fn (string $stored): bool => preg_match('/^Foundation [A-Za-z-]+ \([^()]+\)$/', $stored) === 1,
                 );
@@ -848,6 +869,8 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
 
         $this->app->singleton(SectionVariantSchemaExtender::class);
         $this->app->tag(SectionVariantSchemaExtender::class, WidgetSchemaExtender::TAG);
+        $this->app->tag(FoundationWidgetContentExtender::class, WidgetContentExtender::TAG);
+        $this->app->tag(FoundationThemePreviewCss::class, ThemePreviewCssContributor::TAG);
     }
 
     private function registerLayoutContainerThemePresentationProjectors(): void
@@ -915,6 +938,8 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
 
     private function registerVendorCssJsAssets(): void
     {
+        $this->registerFinishedStyles();
+
         CapellCore::registerVendorAsset(
             VendorAssetData::tailwindImport('resources/css/theme-foundation.css', self::$packageName),
         );
@@ -944,6 +969,15 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         );
     }
 
+    /** For a site without Node.js. They cover the views of every Capell package, so they go before Core's own pair. */
+    private function registerFinishedStyles(): void
+    {
+        $stylesheets = $this->app->make(FinishedStylesheetRegistry::class);
+        $directory = dirname(__DIR__, 2) . '/publishes/styles';
+        $stylesheets->register('resources/css/capell/frontend.css', $directory . '/frontend.css', priority: 10);
+        $stylesheets->register('resources/css/filament/admin/theme.css', $directory . '/admin-theme.css', priority: 10);
+    }
+
     private function registerPublishCommands(): void
     {
         $this->publishes([
@@ -951,30 +985,9 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
             __DIR__ . '/../../resources/fonts' => public_path('vendor/capell-theme-foundation/fonts'),
             ...$this->demoMediaPublishes(),
         ], 'capell-theme-foundation-assets');
+        $this->publishes(PackagedThemeStylesheet::publishes(), [PackagedThemeStylesheet::PUBLISH_TAG, 'laravel-assets']);
 
-        $previewImages = [];
-        $packageDirectories = glob(dirname(__DIR__, 3) . '/theme-*', GLOB_ONLYDIR) ?: [];
-
-        foreach ($packageDirectories as $packageDirectory) {
-            $packageName = basename($packageDirectory);
-
-            if (! str_starts_with($packageName, 'theme-')) {
-                continue;
-            }
-
-            $themeKey = substr($packageName, strlen('theme-'));
-            $source = $packageDirectory . '/docs/screenshots/' . $themeKey . '-homepage.webp';
-
-            if (! is_file($source)) {
-                continue;
-            }
-
-            $previewImages[$source] = public_path('vendor/capell/themes/' . $themeKey . '.webp');
-        }
-
-        if ($previewImages !== []) {
-            $this->publishes($previewImages, 'capell-theme-preview-images');
-        }
+        $this->publishes(PackagedThemePicture::publishes(), [PackagedThemePicture::PUBLISH_TAG, 'laravel-assets']);
     }
 
     /**
@@ -1000,7 +1013,9 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         foreach (glob(dirname(__DIR__, 3) . '/theme-*/publishes/demo-media/*.webp') ?: [] as $source) {
             $themeKey = substr(basename(dirname($source, 3)), strlen('theme-'));
 
-            if ($themeKey === 'foundation') {
+            // Foundation's folder is published above. The pages of older demos ask for its first screen
+            // under the address of the other themes, so it is there too.
+            if ($themeKey === 'foundation' && basename($source) !== 'first-screen.webp') {
                 continue;
             }
 
@@ -1111,6 +1126,11 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         Blade::component(AssetComponent::class, 'capell::widget.asset.media');
         Blade::component(AssetComponent::class, 'capell::widget.asset.testimonials');
         Blade::component(AssetComponent::class, 'capell::widget.asset.widgets');
+
+        foreach (AssetModernComponent::NAMES as $name) {
+            Blade::component(AssetModernComponent::class, 'capell::widget.modern.' . $name);
+        }
+
         Blade::component(FoundationSectionComponent::class, 'capell-theme-foundation::widget.foundation-section');
         Blade::component(PageBreadcrumbsComponent::class, 'capell::widget.page.breadcrumbs');
         Blade::component(ActionsComponent::class, 'capell::actions');

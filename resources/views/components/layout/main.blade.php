@@ -46,16 +46,23 @@
         target: 'capell::layout.main',
     );
 
-    $resolveMainBackgroundColor = static fn (string $key, string $fallback): string => ResolveSafeCssColorTokenAction::run($themeModel->getMeta($key, $fallback), $fallback);
+    // Without a chosen colour the page follows the theme's own page colour, as the header does.
+    $resolveMainBackgroundColor = static function (string $key) use ($themeModel): string {
+        $color = ResolveSafeCssColorTokenAction::run($themeModel->getMeta($key), 'transparent');
+
+        return $color === 'transparent' ? 'var(--foundation-page-bg)' : $color;
+    };
 @endphp
 
 <style>
-    :root {
-        --bg-color-main: {{ $resolveMainBackgroundColor('main_background_color', '#f8fafc') }};
+    :root,
+    .capell-layout-main {
+        --bg-color-main: {{ $resolveMainBackgroundColor('main_background_color') }};
     }
 
-    .dark:root {
-        --bg-color-main: {{ $resolveMainBackgroundColor('main_dark_background_color', '#111827') }};
+    .dark:root,
+    .dark .capell-layout-main {
+        --bg-color-main: {{ $resolveMainBackgroundColor('main_dark_background_color') }};
     }
 </style>
 

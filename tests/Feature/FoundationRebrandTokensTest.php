@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Models\Theme;
 use Capell\FoundationTheme\Actions\ResolveFoundationThemeTokensAction;
+use Capell\FoundationTheme\Data\FoundationThemeTokensData;
+use Capell\FoundationTheme\Providers\FoundationThemeServiceProvider;
 use Capell\FoundationTheme\Settings\FoundationThemeSettings;
 use Capell\FoundationTheme\Settings\FoundationThemeSettingsMigrationProvider;
 
@@ -25,14 +28,14 @@ require_once __DIR__ . '/../Support/PublicChromeFixture.php';
  * @param  array<string, string|null>  $values
  * @return Collection<int, array{selector: string, contexts: list<string>, property: string, value: string, important: bool}>
  */
-function rebrandTokenDeclarations(array $values = []): Collection
+function rebrandTokenDeclarations(array $values = [], ?Theme $theme = null): Collection
 {
     $settings = new FoundationThemeSettings;
     foreach ($values as $property => $value) {
         $settings->{$property} = $value;
     }
 
-    Frontend::setFrontendData('foundation.theme.tokens', ResolveFoundationThemeTokensAction::run(settings: $settings, resolveSettings: false));
+    Frontend::setFrontendData('foundation.theme.tokens', ResolveFoundationThemeTokensAction::run(theme: $theme, settings: $settings, resolveSettings: false));
     $html = Blade::render('<x-capell::app.head.tokens />');
     preg_match('/<style>(.*?)<\/style>/s', $html, $matches);
 
@@ -64,6 +67,55 @@ it('renders the neutral stone palette, Schibsted Grotesk headings, soft radius a
         ->and(rebrandTokenValue($css, '.dark:root', '--foundation-primary-action'))->toBe('rgb(245, 245, 244)')
         ->and(rebrandTokenValue($css, '.dark:root', '--foundation-primary-action-fg'))->toBe('#1c1917')
         ->and(rebrandTokenValue($css, '.dark:root', '--color-base'))->toBe('214 211 209');
+});
+
+it('keeps an accent that reads well for links, and darkens one that is too pale only for links', function (string $accent, bool $darker): void {
+    $css = rebrandTokenDeclarations(['accent_color' => $accent]);
+    $link = (string) rebrandTokenValue($css, ':root', '--color-link');
+
+    // The owner's colour stays on buttons and highlights.
+    expect(rebrandTokenValue($css, ':root', '--foundation-primary-action'))->toBe($accent)
+        ->and(rebrandTokenValue($css, ':root', '--foundation-accent'))->toBe($accent)
+        ->and($link !== $accent)->toBe($darker)
+        ->and(rebrandTokenValue($css, ':root', '--color-link-active'))->toBe($link)
+        ->and(rebrandTokenValue($css, ':root', '--foundation-link'))->toBe($darker ? $link : null)
+        ->and(rebrandTokenValue($css, '.dark:root', '--foundation-link'))->toBe($darker ? rebrandTokenValue($css, '.dark:root', '--foundation-accent') : null)
+        ->and(rebrandTokenValue($css, '.dark:root', '--color-link'))->toBe(rebrandTokenValue($css, '.dark:root', '--foundation-accent'));
+
+    foreach (['--foundation-page-bg', '--foundation-surface-bg', '--foundation-muted-bg', '--foundation-card-bg'] as $background) {
+        $ground = FoundationThemeTokensData::relativeLuminance((string) rebrandTokenValue($css, ':root', $background));
+        expect(($ground + 0.05) / (FoundationThemeTokensData::relativeLuminance($link) + 0.05))->toBeGreaterThanOrEqual(4.5);
+    }
+})->with([
+    'a dark red' => ['#b4441f', false],
+    'a pale yellow' => ['#fde68a', true],
+    'a pale blue' => ['#93c5fd', true],
+    'a mid orange' => ['#f97316', true],
+]);
+
+it('keeps the accent for links where no shade of it reads on a dark page and on white cards', function (): void {
+    $css = rebrandTokenDeclarations(['accent_color' => '#f97316', 'page_background_color' => '#111827', 'card_background_color' => '#ffffff']);
+
+    expect(rebrandTokenValue($css, ':root', '--color-link'))->toBe('#f97316')
+        ->and(rebrandTokenValue($css, ':root', '--foundation-link'))->toBeNull();
+});
+
+it('leaves the links of another theme to that theme, and darkens those of Foundation', function (): void {
+    $links = static function (string $themeKey): array {
+        $css = rebrandTokenDeclarations(['accent_color' => '#fde68a'], new Theme(['key' => $themeKey]));
+
+        return [rebrandTokenValue($css, ':root', '--color-link'), rebrandTokenValue($css, ':root', '--foundation-link'), rebrandTokenValue($css, '.dark:root', '--foundation-link')];
+    };
+
+    expect($links('knowledge'))->toBe(['#fde68a', null, null])
+        ->and($links(FoundationThemeServiceProvider::THEME_KEY))->not->toContain('#fde68a')->not->toContain(null);
+});
+
+it('gives links on a panel and in a section the colour that reads well', function (): void {
+    foreach (['theme.css' => 1, 'sections.css' => 3] as $file => $times) {
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/css/theme/' . $file);
+        expect(preg_match_all('/^\s+(?:--color-link|color): var\(--foundation-link, var\(--foundation-accent\)\);/m', $css))->toBe($times);
+    }
 });
 
 it('rebrands buttons, links and focus in both schemes from one accent colour', function (): void {

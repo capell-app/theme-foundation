@@ -13,6 +13,7 @@ it('recognises shared and theme-owned optional extension integrations', function
         ->and(HasThemeIntegrationEvidenceAction::run($packages . '/theme-business', 'capell-app/bookings'))->toBeTrue()
         ->and(HasThemeIntegrationEvidenceAction::run($packages . '/theme-blog', 'capell-app/newsletter'))->toBeTrue()
         ->and(HasThemeIntegrationEvidenceAction::run($packages . '/theme-platform', 'capell-app/newsletter'))->toBeTrue()
+        ->and(HasThemeIntegrationEvidenceAction::run($packages . '/theme-platform', 'capell-app/form-builder'))->toBeTrue()
         ->and(HasThemeIntegrationEvidenceAction::run($packages . '/theme-knowledge', 'capell-app/knowledge-base'))->toBeTrue();
 });
 
@@ -38,5 +39,5 @@ it('rejects optional extension claims without source evidence', function (): voi
 
     expect(HasThemeIntegrationEvidenceAction::run($packages . '/theme-knowledge', 'capell-app/newsletter'))->toBeFalse()
         ->and(HasThemeIntegrationEvidenceAction::run($packages . '/theme-platform', 'capell-app/shopify-commerce'))->toBeFalse()
-        ->and(HasThemeIntegrationEvidenceAction::run($packages . '/theme-platform', 'capell-app/form-builder'))->toBeFalse();
+        ->and(HasThemeIntegrationEvidenceAction::run($packages . '/theme-blog', 'capell-app/form-builder'))->toBeFalse();
 });

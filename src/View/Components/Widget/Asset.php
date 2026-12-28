@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Capell\FoundationTheme\View\Components\Widget;
 
+use Capell\Core\Contracts\Pageable;
+use Capell\Core\Models\Contracts\Publishable;
+use Capell\Core\Models\Site;
 use Capell\FoundationTheme\Actions\BuildWidgetAssetRenderDataAction;
 use Capell\FoundationTheme\Data\WidgetAssetRenderData;
 use Capell\LayoutBuilder\Models\WidgetAsset;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection as SupportCollection;
+use Override;
 
 class Asset extends AbstractWidget
 {
@@ -30,6 +35,7 @@ class Asset extends AbstractWidget
      *     total: int
      * }
      */
+    #[Override]
     protected function viewData(): array
     {
         $assets = $this->assets();
@@ -59,7 +65,7 @@ class Asset extends AbstractWidget
             $widgetAssets = [];
 
             foreach ($assets as $asset) {
-                if ($asset instanceof WidgetAsset) {
+                if ($asset instanceof WidgetAsset && $this->visitorsMaySee($asset)) {
                     $widgetAssets[] = $asset;
                 }
             }
@@ -68,6 +74,28 @@ class Asset extends AbstractWidget
         }
 
         return new EloquentCollection;
+    }
+
+    /**
+     * A widget keeps an item that is not published yet, has expired or belongs to another site. Pages are left to the
+     * page listing's own rules.
+     */
+    private function visitorsMaySee(WidgetAsset $widgetAsset): bool
+    {
+        $asset = $widgetAsset->relationLoaded('asset') ? $widgetAsset->getRelation('asset') : null;
+
+        if (! $asset instanceof Model || $asset instanceof Pageable) {
+            return true;
+        }
+
+        if ($asset instanceof Publishable && ($asset->trashed() || $asset->isPending() || $asset->isExpired())) {
+            return false;
+        }
+
+        $assetSiteId = $asset->getAttribute('site_id');
+        $site = $this->frontendContextValue('site');
+
+        return ! is_numeric($assetSiteId) || ! $site instanceof Site || (int) $assetSiteId === $site->id;
     }
 
     /**

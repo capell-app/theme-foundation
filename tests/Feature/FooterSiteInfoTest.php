@@ -20,7 +20,7 @@ it('renders site contact details from meta', function (): void {
     ]);
 
     $site = new Site([
-        'name' => 'Capell Ruby',
+        'name' => 'Example Site',
         'meta' => [
             'business_name' => 'Capell Ltd',
             'email' => 'hello@example.test',
@@ -29,7 +29,7 @@ it('renders site contact details from meta', function (): void {
     ]);
     $site->setRelation('siteDomain', $siteDomain);
     $site->setRelation('translation', new Translation([
-        'title' => 'Capell Ruby',
+        'title' => 'Example Site',
         'meta' => ['tagline' => 'Boringly reliable CMS foundations'],
     ]));
 
@@ -59,7 +59,7 @@ it('renders site contact details from meta', function (): void {
     }
 
     expect($html)
-        ->toContain('Capell Ruby')
+        ->toContain('Example Site')
         ->toContain('Boringly reliable CMS foundations')
         ->toContain('Capell Ltd')
         ->toContain('mailto:hello@example.test')

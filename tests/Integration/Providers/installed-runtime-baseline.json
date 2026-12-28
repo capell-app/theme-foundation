@@ -5,11 +5,11 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "0eb352c9ed90cab89d6304faef4f0d9643e3ec0c",
+                "commit": "106e1eacb1b9443e7f409b7aafdc2a7fba597f75",
                 "providers": {
                     "Providers/ConsoleServiceProvider.php": "7b6ab3803e67e2c3d80ae23856b783f462b4cf410bcb5db844cc06ae7e90d59c",
                     "Providers/FoundationSharedFragmentServiceProvider.php": "7063bc32126695fda1ca9029c70d8f4ba193e09371534b45f84b739cb00e9e81",
-                    "Providers/FoundationThemeServiceProvider.php": "404b9df1889858d4b7992fa9bb2913f06b5810fcd330585c78323352e6e19947",
+                    "Providers/FoundationThemeServiceProvider.php": "d055e2ac030170f73b99b3f2e6f7ed041d6932f4eed23d2507f3696886d2db78",
                     "Providers/FoundationThemeSiteSpecServiceProvider.php": "153ffe018acec8144fe6f662ff0cd9fa666f07954bd9b773eefb6fb58c8c1c00",
                     "Support/Providers/AbstractThemeServiceProvider.php": "28d166b2c28a2db2c161965df34ff1370a944bc314fffa583de2368d208b1dd9"
                 },
@@ -149,6 +149,16 @@
                     "capell::widget.asset.media": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
                     "capell::widget.asset.testimonials": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
                     "capell::widget.asset.widgets": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
+                    "capell::widget.modern.alternating-content": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.card-grid": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.faq-section": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.feature-list": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.image-gallery": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.pricing-table": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.process-steps": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.stats-section": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.team-members": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.testimonials": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
                     "capell::widget.page.breadcrumbs": "Capell\\FoundationTheme\\View\\Components\\Widget\\Page\\Breadcrumbs",
                     "capell::widget.page.children": "Capell\\FoundationTheme\\View\\Components\\Widget\\Page\\Children",
                     "capell::widget.page.content": "Capell\\FoundationTheme\\View\\Components\\Widget\\Page\\Content",
@@ -267,6 +277,12 @@
                             "<package>/src/Providers/FoundationThemeServiceProvider.php",
                             "Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Capell\\Frontend\\Events\\FrontendRenderPreparing $event):void bound=Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider source=6c022998954e050d3362822e3f3d92a4",
                             []
+                        ]
+                    ],
+                    "Illuminate\\Foundation\\Events\\LocaleUpdated": [
+                        [
+                            "Capell\\FoundationTheme\\Listeners\\TranslateThemeDescriptions",
+                            "handle"
                         ]
                     ],
                     "Spatie\\LaravelSettings\\Events\\SettingsSaved": [
@@ -512,6 +528,14 @@
                     ],
                     [
                         "content-widget",
+                        "renderable:layout-widget:capell.widget.foundation.opening-hours",
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "content-widget",
                         "renderable:layout-widget:capell.widget.foundation.cta",
                         "Capell\\Core\\Data\\RenderableDefinitionData",
                         "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
@@ -622,6 +646,11 @@
                         ],
                         [
                             "content-widget",
+                            "renderable:layout-widget:capell.widget.foundation.opening-hours",
+                            "Capell\\Core\\Data\\RenderableDefinitionData"
+                        ],
+                        [
+                            "content-widget",
                             "renderable:layout-widget:capell.widget.foundation.cta",
                             "Capell\\Core\\Data\\RenderableDefinitionData"
                         ],
@@ -678,6 +707,18 @@
                                     }
                                 ]
                             ]
+                        }
+                    },
+                    "Capell\\Core\\Support\\Assets\\FinishedStylesheetRegistry": {
+                        "items": {
+                            "resources/css/capell/frontend.css": {
+                                "file": "<package>/publishes/styles/frontend.css",
+                                "priority": 10
+                            },
+                            "resources/css/filament/admin/theme.css": {
+                                "file": "<package>/publishes/styles/admin-theme.css",
+                                "priority": 10
+                            }
                         }
                     },
                     "Capell\\Core\\Support\\CapellCoreManager": {
@@ -876,6 +917,19 @@
                                         "viewDataResolver": null
                                     }
                                 ],
+                                "capell.widget.foundation.opening-hours": [
+                                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                                    {
+                                        "adminPreview": null,
+                                        "assetComponent": null,
+                                        "blade": "capell-theme-foundation::widget.foundation-section",
+                                        "contribution": null,
+                                        "key": "capell.widget.foundation.opening-hours",
+                                        "livewire": null,
+                                        "type": "layout-widget",
+                                        "viewDataResolver": null
+                                    }
+                                ],
                                 "capell.widget.foundation.pagination": [
                                     "Capell\\Core\\Data\\RenderableDefinitionData",
                                     {
@@ -958,7 +1012,7 @@
                                         "Documentation",
                                         "General publishing"
                                     ],
-                                    "description": "Clean starter theme for structured Capell sites, content previews, and shared child-theme defaults.",
+                                    "description": "For clubs, libraries and local groups, with opening hours, dates and notices up front.",
                                     "extends": null,
                                     "frontend": {
                                         "sectionVariants": {
@@ -968,6 +1022,7 @@
                                             ],
                                             "content-listing": [
                                                 "default",
+                                                "dated",
                                                 "grid",
                                                 "rows",
                                                 "masonry-safe"
@@ -982,9 +1037,16 @@
                                                 "default",
                                                 "categorised"
                                             ],
+                                            "features": [
+                                                "default",
+                                                "strip",
+                                                "people",
+                                                "questions"
+                                            ],
                                             "form": ["default", "encouraging"],
                                             "hero": [
                                                 "default",
+                                                "page",
                                                 "split",
                                                 "stacked",
                                                 "full-bleed"
@@ -993,6 +1055,7 @@
                                                 "default",
                                                 "compact"
                                             ],
+                                            "proof": ["default", "quote"],
                                             "stats-display-band": [
                                                 "default",
                                                 "light"
@@ -1009,6 +1072,7 @@
                                         "pagination",
                                         "form",
                                         "contact-split",
+                                        "opening-hours",
                                         "cta",
                                         "footer"
                                     ],
@@ -1019,7 +1083,7 @@
                                         [
                                             "Capell\\Core\\ThemeStudio\\Data\\ThemePresetData",
                                             {
-                                                "description": "Warm neutral greys, Schibsted Grotesk headings over Inter and generous spacing.",
+                                                "description": "Deep aubergine and peach on white, Schibsted Grotesk headings over Source Sans 3 and generous spacing.",
                                                 "key": "default",
                                                 "layout": null,
                                                 "name": "Foundation",
@@ -1027,21 +1091,21 @@
                                                 "sectionVariants": [],
                                                 "typePairing": null,
                                                 "values": {
-                                                    "accentColor": "#44403c",
-                                                    "bodyFont": "inter",
+                                                    "accentColor": "#4a2157",
+                                                    "bodyFont": "source-sans",
                                                     "cardDensity": "comfortable",
                                                     "cardStyle": "hairline",
-                                                    "foregroundColor": "#1c1917",
-                                                    "headingFont": "inter",
+                                                    "foregroundColor": "#241a2b",
+                                                    "headingFont": "schibsted-grotesk",
                                                     "headingScale": "balanced",
                                                     "layoutPresentation": "structured",
                                                     "mediaTreatment": "natural",
                                                     "motionIntensity": "subtle",
-                                                    "neutralColor": "#78716c",
-                                                    "primaryColor": "#1c1917",
+                                                    "neutralColor": "#54495d",
+                                                    "primaryColor": "#241a2b",
                                                     "radius": "md",
                                                     "spacing": "balanced",
-                                                    "surfaceColor": "#fafaf9"
+                                                    "surfaceColor": "#ffffff"
                                                 },
                                                 "version": 1
                                             }
@@ -1484,13 +1548,9 @@
                         "copy": {
                             "capell.widget.foundation.contact-split": {
                                 "description": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.contact-split"
-                                        ],
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1501,14 +1561,20 @@
                                     "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
                                     []
                                 ],
+                                "icon": "heroicon-o-envelope",
                                 "name": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.contact-split"
-                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1517,13 +1583,9 @@
                             },
                             "capell.widget.foundation.content-listing": {
                                 "description": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.content-listing"
-                                        ],
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1534,14 +1596,20 @@
                                     "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
                                     []
                                 ],
+                                "icon": "heroicon-o-list-bullet",
                                 "name": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.content-listing"
-                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1550,13 +1618,9 @@
                             },
                             "capell.widget.foundation.cta": {
                                 "description": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.cta"
-                                        ],
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1567,14 +1631,20 @@
                                     "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
                                     []
                                 ],
+                                "icon": "heroicon-o-cursor-arrow-rays",
                                 "name": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.cta"
-                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1583,13 +1653,9 @@
                             },
                             "capell.widget.foundation.features": {
                                 "description": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.features"
-                                        ],
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1600,14 +1666,20 @@
                                     "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
                                     []
                                 ],
+                                "icon": "heroicon-o-star",
                                 "name": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.features"
-                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1616,13 +1688,9 @@
                             },
                             "capell.widget.foundation.footer": {
                                 "description": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.footer"
-                                        ],
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1633,14 +1701,20 @@
                                     "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
                                     []
                                 ],
+                                "icon": "heroicon-o-bars-3-bottom-left",
                                 "name": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.footer"
-                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1649,13 +1723,9 @@
                             },
                             "capell.widget.foundation.form": {
                                 "description": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.form"
-                                        ],
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1666,14 +1736,20 @@
                                     "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
                                     []
                                 ],
+                                "icon": "heroicon-o-clipboard-document-list",
                                 "name": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.form"
-                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1682,13 +1758,9 @@
                             },
                             "capell.widget.foundation.hero": {
                                 "description": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.hero"
-                                        ],
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1699,14 +1771,20 @@
                                     "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
                                     []
                                 ],
+                                "icon": "heroicon-o-photo",
                                 "name": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.hero"
-                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1715,13 +1793,9 @@
                             },
                             "capell.widget.foundation.navigation": {
                                 "description": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.navigation"
-                                        ],
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1732,14 +1806,55 @@
                                     "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
                                     []
                                 ],
+                                "icon": "heroicon-o-bars-3",
                                 "name": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.navigation"
-                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            },
+                            "capell.widget.foundation.opening-hours": {
+                                "description": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": [
+                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
+                                    []
+                                ],
+                                "icon": "heroicon-o-clock",
+                                "name": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1748,13 +1863,9 @@
                             },
                             "capell.widget.foundation.pagination": {
                                 "description": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.pagination"
-                                        ],
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1765,14 +1876,20 @@
                                     "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
                                     []
                                 ],
+                                "icon": "heroicon-o-chevron-double-right",
                                 "name": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.pagination"
-                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1781,13 +1898,9 @@
                             },
                             "capell.widget.foundation.proof": {
                                 "description": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.proof"
-                                        ],
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1798,14 +1911,20 @@
                                     "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
                                     []
                                 ],
+                                "icon": "heroicon-o-check-badge",
                                 "name": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.proof"
-                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1814,13 +1933,9 @@
                             },
                             "capell.widget.foundation.search": {
                                 "description": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=0dfdc972119f0f051e228d8b651a5d36",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.search"
-                                        ],
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1831,14 +1946,20 @@
                                     "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(string $stored):bool source=edb5b85df7a145784843370dffd5a27d",
                                     []
                                 ],
+                                "icon": "heroicon-o-magnifying-glass",
                                 "name": [
-                                    "<package>/src/Providers/FoundationThemeServiceProvider.php",
-                                    "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider():string source=207a4ced355d295619e76268e2bf6264",
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
                                     {
-                                        "component": [
-                                            "Capell\\FoundationTheme\\Enums\\FoundationSectionWidgetComponentEnum",
-                                            "capell.widget.foundation.search"
-                                        ],
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
                                         "line": {
                                             "object": "Closure"
                                         }
@@ -1973,6 +2094,19 @@
                             "assetComponent": null,
                             "blade": "capell-theme-foundation::widget.foundation-section",
                             "contribution": null,
+                            "key": "capell.widget.foundation.opening-hours",
+                            "livewire": null,
+                            "type": "layout-widget",
+                            "viewDataResolver": null
+                        }
+                    ],
+                    [
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        {
+                            "adminPreview": null,
+                            "assetComponent": null,
+                            "blade": "capell-theme-foundation::widget.foundation-section",
+                            "contribution": null,
                             "key": "capell.widget.foundation.cta",
                             "livewire": null,
                             "type": "layout-widget",
@@ -2011,6 +2145,12 @@
                     ]
                 ],
                 "tagged-consumers": {
+                    "capell.admin.first-run-tasks": [
+                        "Capell\\FoundationTheme\\Support\\Dashboard\\StarterHomepageFirstRunTasks"
+                    ],
+                    "capell.admin.theme-editor-extension": [
+                        "Capell\\FoundationTheme\\Filament\\Themes\\SettingsThatWinNotice"
+                    ],
                     "capell.frontend.resource-contributor": [
                         "Capell\\FoundationTheme\\Support\\Assets\\ThemeFrontendScriptContributor",
                         "Capell\\FoundationTheme\\Support\\Assets\\FoundationThemeAssetContributor"
@@ -2023,6 +2163,9 @@
                     ],
                     "capell.layout_builder.public_layout_widget_payload_contributor": [
                         "Capell\\FoundationTheme\\Support\\Fragments\\FoundationSectionPublicLayoutWidgetPayloadContributor"
+                    ],
+                    "capell.layout_builder.theme_preview_css_contributor": [
+                        "Capell\\FoundationTheme\\Support\\Editor\\FoundationThemePreviewCss"
                     ],
                     "capell.layout_container_schema.extenders": [
                         "Capell\\FoundationTheme\\Filament\\Extenders\\FoundationLayoutContainerSchemaExtender"
@@ -2037,10 +2180,17 @@
                         "Capell\\FoundationTheme\\Support\\Upgrade\\MoveHeroEyebrowToKickerUpgradeStep"
                     ],
                     "capell.widget_schema.extenders": [
-                        "Capell\\FoundationTheme\\Filament\\Extenders\\SectionVariantSchemaExtender"
+                        "Capell\\FoundationTheme\\Filament\\Extenders\\SectionVariantSchemaExtender",
+                        "Capell\\FoundationTheme\\Filament\\Extenders\\FoundationWidgetContentExtender"
                     ]
                 },
                 "tags": {
+                    "capell.admin.first-run-tasks": [
+                        "Capell\\FoundationTheme\\Support\\Dashboard\\StarterHomepageFirstRunTasks"
+                    ],
+                    "capell.admin.theme-editor-extension": [
+                        "Capell\\FoundationTheme\\Filament\\Themes\\SettingsThatWinNotice"
+                    ],
                     "capell.frontend.resource-contributor": [
                         "Capell\\FoundationTheme\\Support\\Assets\\ThemeFrontendScriptContributor",
                         "Capell\\FoundationTheme\\Support\\Assets\\FoundationThemeAssetContributor"
@@ -2053,6 +2203,9 @@
                     ],
                     "capell.layout_builder.public_layout_widget_payload_contributor": [
                         "Capell\\FoundationTheme\\Support\\Fragments\\FoundationSectionPublicLayoutWidgetPayloadContributor"
+                    ],
+                    "capell.layout_builder.theme_preview_css_contributor": [
+                        "Capell\\FoundationTheme\\Support\\Editor\\FoundationThemePreviewCss"
                     ],
                     "capell.layout_container_schema.extenders": [
                         "Capell\\FoundationTheme\\Filament\\Extenders\\FoundationLayoutContainerSchemaExtender"
@@ -2067,7 +2220,8 @@
                         "Capell\\FoundationTheme\\Support\\Upgrade\\MoveHeroEyebrowToKickerUpgradeStep"
                     ],
                     "capell.widget_schema.extenders": [
-                        "Capell\\FoundationTheme\\Filament\\Extenders\\SectionVariantSchemaExtender"
+                        "Capell\\FoundationTheme\\Filament\\Extenders\\SectionVariantSchemaExtender",
+                        "Capell\\FoundationTheme\\Filament\\Extenders\\FoundationWidgetContentExtender"
                     ]
                 },
                 "vendor-assets": [
@@ -2247,6 +2401,16 @@
                     "capell::widget.asset.media": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
                     "capell::widget.asset.testimonials": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
                     "capell::widget.asset.widgets": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
+                    "capell::widget.modern.alternating-content": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.card-grid": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.faq-section": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.feature-list": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.image-gallery": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.pricing-table": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.process-steps": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.stats-section": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.team-members": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
+                    "capell::widget.modern.testimonials": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
                     "capell::widget.page.breadcrumbs": "Capell\\FoundationTheme\\View\\Components\\Widget\\Page\\Breadcrumbs",
                     "capell::widget.page.children": "Capell\\FoundationTheme\\View\\Components\\Widget\\Page\\Children",
                     "capell::widget.page.content": "Capell\\FoundationTheme\\View\\Components\\Widget\\Page\\Content",
@@ -2565,6 +2729,14 @@
                     ],
                     [
                         "content-widget",
+                        "renderable:layout-widget:capell.widget.foundation.opening-hours",
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "content-widget",
                         "renderable:layout-widget:capell.widget.foundation.cta",
                         "Capell\\Core\\Data\\RenderableDefinitionData",
                         "Capell\\Core\\Support\\Renderables\\RenderableRegistry",
@@ -2625,6 +2797,11 @@
                         [
                             "content-widget",
                             "renderable:layout-widget:capell.widget.foundation.contact-split",
+                            "Capell\\Core\\Data\\RenderableDefinitionData"
+                        ],
+                        [
+                            "content-widget",
+                            "renderable:layout-widget:capell.widget.foundation.opening-hours",
                             "Capell\\Core\\Data\\RenderableDefinitionData"
                         ],
                         [
@@ -2742,6 +2919,19 @@
                                         "blade": "capell-theme-foundation::widget.foundation-section",
                                         "contribution": null,
                                         "key": "capell.widget.foundation.navigation",
+                                        "livewire": null,
+                                        "type": "layout-widget",
+                                        "viewDataResolver": null
+                                    }
+                                ],
+                                "capell.widget.foundation.opening-hours": [
+                                    "Capell\\Core\\Data\\RenderableDefinitionData",
+                                    {
+                                        "adminPreview": null,
+                                        "assetComponent": null,
+                                        "blade": "capell-theme-foundation::widget.foundation-section",
+                                        "contribution": null,
+                                        "key": "capell.widget.foundation.opening-hours",
                                         "livewire": null,
                                         "type": "layout-widget",
                                         "viewDataResolver": null
@@ -3023,6 +3213,19 @@
                             "assetComponent": null,
                             "blade": "capell-theme-foundation::widget.foundation-section",
                             "contribution": null,
+                            "key": "capell.widget.foundation.opening-hours",
+                            "livewire": null,
+                            "type": "layout-widget",
+                            "viewDataResolver": null
+                        }
+                    ],
+                    [
+                        "Capell\\Core\\Data\\RenderableDefinitionData",
+                        {
+                            "adminPreview": null,
+                            "assetComponent": null,
+                            "blade": "capell-theme-foundation::widget.foundation-section",
+                            "contribution": null,
                             "key": "capell.widget.foundation.cta",
                             "livewire": null,
                             "type": "layout-widget",
@@ -3061,6 +3264,12 @@
                     ]
                 ],
                 "tagged-consumers": {
+                    "capell.admin.first-run-tasks": [
+                        "Capell\\FoundationTheme\\Support\\Dashboard\\StarterHomepageFirstRunTasks"
+                    ],
+                    "capell.admin.theme-editor-extension": [
+                        "Capell\\FoundationTheme\\Filament\\Themes\\SettingsThatWinNotice"
+                    ],
                     "capell.frontend.resource-contributor": [
                         "Capell\\FoundationTheme\\Support\\Assets\\ThemeFrontendScriptContributor"
                     ],
@@ -3081,6 +3290,12 @@
                     ]
                 },
                 "tags": {
+                    "capell.admin.first-run-tasks": [
+                        "Capell\\FoundationTheme\\Support\\Dashboard\\StarterHomepageFirstRunTasks"
+                    ],
+                    "capell.admin.theme-editor-extension": [
+                        "Capell\\FoundationTheme\\Filament\\Themes\\SettingsThatWinNotice"
+                    ],
                     "capell.frontend.resource-contributor": [
                         "Capell\\FoundationTheme\\Support\\Assets\\ThemeFrontendScriptContributor"
                     ],

@@ -19,7 +19,7 @@
     >
         @if (is_string($title = $widget->translation?->title) && $title !== '')
             <h2
-                class="font-heading text-3xl font-semibold tracking-tight text-gray-950 dark:text-white"
+                class="font-heading text-3xl font-semibold tracking-tight text-[var(--widget-ink)]"
             >
                 {{ $title }}
             </h2>
@@ -27,7 +27,7 @@
 
         @if (is_string($content = $widget->translation?->content) && $content !== '')
             <x-capell::content
-                class="max-w-3xl text-lg text-gray-700 dark:text-gray-200"
+                class="max-w-3xl text-lg text-[var(--widget-ink-soft)]"
                 :$content
             />
         @endif
@@ -41,7 +41,7 @@
 
         @if (is_string($callToActionLabel) && $callToActionLabel !== '' && $callToActionUrl !== null)
             <a
-                class="inline-flex rounded-md bg-gray-950 px-5 py-3 font-medium text-white outline-offset-4 transition hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-gray-950 motion-reduce:transition-none dark:bg-white dark:text-gray-950"
+                class="capell-widget-hero__action inline-flex rounded-md bg-[var(--widget-ink)] px-5 py-3 font-medium outline-offset-4 transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--widget-ink)] motion-reduce:transition-none"
                 href="{{ $callToActionUrl }}"
             >
                 {{ $callToActionLabel }}

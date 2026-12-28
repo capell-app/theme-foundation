@@ -36,7 +36,8 @@ final class FooterSocialLinksTest extends AbstractTestCase
                 ],
             ],
         )
-            ->assertElementExists('a[href="https://facebook.com"]');
+            // Catches: a link with neither icon nor words, which shows as an empty box.
+            ->assertContainsElement('a[href="https://facebook.com"]', ['text' => 'Facebook']);
     }
 
     protected function getPackageServiceName(): string

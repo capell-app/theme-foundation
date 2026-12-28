@@ -45,7 +45,7 @@ final class BuildWidgetAssetRenderDataAction
             actions: $this->metaArray($asset, 'actions'),
             accent: $this->metaString($asset, 'accent'),
             caption: $placementTitle ?? $this->metaString($asset, 'caption') ?? $title,
-            content: $placementContent ?? $this->stringValue($translation, 'content'),
+            content: $placementContent ?? $this->stringValue(ResolveListedTextAction::run($asset, $translation), 'content'),
             contentStructure: $placementContent !== null ? ContentStructure::Html : ($contentStructure instanceof ContentStructure ? $contentStructure : null),
             cropPreset: $this->metaString($asset, 'crop_preset'),
             headingSize: $this->metaString($asset, 'heading_size') ?? 'h3',

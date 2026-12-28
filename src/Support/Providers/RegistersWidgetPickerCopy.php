@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Lang;
 trait RegistersWidgetPickerCopy
 {
     /**
-     * Gives a theme's widgets plain names and descriptions on the Add widget picker cards.
+     * Gives a theme's widgets an icon, a plain name, one line and search words in the Add widget window.
      *
      * Only the keys are stored. The lines are translated when a card is built, so a long-lived worker
      * follows the request's locale. A stored name is replaced only when the theme's demo content wrote
@@ -19,14 +19,16 @@ trait RegistersWidgetPickerCopy
      *
      * @param  array<string, string>  $componentByCopyKey  `widget_picker.<key>` in the namespace => component key
      * @param  Closure(string, string): mixed  $translate  Reads `widget_picker.<key>.<field>`; the theme passes it so the key stays visible to the language key audit
+     * @param  array<string, string>  $icons  `widget_picker.<key>` in the namespace => icon; last, so a theme and a Foundation of different releases still fit
      */
-    protected function registerWidgetPickerCopy(string $translationNamespace, string $generatedNamePrefix, array $componentByCopyKey, Closure $translate): void
+    protected function registerWidgetPickerCopy(string $translationNamespace, string $generatedNamePrefix, array $componentByCopyKey, Closure $translate, array $icons = []): void
     {
-        $this->callAfterResolving(WidgetPickerCopyRegistry::class, static function (WidgetPickerCopyRegistry $registry) use ($translationNamespace, $generatedNamePrefix, $componentByCopyKey, $translate): void {
+        $this->callAfterResolving(WidgetPickerCopyRegistry::class, static function (WidgetPickerCopyRegistry $registry) use ($translationNamespace, $generatedNamePrefix, $componentByCopyKey, $icons, $translate): void {
             $line = static function (string $key, string $field) use ($translate): string {
                 $value = $translate($key, $field);
 
-                return is_string($value) ? $value : '';
+                // A theme from before widgets had search words gives the key back, which every search would find.
+                return is_string($value) && ! str_ends_with($value, '.' . $key . '.' . $field) ? $value : '';
             };
             $pattern = '/^' . preg_quote($generatedNamePrefix, '/') . ' [A-Za-z -]+ \([^()]+\)$/';
 
@@ -40,6 +42,8 @@ trait RegistersWidgetPickerCopy
                     static fn (): string => $line($key, 'name'),
                     static fn (): string => $line($key, 'description'),
                     static fn (string $stored): bool => preg_match($pattern, $stored) === 1,
+                    $icons[$key] ?? null,
+                    static fn (): string => $line($key, 'words'),
                 );
             }
         });

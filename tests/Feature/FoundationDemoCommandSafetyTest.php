@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Capell\Core\Actions\FindPageUrlsMissingSiteDomainsAction;
 use Capell\Core\Models\Language;
-use Capell\Core\Models\Page;
 use Capell\Core\Models\PageUrl;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\SiteDomain;
@@ -98,19 +97,20 @@ it('never publishes an existing site that has no active domain by inventing doma
         ->and(SiteDomain::query()->where('status', true)->exists())->toBeFalse();
 });
 
-it('adds no sample pages when the installer runs it on a first install', function (): void {
+it('adds the sample pages when somebody installs Capell with a demo', function (): void {
+    // The installer runs this only for an install with --demo, and gives it what the manifest asks for.
     Artisan::registerCommand(resolve(DemoCommand::class));
-    Site::factory()->create(['name' => 'My own site']);
-    $pageCount = Page::query()->count();
-
-    expect(Artisan::call('capell:theme-foundation-demo', ['--sites' => ['My own site'], '--url' => 'https://own.test', '--initial-installation' => true]))->toBe(0)
-        ->and(Artisan::output())->toContain('not added to a new site')
-        ->and(Page::query()->count())->toBe($pageCount)
-        ->and(PageUrl::query()->where('url', 'like', '/theme-default%')->exists())->toBeFalse();
-});
-
-it('is told about a first install by the installer', function (): void {
+    Site::factory()->create(['name' => 'My demo site']);
     $manifest = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/capell.json'), true);
+    $fromTheInstaller = ['url' => 'https://demo.test', 'languages' => ['en'], 'sites' => ['My demo site'], 'initial-installation' => true];
+    $arguments = [];
 
-    expect(data_get($manifest, 'commands.demoParams'))->toContain('initial-installation');
+    foreach ((array) data_get($manifest, 'commands.demoParams') as $name) {
+        assert(is_string($name));
+        $value = $fromTheInstaller[$name];
+        $arguments['--' . $name] = is_array($value) ? implode(',', $value) : $value;
+    }
+
+    expect(Artisan::call('capell:theme-foundation-demo', $arguments))->toBe(0)
+        ->and(PageUrl::query()->where('url', '/theme-default')->exists())->toBeTrue();
 });
