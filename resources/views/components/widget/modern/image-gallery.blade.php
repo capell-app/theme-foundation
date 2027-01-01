@@ -151,17 +151,12 @@
                     <figure class="ap-gallery-item {{ $responsiveItem }}">
                         <x-capell::media
                             :media="$widget->image"
-                            :alt="$widget->image->name"
                             class="h-full w-full object-cover"
                             height="240"
                             loading="lazy"
                             sizes="(min-width: 768px) 33vw, 88vw"
                             width="320"
                         />
-                        <figcaption class="ap-gallery-caption">
-                            <span>{{ $widget->image->name }}</span>
-                            @svg('heroicon-o-arrows-pointing-out', 'h-4 w-4 text-[var(--foundation-muted-fg)]')
-                        </figcaption>
                     </figure>
                 </div>
             @endif

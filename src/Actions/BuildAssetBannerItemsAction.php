@@ -66,6 +66,7 @@ final class BuildAssetBannerItemsAction
     {
         return $this->firstLoadedMedia($widgetAsset, MediaCollectionEnum::Image->value)
             ?? ($asset instanceof Model && $asset->relationLoaded('image') ? $asset->getRelation('image') : null)
+            ?? ($widget->relationLoaded('backgroundImage') ? $widget->getRelation('backgroundImage') : null)
             ?? $this->firstLoadedMedia($widget, MediaCollectionEnum::BackgroundImage->value);
     }
 

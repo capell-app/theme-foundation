@@ -79,8 +79,9 @@ final class BuildWidgetAssetRenderDataAction
     private function image(WidgetAsset $widgetAsset, mixed $asset): ?ImageSourceData
     {
         $media = $this->firstLoadedMedia($widgetAsset)
-            ?? ($asset instanceof Model ? $this->firstLoadedMedia($asset) : null)
-            ?? ($asset instanceof Model ? $this->loadedImage($asset) : null);
+            // A page or a section answers itself which picture it has: one from the library comes before an older upload.
+            ?? ($asset instanceof Model ? $this->loadedImage($asset) : null)
+            ?? ($asset instanceof Model ? $this->firstLoadedMedia($asset) : null);
 
         $source = $this->metaValue($widgetAsset, 'image_source')
             ?? ($asset instanceof Model ? $this->metaValue($asset, 'image_source') : null)

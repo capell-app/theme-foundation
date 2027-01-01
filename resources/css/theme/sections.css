@@ -1018,8 +1018,9 @@
         line-height: inherit;
     }
 
-    /* A picture that opens the text stands to its left, with the text beside it whatever its length. */
-    @media (min-width: 900px) {
+    /* A picture that opens the text stands to its left, with the text beside it whatever its length.
+       The page measures itself: a side column can leave it little room on a wide screen. */
+    @container capell-page (min-width: 60rem) {
         .foundation-page-shell:has(.fs)
             .content-component.capell-standard-page-content:has(
                 > img:first-child

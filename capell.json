@@ -109,7 +109,9 @@
             "signedRoutes": [],
             "tokenizedRoutes": [],
             "webhookRoutes": [],
-            "throttledRoutes": []
+            "throttledRoutes": [
+                "GET /_capell/foundation-dynamic-form/{reference} (capell-theme-foundation.dynamic-form-fragments.show)"
+            ]
         },
         "sensitiveData": {
             "encryptedFields": [],

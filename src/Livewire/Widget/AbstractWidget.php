@@ -26,6 +26,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Throwable;
 
@@ -36,6 +37,7 @@ abstract class AbstractWidget extends Component
 {
     private const string WIDGET_BY_KEY_CACHE_PREFIX = 'capell.layout-builder.widget-by-key.';
 
+    #[Locked]
     public string $widgetReference = '';
 
     protected string $containerKey = '';
@@ -158,7 +160,10 @@ abstract class AbstractWidget extends Component
             'widgetData' => $this->widgetData(),
         ], $data);
 
-        return resolve(Factory::class)->make($this->getComponent(), $data);
+        /** @var view-string $view */
+        $view = $this->getComponent();
+
+        return resolve(Factory::class)->make($view, $data);
     }
 
     /**
@@ -177,7 +182,6 @@ abstract class AbstractWidget extends Component
         return $asBool ? (bool) $result : $result;
     }
 
-    /** @return view-string */
     protected function getComponent(): string
     {
         return FoundationThemeViewName::resolve(

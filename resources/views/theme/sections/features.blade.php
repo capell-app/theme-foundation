@@ -24,15 +24,19 @@
                         @class(['fs-tile', 'fs-tile--words' => blank($safeFeatureImage)])
                     >
                         @if (filled($safeFeatureImage))
-                            <x-capell::image-source
-                                :image="$safeFeatureImage"
-                                alt="{{ $feature['image_alt'] ?? $feature['title'] ?? '' }}"
-                                width="800"
-                                height="600"
-                                loading="{{ $secondaryImageLoading ?? 'lazy' }}"
-                                decoding="async"
-                                sizes="(min-width: 768px) 33vw, 100vw"
-                            />
+                            <x-capell-block-library::picture-link
+                                :url="filled($feature['link_label'] ?? null) ? $safeFeatureUrl : null"
+                            >
+                                <x-capell::image-source
+                                    :image="$safeFeatureImage"
+                                    alt="{{ $feature['image_alt'] ?? $feature['title'] ?? '' }}"
+                                    width="800"
+                                    height="600"
+                                    loading="{{ $secondaryImageLoading ?? 'lazy' }}"
+                                    decoding="async"
+                                    sizes="(min-width: 768px) 33vw, 100vw"
+                                />
+                            </x-capell-block-library::picture-link>
                         @endif
                         @if (filled($feature['type'] ?? null))
                             <p class="fs-kicker">{{ $feature['type'] }}</p>

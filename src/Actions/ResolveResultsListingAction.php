@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\FoundationTheme\Actions;
 
+use Capell\Core\Contracts\Media\MediaContract;
 use Capell\Core\Contracts\Pageable;
 use Capell\Core\Enums\PageOrderEnum;
 use Capell\Core\Models\Blueprint;
@@ -268,7 +269,7 @@ final readonly class ResolveResultsListingAction implements PaginatesResultsList
             'url' => $pageUrl instanceof PageUrl && is_string($pageUrl->full_url) ? $pageUrl->full_url : null,
             // The site's usual kind of page needs no label, and its name ("Default") is only for editors.
             'type' => $blueprint instanceof Blueprint && ! $blueprint->default && is_string($blueprint->name) ? $blueprint->name : null,
-            'image' => is_string(data_get($image, 'original_url')) ? data_get($image, 'original_url') : null,
+            'image' => $image instanceof MediaContract && $image->getFullUrl() !== '' ? $image->getFullUrl() : null,
             'publishedDate' => $publishedAt instanceof DateTimeInterface ? $publishedAt->format('Y-m-d') : null,
         ];
     }

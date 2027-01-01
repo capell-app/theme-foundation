@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Contracts\Media\MediaContract;
 use Capell\Core\Data\ImageSourceData;
 use Capell\Core\Database\Factories\MediaFactory;
 use Capell\Core\Enums\ContentStructure;
@@ -191,4 +192,39 @@ it('preserves loaded page blocks and the per-page content structure override wit
         ->and($data->blocks)->toBe($blocks)
         ->and(DB::getQueryLog())->toBe([]);
     DB::disableQueryLog();
+});
+
+/** A picture from the library of a package that brings its own media model. */
+function pictureFromAnotherLibrary(): MediaContract
+{
+    $picture = Mockery::mock(MediaContract::class);
+    $picture->shouldReceive('getCustomProperty')->with('alt')->andReturn('The lighthouse at dusk');
+    $picture->shouldReceive('getWidth')->andReturn(1600);
+    $picture->shouldReceive('getHeight')->andReturn(900);
+
+    return $picture;
+}
+
+it('shows a page picture chosen from the library in the page body, with its own text', function (): void {
+    $picture = pictureFromAnotherLibrary();
+    $page = new Page;
+    $page->setRelation('translation', new Translation(['title' => 'Plan your visit']));
+    $page->setRelation('image', $picture);
+
+    $renderData = BuildPageContentRenderDataAction::run($page, ['content'], true);
+
+    expect($renderData->image)->toBe($picture)
+        ->and($renderData->imageAlt)->toBe('The lighthouse at dusk');
+});
+
+it('shows the picture a page has chosen from the library on its card, not an older upload', function (): void {
+    $picture = pictureFromAnotherLibrary();
+    $page = new Page;
+    $page->setRelation('media', new Collection([MediaFactory::new()->make(['collection_name' => MediaCollectionEnum::Image->value])]));
+    $page->setRelation('image', $picture);
+
+    $widgetAsset = new WidgetAsset(['asset_type' => Page::class]);
+    $widgetAsset->setRelation('asset', $page);
+
+    expect(data_get(BuildWidgetAssetRenderDataAction::run($widgetAsset), 'image.media'))->toBe($picture);
 });

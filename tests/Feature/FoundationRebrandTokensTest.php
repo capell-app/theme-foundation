@@ -112,10 +112,14 @@ it('leaves the links of another theme to that theme, and darkens those of Founda
 });
 
 it('gives links on a panel and in a section the colour that reads well', function (): void {
-    foreach (['theme.css' => 1, 'sections.css' => 3] as $file => $times) {
-        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/css/theme/' . $file);
-        expect(preg_match_all('/^\s+(?:--color-link|color): var\(--foundation-link, var\(--foundation-accent\)\);/m', $css))->toBe($times);
-    }
+    $rules = collect(['theme.css', 'sections.css'])
+        ->flatMap(static fn (string $file): array => CssDeclarations::fromFile(dirname(__DIR__, 2) . '/resources/css/theme/' . $file));
+    $colour = static fn (string $selector, string $property): mixed => $rules
+        ->last(static fn (array $rule): bool => $rule['selector'] === $selector && $rule['property'] === $property)['value'] ?? null;
+
+    expect($colour('.capell-widget-panel', '--color-link'))->toStartWith('var(--foundation-link')
+        ->and($colour('.fs .fs-more', 'color'))->toStartWith('var(--foundation-link')
+        ->and($colour('.fs .fs-trail a', 'color'))->toStartWith('var(--foundation-link');
 });
 
 it('rebrands buttons, links and focus in both schemes from one accent colour', function (): void {
@@ -283,12 +287,14 @@ it('moves untouched teal defaults to the neutral palette and keeps chosen colour
     expect($query()->where('name', 'display_font')->value('payload'))->toBe('null');
 });
 
-it('reads a footer colour stored at the old teal default as the neutral default and keeps a chosen one', function (): void {
+it('follows the colour set of the site where a footer colour is stored at an old default, and keeps a chosen one', function (): void {
     preparePublicChrome(themeMeta: ['footer_background_color' => '#edf2ee', 'footer_dark_background_color' => '#0b1716', 'footer_color' => '#123456']);
     $footer = renderPublicChromeView('footer.index');
 
-    expect($footer)->toContain('--bg-color-footer: rgb(245, 245, 244);')
-        ->toContain('--bg-color-footer: rgb(28, 26, 25);')
+    $tokens = ResolveFoundationThemeTokensAction::run();
+
+    expect($footer)->toContain("--bg-color-footer: {$tokens->mutedBackground};")
+        ->toContain("--bg-color-footer: {$tokens->darkSurfaceBackground};")
         ->toContain('--color-footer: rgb(18, 52, 86);')
         ->not->toContain('rgb(237, 242, 238)');
 });

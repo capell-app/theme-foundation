@@ -5,11 +5,11 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "106e1eacb1b9443e7f409b7aafdc2a7fba597f75",
+                "commit": "13a962f7a6c0e0be266f4b603c93f171c05a8bf1",
                 "providers": {
                     "Providers/ConsoleServiceProvider.php": "7b6ab3803e67e2c3d80ae23856b783f462b4cf410bcb5db844cc06ae7e90d59c",
-                    "Providers/FoundationSharedFragmentServiceProvider.php": "7063bc32126695fda1ca9029c70d8f4ba193e09371534b45f84b739cb00e9e81",
-                    "Providers/FoundationThemeServiceProvider.php": "d055e2ac030170f73b99b3f2e6f7ed041d6932f4eed23d2507f3696886d2db78",
+                    "Providers/FoundationSharedFragmentServiceProvider.php": "db4ce38e0faecc3fc0b3d5ea697a0e3205c06183f108bd9c6b70cf3a2fa3af7a",
+                    "Providers/FoundationThemeServiceProvider.php": "42ce1c77443a3425ee8134829ad7b4f6c681f20a36ce6344a288da3f50070918",
                     "Providers/FoundationThemeSiteSpecServiceProvider.php": "153ffe018acec8144fe6f662ff0cd9fa666f07954bd9b773eefb6fb58c8c1c00",
                     "Support/Providers/AbstractThemeServiceProvider.php": "28d166b2c28a2db2c161965df34ff1370a944bc314fffa583de2368d208b1dd9"
                 },
@@ -147,6 +147,7 @@
                     "capell::widget.asset.carousel": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Carousel",
                     "capell::widget.asset.features": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
                     "capell::widget.asset.media": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
+                    "capell::widget.asset.pages": "Capell\\FoundationTheme\\View\\Components\\Widget\\Page\\Pages",
                     "capell::widget.asset.testimonials": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
                     "capell::widget.asset.widgets": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
                     "capell::widget.modern.alternating-content": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
@@ -360,6 +361,13 @@
                                 "class": "Capell\\FoundationTheme\\Support\\View\\FoundationThemePublicUrlViewComposer",
                                 "method": "compose"
                             }
+                        ]
+                    ],
+                    "composing: capell::visitor-page": [
+                        [
+                            "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                            "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Illuminate\\View\\View $view):void source=05803a61a0b8fe73621a3502bb346fff",
+                            []
                         ]
                     ],
                     "composing: capell::widget.modern.cta-section": [
@@ -1015,6 +1023,9 @@
                                     "description": "For clubs, libraries and local groups, with opening hours, dates and notices up front.",
                                     "extends": null,
                                     "frontend": {
+                                        "colourUses": {
+                                            "primaryColor": "capell-theme-foundation::theme.primary_colour_use"
+                                        },
                                         "sectionVariants": {
                                             "changelog-stream": [
                                                 "default",
@@ -1571,6 +1582,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1606,6 +1618,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1641,6 +1654,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1676,6 +1690,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1711,6 +1726,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1746,6 +1762,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1781,6 +1798,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1816,6 +1834,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1851,6 +1870,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1886,6 +1906,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1921,6 +1942,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1956,6 +1978,7 @@
                                         }
                                     }
                                 ],
+                                "source": "written",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1966,6 +1989,20 @@
                                     }
                                 ]
                             }
+                        },
+                        "drawn": {
+                            "capell.widget.foundation.contact-split": [],
+                            "capell.widget.foundation.content-listing": [],
+                            "capell.widget.foundation.cta": [],
+                            "capell.widget.foundation.features": [],
+                            "capell.widget.foundation.footer": [],
+                            "capell.widget.foundation.form": [],
+                            "capell.widget.foundation.hero": ["picture"],
+                            "capell.widget.foundation.navigation": [],
+                            "capell.widget.foundation.opening-hours": [],
+                            "capell.widget.foundation.pagination": [],
+                            "capell.widget.foundation.proof": [],
+                            "capell.widget.foundation.search": []
                         }
                     }
                 },
@@ -2132,7 +2169,10 @@
                         "capell-theme-foundation.dynamic-form-fragments.show",
                         "_capell/foundation-dynamic-form/{reference}",
                         ["GET", "HEAD"],
-                        ["web"],
+                        [
+                            "web",
+                            "Capell\\LayoutBuilder\\Http\\Middleware\\ThrottlePublicLayoutRequests"
+                        ],
                         "Capell\\FoundationTheme\\Http\\Controllers\\FoundationDynamicFormFragmentController",
                         {
                             "as": "capell-theme-foundation.dynamic-form-fragments.show",
@@ -2399,6 +2439,7 @@
                     "capell::widget.asset.carousel": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Carousel",
                     "capell::widget.asset.features": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
                     "capell::widget.asset.media": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
+                    "capell::widget.asset.pages": "Capell\\FoundationTheme\\View\\Components\\Widget\\Page\\Pages",
                     "capell::widget.asset.testimonials": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
                     "capell::widget.asset.widgets": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset",
                     "capell::widget.modern.alternating-content": "Capell\\FoundationTheme\\View\\Components\\Widget\\Asset\\Modern",
@@ -2581,6 +2622,13 @@
                                 "class": "Capell\\FoundationTheme\\Support\\View\\FoundationThemePublicUrlViewComposer",
                                 "method": "compose"
                             }
+                        ]
+                    ],
+                    "composing: capell::visitor-page": [
+                        [
+                            "<package>/src/Providers/FoundationThemeServiceProvider.php",
+                            "static Capell\\FoundationTheme\\Providers\\FoundationThemeServiceProvider(Illuminate\\View\\View $view):void source=05803a61a0b8fe73621a3502bb346fff",
+                            []
                         ]
                     ],
                     "composing: capell::widget.modern.cta-section": [
@@ -3251,7 +3299,10 @@
                         "capell-theme-foundation.dynamic-form-fragments.show",
                         "_capell/foundation-dynamic-form/{reference}",
                         ["GET", "HEAD"],
-                        ["web"],
+                        [
+                            "web",
+                            "Capell\\LayoutBuilder\\Http\\Middleware\\ThrottlePublicLayoutRequests"
+                        ],
                         "Capell\\FoundationTheme\\Http\\Controllers\\FoundationDynamicFormFragmentController",
                         {
                             "as": "capell-theme-foundation.dynamic-form-fragments.show",

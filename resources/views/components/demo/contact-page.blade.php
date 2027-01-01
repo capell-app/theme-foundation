@@ -242,7 +242,9 @@
             {{ $site->translation->title ?? $site->name }}
         </a>
 
-        <h1 class="sr-only">{{ $page->translation->title ?? $page->name }}</h1>
+        <h1 class="sr-only">
+            {{ \Capell\Core\Support\Content\PageHeading::show(\Capell\Core\Support\Content\PageHeading::ofTitle($page->translation), $page->translation->title ?? '') }}
+        </h1>
 
         <div class="theme-demo-contact-gateway">
             <div class="theme-demo-contact-intro">

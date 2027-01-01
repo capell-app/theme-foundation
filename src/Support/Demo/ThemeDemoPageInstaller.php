@@ -68,7 +68,7 @@ final class ThemeDemoPageInstaller
         $sites = $this->resolveSites($data, $theme, $languages);
         $definitions = $contentProvider?->definitions($themeKey, $themeName, $data->baseUrl)
             ?? $this->definitions($themeKey, $themeName, $data->baseUrl);
-        $definitions = array_map(static fn (ThemeDemoPageDefinition $definition): ThemeDemoPageDefinition => RemoveUnavailableThemeDemoSectionsAction::run($definition), $definitions);
+        $definitions = array_map(RemoveUnavailableThemeDemoSectionsAction::run(...), $definitions);
 
         foreach ($sites as $site) {
             $this->installForSite($site, $languages, $definitions, $themeKey, $data);
@@ -519,7 +519,8 @@ final class ThemeDemoPageInstaller
             return;
         }
 
-        $file = dirname(__DIR__, 4) . '/theme-' . $packageKey . '/publishes/demo-media/first-screen.webp';
+        $packageDirectory = dirname(__DIR__, 4) . '/theme-' . $packageKey;
+        $file = $packageDirectory . '/publishes/demo-media/first-screen.webp';
 
         if (! is_file($file)) {
             return;
@@ -533,10 +534,27 @@ final class ThemeDemoPageInstaller
             : null;
         $showsPicture = $packageKey !== 'foundation' || ($pageImage !== null && is_file($pageImage));
 
+        $picture = $pageImage !== null && is_file($pageImage) ? $pageImage : $file;
+
         // Share metadata uses public media relations, not the demo layout's image URL strings.
-        $page->addMedia($pageImage !== null && is_file($pageImage) ? $pageImage : $file)
+        $media = $page->addMedia($picture)
             ->preservingOriginal()
             ->toMediaCollection(($showsPicture ? MediaCollectionEnum::Image : MediaCollectionEnum::SocialImage)->value, 'public');
+
+        $description = SelfHostedDemoMedia::description($packageDirectory, substr($picture, strlen($packageDirectory) + 1));
+
+        if ($description === null) {
+            return;
+        }
+
+        // The sample's words are the same in every language of the site, and so are the words for its picture.
+        foreach ($page->translations()->pluck('language_id') as $languageId) {
+            Translation::query()->updateOrCreate([
+                'language_id' => $languageId,
+                'translatable_type' => $media->getMorphClass(),
+                'translatable_id' => $media->getKey(),
+            ], ['meta' => ['alt' => $description]]);
+        }
     }
 
     /**
@@ -1811,7 +1829,7 @@ HTML;
             'aeo-analytics' => [
                 'summary' => 'AEO Analytics demo content for Visible AEO.',
                 'heroHeading' => "Your brand's answer-engine scoreboard.",
-                'heroSummary' => 'Track every time ChatGPT, Perplexity, Gemini, and Copilot mention, cite, or recommend you, and see exactly where you\'re winning and where you\'re invisible.',
+                'heroSummary' => "Track every time ChatGPT, Perplexity, Gemini, and Copilot mention, cite, or recommend you, and see exactly where you're winning and where you're invisible.",
                 'featuresHeading' => 'AEO Analytics sections',
                 'featuresSummary' => 'Portable demo content using the AEO Analytics theme profile.',
                 'features' => [
@@ -2091,7 +2109,7 @@ HTML;
             'travel-tourism' => [
                 'summary' => 'Travel & Tourism demo content for Meridian Travel.',
                 'heroHeading' => 'Go further, slower.',
-                'heroSummary' => 'We design small-group and tailor-made journeys for travellers who want more than a checklist: local guides, honest pacing, and time to actually be somewhere. Tell us where you\'re dreaming of and we\'ll build the trip around you.',
+                'heroSummary' => "We design small-group and tailor-made journeys for travellers who want more than a checklist: local guides, honest pacing, and time to actually be somewhere. Tell us where you're dreaming of and we'll build the trip around you.",
                 'featuresHeading' => 'Travel & Tourism sections',
                 'featuresSummary' => 'Portable demo content using the Travel & Tourism theme profile.',
                 'features' => [
@@ -2133,7 +2151,7 @@ HTML;
             'recruitment-jobs' => [
                 'summary' => 'Recruitment & Jobs demo content for Beacon Talent.',
                 'heroHeading' => 'Find your next role. Or your next hire.',
-                'heroSummary' => 'We\'re a specialist recruitment team working across Tech, Finance, and Healthcare. We take the time to understand the role and the person, so candidates land somewhere they fit, and employers hire people who stay.',
+                'heroSummary' => "We're a specialist recruitment team working across Tech, Finance, and Healthcare. We take the time to understand the role and the person, so candidates land somewhere they fit, and employers hire people who stay.",
                 'featuresHeading' => 'Recruitment & Jobs sections',
                 'featuresSummary' => 'Portable demo content using the Recruitment & Jobs theme profile.',
                 'features' => [

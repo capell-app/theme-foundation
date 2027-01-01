@@ -45,6 +45,10 @@ $linkIsDarker = $tokens->accentColor !== null && $tokens->lightLink() !== $token
         @endif
         --color-divider: {{ $tokens->dividerColor }};
         --foundation-page-bg: {{ $tokens->pageBackground }};
+        @if ($tokens->hasChosenPageBackground())
+        /* A page colour that somebody chose outranks the ground of the theme. */
+        --site-light-page: {{ $tokens->pageBackground }};
+        @endif
         --foundation-body-fg: {{ $tokens->bodyTextColor ?? '#44403c' }};
         --foundation-surface-bg: {{ $tokens->surfaceBackground }};
         --foundation-muted-bg: {{ $tokens->mutedBackground }};
@@ -106,6 +110,13 @@ $linkIsDarker = $tokens->accentColor !== null && $tokens->lightLink() !== $token
         --foundation-motion-ease: {{ $tokens->motionEase }};
         --foundation-motion-stagger: {{ $tokens->motionStagger }};
         --foundation-motion-distance: {{ $tokens->motionDistance }};
+        @if ($tokens->presetLook || $tokens->accentColor !== null)
+
+        /* The big opening of a page takes these when nobody chose colours for it. */
+        --site-opening-paper: var(--foundation-page-bg);
+        --site-opening-accent: var(--foundation-primary-action);
+        --site-opening-ink: var(--foundation-heading-fg);
+        @endif
     }
 
     @if ($tokens->headingFontStack !== null && $tokens->bodyFontStack !== null)
@@ -148,6 +159,10 @@ $linkIsDarker = $tokens->accentColor !== null && $tokens->lightLink() !== $token
         --color-base: {{ FoundationThemeTokensData::rgbChannels($tokens->darkBodyTextColor) ?? '214 211 209' }};
         --color-muted: {{ FoundationThemeTokensData::rgbChannels($tokens->darkMutedTextColor) ?? '168 162 158' }};
         --foundation-page-bg: {{ $tokens->darkPageBackground }};
+        @if ($tokens->hasChosenDarkPageBackground())
+        /* A dark page colour that somebody chose outranks the dark ground of the theme. */
+        --site-dark-page: {{ $tokens->darkPageBackground }};
+        @endif
         --foundation-body-fg: rgb(var(--color-base));
         --foundation-surface-bg: {{ $tokens->darkSurfaceBackground }};
         --foundation-muted-bg: {{ $tokens->darkMutedBackground }};

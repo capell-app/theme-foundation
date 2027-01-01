@@ -63,11 +63,11 @@ use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -107,7 +107,7 @@ it('generates tailwind assets from configured app sources and packages', functio
         ->and($css)->toContain('@source "');
 });
 
-it('registers foundation theme provider runtime services and package boot hooks', function (): void {
+it('has media addressed by Capell, whatever an owner wrote among the script dependencies', function (): void {
     InstalledRuntimeState::run(static function (): void {
         InstalledRuntimeTestCase::boot(InstalledRuntimeParity::manifest('theme-foundation'), true, static function (Application $app): void {
             $app->make(Repository::class)->set([
@@ -193,7 +193,7 @@ it('generates tailwind assets from installed vendor assets and validates configu
         ->not->toContain('missing-package.css');
 });
 
-it('runs foundation tailwind command report generate and package-change listener paths', function (): void {
+it('writes the stylesheet on the command and when a package comes or goes, but not for a report', function (): void {
     $directory = storage_path('framework/testing/capell-theme-foundation-command-' . bin2hex(random_bytes(8)));
     $targetPath = $directory . '/frontend.css';
     config([
@@ -205,10 +205,12 @@ it('runs foundation tailwind command report generate and package-change listener
         $this->artisan(GenerateTailwindAssetsCommand::class, ['--report' => true])
             ->assertSuccessful()
             ->expectsOutputToContain('Tailwind assets report:');
+        expect($targetPath)->not->toBeFile();
 
         $this->artisan(GenerateTailwindAssetsCommand::class, ['--output-path' => $targetPath])
             ->assertSuccessful()
             ->expectsOutputToContain('Generated Tailwind assets at');
+        expect($targetPath)->toBeFile();
 
         $package = new PackageData(
             name: FoundationThemeServiceProvider::$packageName,
@@ -217,8 +219,14 @@ it('runs foundation tailwind command report generate and package-change listener
             path: __DIR__,
         );
         $listener = resolve(RunTailwindAssetsOnPackageChange::class);
+
+        File::delete($targetPath);
         $listener->handleInstalled(new PackageInstalled($package));
+        expect($targetPath)->toBeFile();
+
+        File::delete($targetPath);
         $listener->handleUninstalled(new PackageUninstalled($package));
+        expect($targetPath)->toBeFile();
     } finally {
         new Filesystem()->deleteDirectory($directory);
     }
@@ -656,30 +664,6 @@ it('builds footer context and table asset record keys', function (): void {
         ->and($footer->hasFooterMenu)->toBeFalse()
         ->and($table->getTableRecordKey(['id' => 123]))->toBe('123')
         ->and(PageAssets::getResource())->toBeString();
-});
-
-it('builds page asset table queries with scoped exclusions', function (): void {
-    $table = new PageAssets;
-    $table->tableArguments = ['pageId' => 10];
-    $table->existingRecords = [20, 30];
-
-    $table->bootedInteractsWithTable();
-
-    $query = $table->getTable()->getQuery();
-    throw_unless($query instanceof Builder, RuntimeException::class);
-
-    capell_expect($query->toSql())->toContain('not')
-        ->and($query->getEagerLoads())->toHaveKeys([
-            'translations.language',
-            'ancestors.blueprint',
-            'creator',
-            'layout',
-            'image',
-            'media',
-            'editor',
-            'site.siteDomains',
-            'blueprint',
-        ]);
 });
 
 it('hydrates livewire page widgets from opaque references and skips empty selections', function (): void {

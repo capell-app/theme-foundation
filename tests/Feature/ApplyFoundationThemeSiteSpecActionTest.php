@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Capell\Core\Contracts\SiteSpec\SiteSpecApplier;
 use Capell\Core\Data\SiteSpec\CapellSiteSpecData;
+use Capell\Core\Models\Site;
 use Capell\FoundationTheme\Actions\SiteSpec\ApplyFoundationThemeSiteSpecAction;
 use Capell\FoundationTheme\Settings\FoundationThemeSettings;
 
@@ -36,6 +37,20 @@ it('is registered as a SiteSpec applier', function (): void {
 it('writes a readable SiteSpec primary colour into the Foundation primary action colour', function (): void {
     expect(ApplyFoundationThemeSiteSpecAction::run(foundationSiteSpec('default', '#1D4ED8')))->toBeTrue()
         ->and(resolve(FoundationThemeSettings::class)->primary_action_color)->toBe('#1d4ed8');
+});
+
+it('keeps a colour somebody chose since the last spec', function (): void {
+    $site = new Site;
+    ApplyFoundationThemeSiteSpecAction::run(foundationSiteSpec('default', '#1D4ED8'), $site);
+    ApplyFoundationThemeSiteSpecAction::run(foundationSiteSpec('default', '#1e40af'), $site);
+    expect(resolve(FoundationThemeSettings::class)->primary_action_color)->toBe('#1e40af');
+
+    $settings = resolve(FoundationThemeSettings::class);
+    $settings->primary_action_color = '#7c2d12';
+    $settings->save();
+
+    expect(ApplyFoundationThemeSiteSpecAction::run(foundationSiteSpec('default', '#1D4ED8'), $site))->toBeFalse()
+        ->and(resolve(FoundationThemeSettings::class)->primary_action_color)->toBe('#7c2d12');
 });
 
 it('keeps the current colour when white text would be unreadable, the colour is invalid or the theme is not Foundation', function (?string $primary, string $themeKey): void {

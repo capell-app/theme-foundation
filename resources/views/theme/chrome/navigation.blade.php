@@ -31,7 +31,10 @@
     class="theme-chrome-nav"
     aria-label="{{ __('capell-theme-foundation::generic.main_navigation') }}"
 >
-    <div class="theme-chrome-nav__inner">
+    <div
+        class="theme-chrome-nav__inner"
+        data-header-row
+    >
         <a
             href="/"
             class="theme-chrome-nav__brand"
@@ -74,6 +77,7 @@
                 <div
                     id="theme-chrome-navigation-panel"
                     class="theme-chrome-nav__mobile-panel"
+                    data-header-menu
                 >
                     @if ($navigationItems->isNotEmpty())
                         @foreach ($navigationItems as $item)
@@ -109,3 +113,5 @@
         @endif
     </div>
 </nav>
+
+@include('capell-theme-foundation::theme.partials.header-fit')

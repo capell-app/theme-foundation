@@ -89,6 +89,41 @@
         line-height: calc(var(--foundation-heading-line-height) + 0.08);
     }
 
+    /* The two classes a formatted page heading can use, the same in every
+       theme. A theme whose accent is not for text names another colour with
+       --heading-accent. It leans towards the colour of the heading, so it
+       stays readable by night and on the background of a hero. */
+    :is(h1, h2) .accent {
+        color: color-mix(
+            in oklab,
+            var(
+                    --heading-accent,
+                    var(--theme-accent, var(--color-primary, currentcolor))
+                )
+                65%,
+            currentcolor
+        );
+    }
+
+    :is(h1, h2) .muted {
+        color: color-mix(in oklab, currentcolor 72%, transparent);
+    }
+
+    :is(h1, h2) mark {
+        padding-inline: 0.12em;
+        border-radius: 0.12em;
+        background: color-mix(
+            in oklab,
+            var(
+                    --heading-accent,
+                    var(--theme-accent, var(--color-primary, currentcolor))
+                )
+                22%,
+            transparent
+        );
+        color: inherit;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -504,6 +539,19 @@
         max-width: 46rem;
     }
 
+    /* A page that opens with plain text starts at its first line. */
+    .content-component.capell-standard-page-content > p:first-child {
+        margin-block-start: 0;
+    }
+
+    /* The breadcrumb stands close over the text it belongs to. This is the space every new widget is given; a larger
+       or smaller one that an owner chose stays. */
+    .capell-widget-runtime:has(.capell-page-breadcrumbs)
+        + .capell-widget-runtime
+        .widget.mt-10 {
+        margin-block-start: 1rem;
+    }
+
     .widget-page-content
         > .content-component.capell-standard-page-content
         > img:first-child {
@@ -738,12 +786,6 @@
         min-height: var(--header-height);
     }
 
-    /* Layout containers in the header row align horizontally through margins;
-       their alignment setting must not pull them to the top or bottom edge. */
-    .capell-product-header__inner > .layout-container {
-        align-self: center;
-    }
-
     /* The cached page cannot know who is signed in, so keep the guest link's
        space but not its text until the account fragment answers. A failed
        fetch, or no scripting at all, leaves the link visible. */
@@ -826,7 +868,7 @@
     }
 
     .capell-product-nav-item:hover,
-    .capell-product-nav-item:focus-visible,
+    .capell-product-nav-item:focus,
     .capell-product-nav-item.active {
         background: var(--foundation-muted-bg);
         color: var(--foundation-heading-fg);
@@ -1032,6 +1074,11 @@
         transition:
             color 160ms ease,
             text-decoration-color 160ms ease;
+    }
+
+    /* An article in the footer is a title over its date, both at the start of the line. */
+    .capell-product-footer .footer-pages a {
+        align-items: flex-start;
     }
 
     .capell-product-footer :where(nav, .footer-contact) a:hover {
@@ -1414,7 +1461,7 @@
     }
 
     .content-component :where(figcaption) {
-        color: color-mix(in srgb, var(--foundation-body-fg) 64%, transparent);
+        color: color-mix(in srgb, var(--foundation-body-fg) 80%, transparent);
         font-size: 0.8125rem;
         line-height: 1.5;
         margin-top: 0.65rem;
@@ -3008,8 +3055,26 @@
                 a,
                 strong,
                 blockquote,
-                figcaption
+                figcaption,
+                caption,
+                th,
+                td,
+                :not(pre) > code
             )
     ) {
     color: var(--widget-ink);
+}
+
+/* A quote and a piece of code there have no paper of their own: that of the theme
+   is dark where the owner's colour can be pale, and the reverse. */
+.widget:is(
+        [style*='--widget-background-color'],
+        [style*='--widget-background-image'],
+        [class*=' bg-'],
+        :has(> .capell-widget-wrapper)
+    )
+    .content-component.capell-standard-page-content
+    :is(blockquote, :not(pre) > code) {
+    background: transparent;
+    border-color: var(--widget-control);
 }

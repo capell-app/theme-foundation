@@ -33,4 +33,20 @@ Use one page heading and place the most important action near the top. Give each
 
 For a reusable child theme, declare `extends: 'default'` and use Foundation's documented section, header and media contracts. Keep content loading in render data and use the shared media components for responsive images. See the [editor and child theme overview](overview.admin.md#child-theme-override-contract) for the stable views and tokens.
 
+### A page of an extension
+
+An extension that gives visitors a page at an address of its own, such as a booking form or a confirmation from an email, extends `capell::visitor-page`. The page then has the header, footer, fonts, fields and buttons of whichever theme the site uses. Write plain headings, forms and lists:
+
+```blade
+@extendsFirst (['capell::visitor-page', 'your-package::layouts.plain'])
+
+@section ('visitor_title', $title)
+
+@section ('visitor_content')
+    <h1>{{ $title }}</h1>
+@endsection
+```
+
+`your-package::layouts.plain` is for a site without Theme Foundation. Copy it from Bookings. The page is for one person: it is never stored, search engines leave it out, and code that extensions add to every page, such as visitor counting, does not run there.
+
 For upgrade notes, read the [package changelog](../CHANGELOG.md).

@@ -80,7 +80,10 @@
             @endforeach
         </div>
         @if (filled($section->legal ?? null) || $legalLinks !== [])
-            <div class="fs-footer__base">
+            <div
+                class="fs-footer__base"
+                data-privacy-consent-place
+            >
                 @if (filled($section->legal ?? null))
                     <p>{{ $section->legal }}</p>
                 @endif

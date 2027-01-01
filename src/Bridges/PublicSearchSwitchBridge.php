@@ -6,6 +6,7 @@ namespace Capell\FoundationTheme\Bridges;
 
 use Capell\Core\Facades\CapellCore;
 use Capell\Search\Support\PublicSearchSwitch;
+use Capell\Search\Support\SearchAddress;
 
 /**
  * Reads the Search package's public-search switch. Search is optional, so callers reach this
@@ -30,5 +31,15 @@ final class PublicSearchSwitchBridge
         }
 
         return PublicSearchSwitch::resultsPath();
+    }
+
+    /** The results page of the site that is being shown, which can stand below a path of its own. */
+    public static function resultsAddress(): string
+    {
+        if (! CapellCore::isPackageAvailable('capell-app/search')) {
+            return '/search';
+        }
+
+        return SearchAddress::results();
     }
 }

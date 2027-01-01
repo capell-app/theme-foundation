@@ -18,6 +18,7 @@
     'headingContent' => null,
     'headingContentStructure' => null,
     'headingTitle' => null,
+    'pageHeading' => null,
     'listComponent' => 'capell::list',
     'loop',
     'widget',
@@ -41,6 +42,7 @@
                 :muted="in_array($containerKey, $themeSecondaryContainers, true)"
                 :text-align="$widget->getMeta('align')"
                 :title="$headingTitle"
+                :heading="$pageHeading?->ifFormatted()"
                 :heading-style="$widget->getMeta('heading_style')"
                 :heading-tag="$showPageTitle ? 'h1' : null"
             />

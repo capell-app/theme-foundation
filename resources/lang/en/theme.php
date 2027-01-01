@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'primary_colour_use' => 'Colours the slider in a price table. Buttons and links take the accent colour.',
     // The one line on the Themes screen: which kind of site it is for and what a visitor sees. At most 90 characters.
     'description' => 'For clubs, libraries and local groups, with opening hours, dates and notices up front.',
 

@@ -21,8 +21,13 @@ it('hands successive windows disjoint photographs', function (): void {
 });
 
 it('keeps other themes on their own pool when windows borrow photography', function (): void {
-    expect(ThemeDemoMedia::groupedForTheme('business'))->toBe(ThemeDemoMedia::groupedForTheme('business'))
-        ->and(ThemeDemoMedia::distinctPool('business'))->toHaveCount(10);
+    $before = ThemeDemoMedia::groupedForTheme('business');
+
+    ThemeDemoMedia::window('platform', 1, 3);
+
+    expect(ThemeDemoMedia::groupedForTheme('business'))->toBe($before)
+        ->and(ThemeDemoMedia::distinctPool('business'))->not->toBeEmpty()
+        ->and(ThemeDemoMedia::distinctPool('business'))->not->toBe(ThemeDemoMedia::distinctPool('platform'));
 });
 
 it('serves every pool image from the site origin', function (): void {

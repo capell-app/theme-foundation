@@ -242,6 +242,17 @@ it('opens a new site for a visitor and in the visual editor', function (): void 
     expect($containers)->toHaveKey('main');
 });
 
+it('opens a new site with a picture that suits any business, not the one of the sample library', function (): void {
+    starterHomepageSeeded();
+    $picture = Widget::query()->where('key', SeedStarterHomepageAction::HERO_KEY)->firstOrFail()->getFirstMedia('image');
+    $library = dirname(__DIR__, 2) . '/publishes/demo-media/first-screen.webp';
+
+    expect($picture)->not->toBeNull()
+        ->and(hash_file('sha256', (string) $picture?->getPath()))->not->toBe(hash_file('sha256', $library))
+        ->and($picture?->name)->toBe(__('capell-theme-foundation::starter.hero_image'))
+        ->and(starterHomepageMain((string) $this->get('/')->assertOk()->getContent()))->toContain('desk-by-a-window');
+});
+
 it('keeps copy an author typed into the starter hero itself', function (): void {
     $home = starterHomepageSeeded();
     Widget::query()->where('key', SeedStarterHomepageAction::HERO_KEY)->firstOrFail()->translations()
@@ -265,7 +276,7 @@ it('shows the images an author chose for the page and the hero, with no editing 
     expect(starterHomepageMain($html))
         ->toContain($pageImage)
         ->toContain($heroImage)
-        ->not->toContain('first-screen')
+        ->not->toContain('desk-by-a-window')
         ->and($html)
         ->not->toContain('image_source')
         ->not->toContain('page_copy')
@@ -362,7 +373,7 @@ it('shows no image once the uploaded or linked one is removed', function (array 
 
     expect(starterHomepageMain((string) $this->get('/')->assertOk()->getContent()))
         ->toContain('Welcome to Harbour Joinery')
-        ->not->toContain('first-screen');
+        ->not->toContain('desk-by-a-window');
 })->with([
     'upload' => [['type' => 'upload', 'path' => null]],
     'link' => [['type' => 'url', 'url' => null]],
@@ -464,6 +475,16 @@ function starterHomepageSteps(): array
         ->all();
 }
 
+it('leaves Swap the photo to do on a site that still has the starter picture of before', function (): void {
+    starterHomepageAfterGuidedSetup();
+    $this->actingAsAdmin();
+    $hero = Widget::query()->where('key', SeedStarterHomepageAction::HERO_KEY)->firstOrFail();
+    $hero->clearMediaCollection('image');
+    $hero->addMedia(dirname(__DIR__, 2) . '/publishes/demo-media/first-screen.webp')->preservingOriginal()->toMediaCollection('image');
+
+    expect(starterHomepageSteps()['photo'])->toBeFalse();
+});
+
 it('leaves Change the headline to do between guided setup and publishing', function (): void {
     // Bug caught: the home page keeps the install's headline until the site is published, and the step was ticked for it.
     $title = starterHomepageAfterGuidedSetup()->translations()->firstOrFail();
@@ -492,6 +513,7 @@ it('does not ask for the photo of somebody who may not change the layout', funct
 
     $editor = $this->createUser();
     $editor->assignRoleForSite(Site::query()->findOrFail($home->site_id), 'starter-page-editor');
+
     $registrar->setPermissionsTeamId($home->site_id);
     $this->actingAs($editor);
 

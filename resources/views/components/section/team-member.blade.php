@@ -36,12 +36,18 @@
         class="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-xl font-semibold text-gray-700"
     >
         @if ($image)
-            <x-capell::media
-                :media="$image"
-                loading="lazy"
-                :alt="$name"
-                class="h-full w-full object-cover"
-            />
+            <x-capell-block-library::picture-link
+                :url="$name ? $url : null"
+                navigate
+                class="h-full w-full"
+            >
+                <x-capell::media
+                    :media="$image"
+                    loading="lazy"
+                    :alt="$name"
+                    class="h-full w-full object-cover"
+                />
+            </x-capell-block-library::picture-link>
         @else
             {{ $initials }}
         @endif

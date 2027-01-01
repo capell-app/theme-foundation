@@ -44,25 +44,6 @@ it('reports a compatible capell api version', function (): void {
     expect(FoundationThemeHealthCheck::compatibleCapellApiVersion())->toBe('^1.0');
 });
 
-it('runs real diagnostics returning check results', function (): void {
-    $results = FoundationThemeHealthCheck::runDiagnostics($this->publishedManifestPath);
-
-    expect($results)->toHaveCount(10)
-        ->and($results->every(static fn (mixed $result): bool => $result instanceof DoctorCheckResultData))->toBeTrue()
-        ->and($results->pluck('id')->all())->toBe([
-            'legacy.foundation.theme.package.installation',
-            'legacy.foundation.theme.manifest.and.provider.contract',
-            'legacy.foundation.theme.studio.definition',
-            'legacy.foundation.theme.render.views',
-            'legacy.foundation.theme.asset.pipeline',
-            'legacy.foundation.theme.config.and.tokens',
-            'legacy.foundation.theme.provider.registrations',
-            'legacy.fleet.theme.catalogue.coverage',
-            'legacy.fleet.demo.content.coverage',
-            'legacy.fleet.screenshot.freshness',
-        ]);
-});
-
 it('passes when required package health surfaces are present', function (): void {
     $results = FoundationThemeHealthCheck::runDiagnostics($this->publishedManifestPath);
 

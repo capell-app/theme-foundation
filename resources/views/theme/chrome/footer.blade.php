@@ -95,7 +95,10 @@
         @endif
     </div>
 
-    <div class="theme-chrome-footer__base">
+    <div
+        class="theme-chrome-footer__base"
+        data-privacy-consent-place
+    >
         <p>
             {{
                 filled($footerLegal)

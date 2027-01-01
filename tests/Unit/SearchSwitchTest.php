@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Capell\Core\Facades\CapellCore;
 use Capell\FoundationTheme\Support\Demo\FoundationDemoContent;
 use Capell\FoundationTheme\Support\SearchSwitch;
+use Illuminate\Support\Arr;
 
 it('has no opinion when the Search package is not installed', function (): void {
     CapellCore::shouldReceive('isPackageAvailable')->with('capell-app/search')->andReturn(false);
@@ -35,8 +36,12 @@ it('follows the Search package when it is installed', function (): void {
 it('seeds demo search forms from the configured results path', function (): void {
     config(['capell-search.route_path' => 'find']);
 
-    $section = (new ReflectionMethod(FoundationDemoContent::class, 'searchSection'));
-    $content = $section->invoke(new FoundationDemoContent, 'Heading', 'Summary', []);
+    $pages = (new FoundationDemoContent)->definitions('foundation', 'Foundation', 'https://example.test');
+    $addresses = collect(Arr::dot(array_map(static fn (object $page): array => get_object_vars($page), $pages)))
+        ->filter(static fn (mixed $value, string $key): bool => str_ends_with($key, 'action') && is_string($value))
+        ->unique()
+        ->values()
+        ->all();
 
-    expect(data_get($content, 'action'))->toBe('/find');
+    expect($addresses)->toContain('/find')->not->toContain('/search');
 });

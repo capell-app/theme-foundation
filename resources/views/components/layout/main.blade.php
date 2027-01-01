@@ -96,6 +96,7 @@
                     :content="$pageContentRenderData->contentStructure === ContentStructure::Blocks ? $pageContentRenderData->blocks : ($pageContentRenderData->content ?? '')"
                     :content-type="$pageContentRenderData->contentStructure"
                     :title="$pageContentRenderData->title ?? ''"
+                    :heading="$pageContentRenderData->heading?->ifFormatted()"
                     :lead="$pageContentRenderData->heroText"
                     heading-tag="h1"
                 />

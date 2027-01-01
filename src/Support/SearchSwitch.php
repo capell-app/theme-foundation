@@ -33,6 +33,16 @@ final readonly class SearchSwitch
         return '/' . PublicSearchSwitchBridge::resultsPath();
     }
 
+    /** A saved form that asks the public results page asks that of the site it is shown on, also below a path. */
+    public function onThisSite(string $action): string
+    {
+        return CapellCore::isPackageAvailable('capell-app/search')
+            && CapellCore::isPackageInstalled('capell-app/search')
+            && $action === $this->resultsUrl()
+            ? PublicSearchSwitchBridge::resultsAddress()
+            : $action;
+    }
+
     /** True when a form would post to the Search package's results page while that page is switched off. */
     public function blocksAction(string $action): bool
     {

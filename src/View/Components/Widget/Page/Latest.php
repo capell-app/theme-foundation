@@ -25,7 +25,7 @@ class Latest extends AbstractPagesWidget
     {
         $preparedPages = Frontend::getFrontendData(PrepareFoundationPageWidgetDataAction::frontendDataKey($this->widget));
 
-        $preparedLatestArticles = $this->widget->key === 'latest-pages' ? null : Frontend::getFrontendData('blog.latest_articles');
+        $preparedLatestArticles = $this->widget->designKey() === 'latest-pages' ? null : Frontend::getFrontendData('blog.latest_articles');
 
         if (! $preparedLatestArticles instanceof Collection && ($preparedPages instanceof Collection || $preparedPages instanceof LengthAwarePaginator)) {
             $this->pages = $preparedPages;

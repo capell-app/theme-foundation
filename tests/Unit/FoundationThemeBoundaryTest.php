@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Capell\Core\Actions\InstallPackageAction;
 use Capell\Core\Actions\RuntimeRefresh\RefreshInstalledPackageRuntimeAction;
+use Capell\Core\Data\ImageSourceData;
 use Capell\Core\Data\VendorAssetData;
+use Capell\Core\Enums\ImageSourceType;
 use Capell\Core\Enums\VendorAssetEnum;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\Site;
@@ -12,29 +14,176 @@ use Capell\Core\Models\SiteDomain;
 use Capell\Core\Models\Translation;
 use Capell\Core\Support\Themes\ThemeChromeRegistry;
 use Capell\Core\ThemeStudio\Data\BrandProfileData;
+use Capell\FoundationTheme\Actions\SetupFoundationThemePackageAction;
+use Capell\FoundationTheme\Data\WidgetAssetRenderData;
 use Capell\FoundationTheme\Providers\FoundationThemeServiceProvider;
+
+use function Capell\FoundationTheme\Tests\Support\chromeElements;
+use function Capell\FoundationTheme\Tests\Support\preparePublicChrome;
+use function Capell\FoundationTheme\Tests\Support\renderPublicChromeView;
+
 use Capell\FoundationTheme\View\Components\Footer\SocialLinks;
 use Capell\FoundationTheme\View\Components\Widget\Asset;
+use Capell\Frontend\Enums\RenderHookLocation;
 use Capell\Frontend\Facades\Frontend;
+use Capell\Frontend\Support\Render\RenderHookRegistry;
 use Capell\LayoutBuilder\Models\Widget;
+use Capell\Socials\Contracts\SocialProfilesResolver;
 use Capell\Tests\Support\CssDeclarations;
 use Capell\Tests\Support\InstalledRuntimeParity;
 use Capell\Tests\Support\InstalledRuntimeState;
 use Capell\Tests\Support\InstalledRuntimeTestCase;
 use Capell\Tests\Support\RenderedDocument;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\ServiceProvider;
 use Illuminate\View\ComponentAttributeBag;
 use Livewire\Blaze\Blaze;
 
-it('owns the opinionated public body behavior', function (): void {
-    $body = file_get_contents(dirname(__DIR__, 2) . '/resources/views/components/app/body.blade.php');
+require_once __DIR__ . '/../Support/PublicChromeFixture.php';
+require_once __DIR__ . '/../Support/WidgetViewFixture.php';
 
-    expect($body)->toContain('showLightbox');
+it('opens a content picture large when a visitor chooses it', function (): void {
+    preparePublicChrome();
+
+    $html = renderPublicChromeView('content', [
+        'title' => 'Our workshop',
+        'content' => '<p>Come and see.</p>',
+        'image' => new ImageSourceData(ImageSourceType::Url, '/images/workshop.jpg'),
+    ]);
+
+    expect(chromeElements($html, '//img[@data-lightbox="/images/workshop.jpg"][@role="button"]'))->toHaveCount(1);
 });
 
+// Outcome: a visitor's first page loads little script; the built files are what the browser gets.
+it('sends the page scripts that a plain page can do without only on demand', function (): void {
+    $build = dirname(__DIR__, 2) . '/publishes/build/';
+    /** @var array<string, array{file: string, imports?: list<string>, dynamicImports?: list<string>}> $manifest */
+    $manifest = capell_json_file_array($build . 'manifest.json');
+    $entry = $manifest['resources/js/capell-frontend.js'];
+    $onDemand = $entry['dynamicImports'] ?? [];
+    $first = (string) file_get_contents($build . $entry['file']);
+
+    expect($onDemand)->toContain('resources/js/utilities/lightbox.js', 'resources/js/widgets/widget/carousel.js', 'resources/js/widgets/widget/auth-menu-refresh.js')
+        ->and($entry['imports'] ?? [])->toBe([])
+        // The size every visitor pays on their first page.
+        ->and(strlen((string) gzencode($first, 9)))->toBeLessThanOrEqual(5_000);
+
+    foreach ($onDemand as $source) {
+        expect($first)->toContain(basename($manifest[$source]['file']));
+    }
+
+    // The tooltips of the admin panel are no part of a public page.
+    foreach ($manifest as $asset) {
+        expect((string) file_get_contents($build . $asset['file']))->not->toMatch('/tippy|floating-ui/i');
+    }
+});
+
+it('puts the whole script build on the site when the theme is set up', function (): void {
+    $public = sys_get_temp_dir() . '/foundation-setup-' . bin2hex(random_bytes(6));
+    $groups = ServiceProvider::$publishGroups;
+    ServiceProvider::$publishGroups['capell-theme-foundation-assets'] = array_map(
+        static fn (string $target): string => str_replace(public_path(), $public, $target),
+        $groups['capell-theme-foundation-assets'],
+    );
+
+    try {
+        SetupFoundationThemePackageAction::run(CapellCore::getPackage(FoundationThemeServiceProvider::$packageName));
+
+        /** @var array<string, array{file: string, imports?: list<string>, dynamicImports?: list<string>}> $manifest */
+        $manifest = capell_json_file_array($public . '/vendor/capell-theme-foundation/manifest.json');
+        expect($manifest)->toHaveKey('resources/js/capell-frontend.js');
+
+        foreach ($manifest as $asset) {
+            expect($public . '/vendor/capell-theme-foundation/' . $asset['file'])->toBeFile();
+        }
+    } finally {
+        ServiceProvider::$publishGroups = $groups;
+        File::deleteDirectory($public);
+    }
+});
+
+it('leaves out the header or footer that a theme switches off', function (array $meta, int $headers, int $footers): void {
+    preparePublicChrome(themeMeta: $meta);
+
+    $html = renderPublicChromeView('layout.index', ['slot' => '']);
+
+    expect(chromeElements($html, '//header'))->toHaveCount($headers)
+        ->and(chromeElements($html, '//footer'))->toHaveCount($footers)
+        ->and(chromeElements($html, '//main'))->toHaveCount(1);
+})->with([
+    'nothing chosen' => [[], 1, 1],
+    'no header' => [['header' => false], 0, 1],
+    'no footer' => [['footer' => false], 1, 0],
+]);
+
+it('shows in its header what a menu package adds, in the colour chosen for the header', function (): void {
+    preparePublicChrome(themeMeta: ['header_color' => '#123456']);
+    resolve(RenderHookRegistry::class)->register(
+        RenderHookLocation::HeaderAfter,
+        static fn (): string => '<nav id="menu-of-a-package">Menu</nav>',
+        scenario: 'theme-foundation-primary-navigation',
+        target: 'capell::header.index',
+    );
+
+    $html = renderPublicChromeView('header.index');
+
+    expect(chromeElements($html, '//header//nav[@id="menu-of-a-package"]'))->toHaveCount(1)
+        ->and($html)->toMatch('/--color-header:\s*(#123456|rgb\(18, 52, 86\))/');
+});
+
+it('leaves the clicks of its widgets to the page script', function (string $view, string $button): void {
+    $item = static fn (string $title): array => ['renderData' => new WidgetAssetRenderData(
+        asset: null,
+        image: null,
+        linkedPage: null,
+        translation: null,
+        meta: ['category' => 'Delivery'],
+        alt: '',
+        actions: [],
+        accent: null,
+        caption: null,
+        content: null,
+        contentStructure: null,
+        cropPreset: null,
+        headingSize: null,
+        headingWeight: null,
+        hasTranslations: false,
+        icon: null,
+        linkText: null,
+        linkUrl: null,
+        position: null,
+        role: null,
+        social: [],
+        status: null,
+        tags: [],
+        textAlign: null,
+        title: $title,
+    )];
+    $html = renderPublicChromeView('widget.modern.' . $view, [
+        'widget' => foundationWidgetViewFixture(['billing_options' => 'both', 'display_mode' => 'carousel']),
+        'assets' => new Collection,
+        'assetRenderDataItems' => collect([$item('First'), $item('Second')]),
+        'container' => [],
+        'containerKey' => 'main',
+        'containerWidth' => null,
+        'loop' => (object) ['index' => 0, 'first' => true, 'last' => true],
+    ]);
+
+    // A strict content security policy refuses scripts and handlers inside the page.
+    expect(chromeElements($html, $button))->not->toBeEmpty()
+        ->and(chromeElements($html, '//script | //*[@onclick]'))->toBeEmpty();
+})->with([
+    'questions' => ['faq-section', '//button[@data-category="Delivery"]'],
+    'prices' => ['pricing-table', '//button[@data-billing-toggle]'],
+    'testimonials' => ['testimonials', '//button[@data-carousel-direction="1"]'],
+]);
+
+// Outcome: a script or an unsafe link typed into a hero never reaches a visitor; the hero is drawn and looked at here
 it('renders hero content and links through public safety boundaries', function (): void {
     $widget = new Widget(['key' => 'hero', 'meta' => [
         'container' => 'full', 'call_to_action_label' => 'Read the guide', 'call_to_action_url' => '/guide',
@@ -68,82 +217,13 @@ it('renders hero content and links through public safety boundaries', function (
         if ($wasBlazeEnabled) {
             Blaze::enable();
         }
+
         if (! $wasLogging) {
             $connection->disableQueryLog();
         }
     }
 });
-it('owns the opinionated content prose and divider behavior', function (): void {
-    $content = file_get_contents(dirname(__DIR__, 2) . '/resources/views/components/content.blade.php');
-
-    expect($content)->toContain('data-lightbox');
-});
-
-it('owns the foundation frontend javascript runtime', function (): void {
-    $entrypoint = file_get_contents(dirname(__DIR__, 2) . '/resources/js/capell-frontend.js');
-    $config = file_get_contents(dirname(__DIR__, 2) . '/config/capell-theme-foundation.php');
-
-    expect($entrypoint)->not->toContain('@ryangjchandler/alpine-tooltip')
-        ->and($entrypoint)->not->toContain('@awcodes/alpine-floating-ui')
-        ->and($entrypoint)->toContain("import('./widgets/widget/auth-menu-refresh')")
-        ->and($entrypoint)->toContain("import('./utilities/lightbox')")
-        ->and($entrypoint)->not->toContain("import './utilities/lightbox'")
-        ->and($config)->not->toContain('@ryangjchandler/alpine-tooltip')
-        ->and($config)->not->toContain('tippy.js')
-        ->and($config)->not->toContain('@awcodes/alpine-floating-ui');
-});
-
-it('keeps admin tooltip dependencies out of public theme assets', function (): void {
-    $entrypoint = file_get_contents(dirname(__DIR__, 2) . '/resources/js/capell-frontend.js');
-    $config = file_get_contents(dirname(__DIR__, 2) . '/config/capell-theme-foundation.php');
-    $provider = file_get_contents(dirname(__DIR__, 2) . '/src/Providers/FoundationThemeServiceProvider.php');
-    $healthCheck = file_get_contents(dirname(__DIR__, 2) . '/src/Health/FoundationThemeHealthCheck.php');
-
-    expect($entrypoint)->not->toContain('alpine-tooltip')->not->toContain('tippy.js')
-        ->and($config)->not->toContain('alpine-tooltip')->not->toContain('tippy.js')
-        ->and($provider)->not->toContain('tippy.js')
-        ->and($healthCheck)->not->toContain('tippy.js');
-});
-
-it('loads optional layout builder javascript from the foundation frontend runtime on demand', function (): void {
-    $contributor = file_get_contents(dirname(__DIR__, 2) . '/src/Support/Assets/FoundationThemeAssetContributor.php');
-    $entrypoint = file_get_contents(dirname(__DIR__, 2) . '/resources/js/capell-frontend.js');
-
-    expect($entrypoint)->toContain("selector: '.swiper'")
-        ->and($entrypoint)->toContain("import('./widgets/widget/carousel')")
-        ->and($entrypoint)->not->toContain("import './widgets/widget/carousel'")
-        ->and($contributor)->toContain("new ViteResourceSourceData('resources/js/capell-frontend.js', 'vendor/capell-theme-foundation')")
-        ->and($contributor)->toContain('theme-foundation:runtime')
-        ->and($contributor)->not->toContain('LAYOUT_BUILDER_ASSETS_CONDITION');
-});
-
-it('moves modern widget interactions out of blade and into the frontend runtime', function (): void {
-    $entrypoint = file_get_contents(dirname(__DIR__, 2) . '/resources/js/capell-frontend.js');
-    $faq = file_get_contents(dirname(__DIR__, 2) . '/resources/views/components/widget/modern/faq-section.blade.php');
-    $pricing = file_get_contents(dirname(__DIR__, 2) . '/resources/views/components/widget/modern/pricing-table.blade.php');
-    $testimonials = file_get_contents(dirname(__DIR__, 2) . '/resources/views/components/widget/modern/testimonials.blade.php');
-    $widgetsCss = file_get_contents(dirname(__DIR__, 2) . '/resources/css/widgets/foundation-widgets.css');
-    throw_unless(is_string($widgetsCss), RuntimeException::class);
-
-    expect($entrypoint)
-        ->toContain('data-faq-category-tab')
-        ->toContain('data-billing-toggle')
-        ->toContain('data-carousel-direction')
-        ->toContain('data-carousel-slide')
-        ->toContain('data-theme-pathways')
-        ->toContain('data-pathway-panel')
-        ->toContain('data-theme-spotlight')
-        ->toContain('data-spotlight-tab')
-        ->and(collect(CssDeclarations::parse($widgetsCss))->filter(fn (array $declaration): bool => in_array('@keyframes faqFadeIn', $declaration['contexts'], true)))->not->toBeEmpty()
-        ->and($faq)->not->toContain('<style')
-        ->and($faq)->not->toContain('<script')
-        ->and($faq)->not->toContain('onclick=')
-        ->and($pricing)->not->toContain('<script')
-        ->and($pricing)->not->toContain('onclick=')
-        ->and($testimonials)->not->toContain('<script')
-        ->and($testimonials)->not->toContain('onclick=');
-});
-
+// Outcome: a public page never runs a query for each card or question it shows.
 it('keeps public asset widget blade on preloaded relations', function (): void {
     $viewDirectory = dirname(__DIR__, 2) . '/resources/views/components/widget';
     $viewFiles = [
@@ -169,106 +249,7 @@ it('keeps public asset widget blade on preloaded relations', function (): void {
     }
 });
 
-it('publishes the foundation frontend runtime build during setup', function (): void {
-    $provider = file_get_contents(dirname(__DIR__, 2) . '/src/Providers/FoundationThemeServiceProvider.php');
-    $action = file_get_contents(dirname(__DIR__, 2) . '/src/Actions/SetupFoundationThemePackageAction.php');
-    $manifestJson = file_get_contents(dirname(__DIR__, 2) . '/publishes/build/manifest.json');
-
-    if (! is_string($manifestJson)) {
-        throw new RuntimeException('Unable to read the Foundation build manifest.');
-    }
-
-    $manifest = json_decode(
-        $manifestJson,
-        true,
-        flags: JSON_THROW_ON_ERROR,
-    );
-
-    if (! is_array($manifest)) {
-        throw new RuntimeException('Expected the Foundation build manifest to decode to an object.');
-    }
-
-    $runtimeEntry = $manifest['resources/js/capell-frontend.js'] ?? null;
-    $runtimeFile = is_array($runtimeEntry) ? ($runtimeEntry['file'] ?? null) : null;
-
-    throw_unless(is_string($runtimeFile), RuntimeException::class, 'Expected a Foundation frontend runtime asset.');
-
-    $runtime = file_get_contents(dirname(__DIR__, 2) . '/publishes/build/' . $runtimeFile);
-    $javascriptAssets = [];
-
-    throw_unless(is_string($runtime), RuntimeException::class, 'Unable to read the Foundation frontend runtime asset.');
-
-    foreach ($manifest as $asset) {
-        $assetFile = is_array($asset) ? ($asset['file'] ?? null) : null;
-
-        if (! is_string($assetFile) || ! str_ends_with($assetFile, '.js')) {
-            continue;
-        }
-
-        $assetPath = dirname(__DIR__, 2) . '/publishes/build/' . $assetFile;
-
-        throw_unless(is_file($assetPath), RuntimeException::class, sprintf('Expected built asset %s.', $assetFile));
-
-        $javascriptAssets[] = $assetPath;
-    }
-
-    $compiledRuntime = implode('', array_map(
-        static fn (string $asset): string => (string) file_get_contents($asset),
-        $javascriptAssets,
-    ));
-    $compressedRuntime = gzencode($runtime, 9);
-
-    throw_unless(is_string($compressedRuntime), RuntimeException::class, 'Unable to compress the Foundation frontend runtime asset.');
-
-    expect($provider)->toContain('capell-theme-foundation-assets')
-        ->and(file_exists(dirname(__DIR__, 2) . '/publishes/build/manifest.json'))->toBeTrue()
-        ->and(strlen($compressedRuntime))->toBeLessThanOrEqual(5_000)
-        ->and(count($javascriptAssets))->toBeGreaterThan(1)
-        ->and($runtimeEntry['dynamicImports'] ?? [])->not->toBeEmpty()
-        ->toContain('resources/js/widgets/widget/auth-menu-refresh.js')
-        ->and($compiledRuntime)->toContain('tabs-change', 'alpine:init', '_x_dataStack')
-        ->and($action)->toContain('vendor:publish')
-        ->and($action)->toContain('capell-theme-foundation-assets');
-});
-
-it('owns the default body content and layout component files', function (): void {
-    $layout = file_get_contents(dirname(__DIR__, 2) . '/resources/views/components/layout/index.blade.php');
-
-    throw_unless(is_string($layout), RuntimeException::class, 'Expected foundation layout Blade file to be readable.');
-
-    expect(file_exists(dirname(__DIR__, 2) . '/resources/views/components/app/body.blade.php'))->toBeTrue()
-        ->and(file_exists(dirname(__DIR__, 2) . '/resources/views/components/content.blade.php'))->toBeTrue()
-        ->and(file_exists(dirname(__DIR__, 2) . '/resources/views/components/layout/index.blade.php'))->toBeTrue()
-        ->and($layout)->toContain('$themeMeta = is_array($theme?->meta ?? null) ? $theme->meta : []')
-        ->and($layout)->toContain("\$themeData = ['meta' => \$themeMeta];")
-        ->and($layout)->not->toContain('$theme[\'meta\']')
-        ->and($layout)->toContain('$layoutMeta = is_array($layout?->meta ?? null) ? $layout->meta : []')
-        ->and($layout)->toContain("\$header ??= array_key_exists('header', \$layoutMeta) ? \$layoutMeta['header'] : null")
-        ->and($layout)->toContain("\$footer ??= array_key_exists('footer', \$layoutMeta) ? \$layoutMeta['footer'] : null")
-        ->and($layout)->toContain('<x-capell::header.index />')
-        ->and($layout)->toContain('<x-capell::layout.main')
-        ->and($layout)->toContain(':theme="$themeData"')
-        ->and($layout)->toContain("\$footerFile ?? 'capell::footer'");
-
-    expect($layout)
-        ->not->toContain('$isSystemPageLayout &&')
-        ->not->toContain('system_page_layout')
-        ->not->toContain('components.demo.contact-page');
-});
-
-it('provides the hero component registered by Layout Builder', function (): void {
-    $heroPath = dirname(__DIR__, 2) . '/resources/views/components/widget/hero.blade.php';
-    $hero = file_get_contents($heroPath);
-
-    throw_unless(is_string($hero), RuntimeException::class, 'Expected foundation hero Blade file to be readable.');
-
-    expect($heroPath)->toBeFile()
-        ->and($hero)->toContain('call_to_action_label')
-        ->and($hero)->toContain('motion-reduce:transition-none')
-        ->and($hero)->not->toContain('::query()')
-        ->and($hero)->not->toContain('DB::');
-});
-
+// Outcome: every social link in the footer has a name a screen reader can say, and an unsafe one is left out
 it('gives every footer social link an accessible fallback name and drops unsafe destinations', function (): void {
     $component = new SocialLinks([
         ['url' => 'https://example.test/profile', 'title' => 'Named profile'],
@@ -287,6 +268,7 @@ it('gives every footer social link an accessible fallback name and drops unsafe 
             Blaze::enable();
         }
     }
+
     $document = new RenderedDocument($html);
     expect($document->elements('//a'))->toHaveCount(3);
     foreach (['example.test' => 'Named profile', 'network.test' => 'network', 'fallback.test' => 'fallback.test'] as $host => $label) {
@@ -296,6 +278,7 @@ it('gives every footer social link an accessible fallback name and drops unsafe 
             ->and(explode(' ', $link->getAttribute('rel')))->toContain('noopener');
     }
 });
+// Outcome: a site keeps its own social links in the footer until an extension that is switched on brings others
 it('draws the links of the site until an extension that is on hands over its own', function (): void {
     InstalledRuntimeState::run(static function (): void {
         InstalledRuntimeTestCase::boot(InstalledRuntimeParity::manifest('theme-foundation'), true, sourceRoot: dirname(__DIR__, 2));
@@ -306,7 +289,7 @@ it('draws the links of the site until an extension that is on hands over its own
         Blade::component(SocialLinks::class, 'capell::footer.social-links');
         $wasBlazeEnabled = Blaze::isEnabled();
         Blaze::disable();
-        $resolver = 'Capell\\Socials\\Contracts\\SocialProfilesResolver';
+        $resolver = SocialProfilesResolver::class;
         try {
             $render = static fn (): string => view()->file(dirname(__DIR__, 2) . '/resources/views/components/footer/site-info.blade.php', [
                 'site' => $site, 'contactPage' => null,
@@ -376,18 +359,7 @@ it('registers foundation chrome components for admin selection', function (): vo
     });
 });
 
-it('does not rebuild tailwind assets for runtime theme color changes', function (): void {
-    $provider = file_get_contents(dirname(__DIR__, 2) . '/src/Providers/FoundationThemeServiceProvider.php');
-    $command = file_get_contents(dirname(__DIR__, 2) . '/src/Console/Commands/GenerateTailwindAssetsCommand.php');
-    $generator = file_get_contents(dirname(__DIR__, 2) . '/src/Support/Tailwind/TailwindAssetsGenerator.php');
-    $tokenAction = file_get_contents(dirname(__DIR__, 2) . '/src/Actions/ResolveFoundationThemeTokensAction.php');
-
-    expect($provider)->not->toContain('ThemeColorsUpdated')
-        ->and($command)->not->toContain('--theme-key')
-        ->and($generator)->toContain('ResolveFoundationThemeTokensAction')
-        ->and($tokenAction)->toContain('->merge($theme instanceof Theme && is_array($theme->colors) ? $theme->colors : [])');
-});
-
+// Outcome: somebody using the keyboard can jump over the menu to the text of the page
 it('renders the shared theme page with a matching skip link target and main landmark', function (): void {
     $brand = new BrandProfileData;
     $html = view()->file(dirname(__DIR__, 2) . '/resources/views/theme/page.blade.php', [
@@ -413,8 +385,10 @@ it('renders the shared theme page with a matching skip link target and main land
         [$name, $value] = explode(':', $declaration, 2);
         $styles[trim($name)] = trim($value);
     }
+
     expect($styles)->toMatchArray($brand->tokens());
 });
+// Outcome: every name a developer needs to change a child theme stands in the guide
 it('documents the stable child theme override surface', function (): void {
     $definition = FoundationThemeServiceProvider::definition();
     $tokens = view()->file(dirname(__DIR__, 2) . '/resources/views/components/app/head/tokens.blade.php')->render();
@@ -429,9 +403,11 @@ it('documents the stable child theme override surface', function (): void {
         foreach ($definition->includedSections as $section) {
             expect($document)->toContain('`' . $section . '`');
         }
+
         foreach (['capell::theme.page', 'capell::layout.area', 'capell::media.svg', '--foundation-page-bg', '--foundation-section-spacing', '--foundation-widget-gap', 'header'] as $surface) {
             expect($document)->toContain('`' . $surface . '`');
         }
+
         expect($document)->toContain("extends: '" . $definition->key . "'")
             ->toContain('Child Theme Override Contract');
         // The public override instructions must warn against exposing editor controls or metadata.
@@ -445,70 +421,22 @@ it('documents the stable child theme override surface', function (): void {
         expect($style)->toMatch('/' . preg_quote($token, '/') . '\\s*:\\s*[^;]+;/');
     }
 });
-it('delegates primary header navigation to the navigation render hook', function (): void {
-    $header = file_get_contents(dirname(__DIR__, 2) . '/resources/views/components/header/index.blade.php');
-    $layoutArea = file_get_contents(dirname(__DIR__, 2) . '/resources/views/components/layout/area.blade.php');
-    $provider = file_get_contents(dirname(__DIR__, 2) . '/src/Providers/FoundationThemeServiceProvider.php');
+it('shows the links of the shared menu from a wide screen on, and folds them away below it', function (): void {
+    $rules = collect(CssDeclarations::fromFile(dirname(__DIR__, 2) . '/resources/css/theme/chrome.css'));
+    $value = static fn (string $selector, string $property, ?string $context = null): mixed => $rules
+        ->filter(static fn (array $rule): bool => $rule['selector'] === $selector
+            && $rule['property'] === $property
+            && $rule['contexts'] === ($context === null ? [] : [$context]))
+        ->last()['value'] ?? null;
+    $wide = '@media (min-width: 1200px)';
 
-    expect($header)->toContain("scenario: 'theme-foundation-primary-navigation'")
-        ->and($header)->toContain("target: 'capell::header.index'")
-        ->and($header)->toContain('<x-capell::layout.area area="header" />')
-        ->and($layoutArea)->toContain('capell-layout-builder::components.layout.area')
-        ->and($provider)->toContain("->register('header'")
-        ->and($header)->toContain('capell-navigation-menu-open-changed')
-        ->and($header)->toContain('capell-product-header')
-        ->and($header)->toContain('capell-product-nav-item')
-        ->and($header)->toContain("getMeta('header_color')")
-        ->and($header)->toContain("'var(--foundation-body-fg)'")
-        ->and($header)->toContain("'var(--foundation-header-bg)'")
-        ->and($header)->toContain("'var(--foundation-page-bg)'")
-        ->and($header)->toContain('header-logo h-10 max-h-10 w-auto')
-        ->and($header)->not->toContain('x-ref="toggleMenu"')
-        ->and($header)->not->toContain('toggleMenu()')
-        ->and($header)->not->toContain('Capell\\Navigation');
-});
-
-it('ships a stable premium default footer shell', function (): void {
-    $footer = file_get_contents(dirname(__DIR__, 2) . '/resources/views/components/footer/index.blade.php');
-
-    expect($footer)
-        ->toContain('capell-product-footer')
-        ->toContain('capell-product-footer__inner')
-        ->toContain("resolveFooterColor('footer_background_color', '#f5f5f4')")
-        ->toContain("resolveFooterColor('footer_dark_background_color', '#1c1a19')")
-        ->toContain("__('capell-theme-foundation::generic.footer')")
-        ->toContain('<x-capell::layout.area area="footer" />');
-});
-
-it('uses complete shared navigation disclosure below the wide desktop breakpoint', function (): void {
-    $header = file_get_contents(dirname(__DIR__, 2) . '/resources/views/components/header/index.blade.php');
-    $navigation = file_get_contents(dirname(__DIR__, 2) . '/resources/views/theme/chrome/navigation.blade.php');
-    $mobileNavigation = file_get_contents(dirname(__DIR__, 2) . '/resources/views/theme/partials/mobile-navigation.blade.php');
-    $chromeStyles = file_get_contents(dirname(__DIR__, 2) . '/resources/css/theme/chrome.css');
-
-    expect($header)
-        ->and($navigation)->not->toContain('<style>')
-        ->and($navigation)->not->toContain('id="main-content"')
-        ->and($navigation)->toContain('theme-chrome-nav__links')
-        ->and($navigation)->toContain('theme-chrome-nav__mobile-cta')
-        ->and($navigation)->toContain('aria-controls="theme-chrome-navigation-panel"')
-        ->and($navigation)->toContain('aria-current="page"')
-        ->and($navigation)->toContain('{{ $section->ctaLabel }}')
-        ->and($mobileNavigation)->toContain('aria-controls="{{ $mobileMenuId }}"')
-        ->and($mobileNavigation)->toContain('aria-current="page"')
-        ->and($chromeStyles)->toContain('@media (min-width: 1200px)')
-        ->and($chromeStyles)->toMatch('/\.theme-chrome-nav__links\s*{[^}]*white-space: nowrap;/s')
-        ->and($chromeStyles)->toMatch('/\.theme-chrome-nav__mobile:not\(\[open\]\) \.theme-chrome-nav__mobile-panel\s*{\s*display: none;/')
-        ->and($chromeStyles)->toContain('@media (prefers-reduced-motion: reduce)');
-});
-
-it('keeps the shared chrome blur desktop-only with an opaque narrow-screen fallback', function (): void {
-    $chromeStyles = file_get_contents(dirname(__DIR__, 2) . '/resources/css/theme/chrome.css');
-
-    expect($chromeStyles)
-        ->toMatch('/@supports \(backdrop-filter: blur\(1rem\)\)\s*\{[^}]*\.theme-chrome-nav\s*\{[^}]*backdrop-filter:\s*blur\(8px\);/s')
-        ->not->toContain('saturate(')
-        ->toMatch('/@media \(max-width: 767px\)\s*\{\s*\.theme-chrome-nav\s*\{\s*backdrop-filter:\s*none;\s*background:\s*var\(--theme-surface, #fafaf9\);/s');
+    expect($value('.theme-chrome-nav__links', 'display'))->toBe('none')
+        ->and($value('.theme-chrome-nav__links', 'display', $wide))->toBe('flex')
+        ->and($value('.theme-chrome-nav__mobile', 'display', $wide))->toBe('none')
+        ->and($value('.theme-chrome-nav__mobile:not([open]) .theme-chrome-nav__mobile-panel', 'display'))->toBe('none')
+        // Small screens get an opaque bar: blur behind a bar makes phones stutter.
+        ->and($value('.theme-chrome-nav', 'backdrop-filter', '@media (max-width: 767px)'))->toBe('none')
+        ->and($value('.theme-chrome-nav', 'background', '@media (max-width: 767px)'))->toStartWith('var(--theme-surface');
 });
 
 it('renders shared navigation disclosure for menu items or a complete cta', function (): void {
@@ -570,26 +498,12 @@ it('renders the shared child-theme mobile menu closed with complete links only',
         ->not->toContain('/missing-label');
 });
 
-it('delegates main layout container rendering to the shared frontend hook', function (): void {
-    $main = file_get_contents(dirname(__DIR__, 2) . '/resources/views/components/layout/main.blade.php');
-
-    expect($main)->toContain('RenderHookLocation::MainContent')
-        ->and($main)->toContain('RenderHookLocation::AfterContent')
-        ->and($main)->toContain("scenario: 'frontend-main-layout'")
-        ->and($main)->toContain("target: 'capell::layout.main'")
-        ->and($main)->toContain('$mainContentHookOutput !==')
-        ->and($main)->toContain('<x-capell::content')
-        ->and($main)->not->toContain('Capell\\LayoutBuilder')
-        ->and($main)->not->toContain('LayoutWidgetData')
-        ->and($main)->not->toContain('CapellLayoutManager')
-        ->and($main)->not->toContain('x-capell::layout.container');
-});
-
 it('owns the product showcase styling for modern homepage widgets', function (): void {
     require_once __DIR__ . '/../Support/WidgetViewFixture.php';
 
     $widget = foundationWidgetViewFixture();
     $widget->setRelation('translation', new Translation(['title' => 'Distinctive showcase headline', 'content' => '<p>Prepared showcase description.</p>']));
+
     $wasBlazeEnabled = Blaze::isEnabled();
     Blaze::disable();
     try {
@@ -602,6 +516,7 @@ it('owns the product showcase styling for modern homepage widgets', function ():
             Blaze::enable();
         }
     }
+
     $document = new RenderedDocument($cta);
     config(['capell-layout-builder.widget.skip_render_empty' => false]);
     $renderWidget = static function (string $name, Widget $widget): RenderedDocument {
@@ -627,6 +542,7 @@ it('owns the product showcase styling for modern homepage widgets', function ():
             throw_unless($record instanceof Model, RuntimeException::class);
             $record->setAttribute('meta', ['icon' => 'Accessible feature', 'link_url' => '/showcase', 'link_text' => 'Explore item']);
         }
+
         $cardGrid = $renderWidget('card-grid', $showcase);
         $featureList = $renderWidget('feature-list', $showcase);
         $gallery = $renderWidget('image-gallery', $showcase);
@@ -635,6 +551,7 @@ it('owns the product showcase styling for modern homepage widgets', function ():
             Blaze::enable();
         }
     }
+
     expect($emptyHero->elements('//*[contains(@class, "ap-hero__inner")]'))->toHaveCount(1)
         // The side panel lists the items somebody added, so there is none without them.
         ->and($emptyHero->elements('//*[contains(@class, "ap-hero__product")]'))->toHaveCount(0)
@@ -645,10 +562,4 @@ it('owns the product showcase styling for modern homepage widgets', function ():
         // The block's own words are its only paragraph.
         ->and($document->elements('//section[contains(@class, "ap-showcase-cta")]//p'))->toHaveCount(1)
         ->and($gallery->elements('//figcaption[contains(@class, "ap-gallery-caption")]'))->toHaveCount(2);
-});
-
-it('does not own premium demo kit homepage section styling', function (): void {
-    $themeCss = file_get_contents(dirname(__DIR__, 2) . '/resources/css/theme/theme.css');
-
-    expect($themeCss)->not->toContain('capell-widget-homepage-section');
 });

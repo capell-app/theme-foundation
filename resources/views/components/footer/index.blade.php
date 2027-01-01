@@ -16,43 +16,43 @@
 
     $theme ??= Frontend::theme();
     $footerTokens = Frontend::getFrontendData('foundation.theme.tokens');
-    $footerShadow = $footerTokens instanceof FoundationThemeTokensData
-        ? $footerTokens->footerShadow
-        : ResolveFoundationThemeTokensAction::run()->footerShadow;
-    // Themes created before the neutral palette stored the teal defaults in their metadata; read those as unset.
-    $legacyFooterDefaults = ['#edf2ee', '#cfd9d3', '#244c43', '#0b1716', '#31423c', '#dceae5'];
+    $footerColors = $footerTokens instanceof FoundationThemeTokensData ? $footerTokens : ResolveFoundationThemeTokensAction::run();
+    $footerShadow = $footerColors->footerShadow;
+    // Every new theme stores the neutral footer colours, and earlier ones the teal ones. Nobody chose those, so the footer
+    // follows the colour set of the site.
+    $legacyFooterDefaults = ['#edf2ee', '#cfd9d3', '#244c43', '#0b1716', '#31423c', '#dceae5', '#f5f5f4', '#e7e5e4', '#44403c', '#1c1a19', '#2e2b29', '#d6d3d1'];
     $resolveFooterColor = static function (string $key, string $fallback) use ($theme, $legacyFooterDefaults): string {
-        $stored = $theme?->getMeta($key, $fallback);
+        $stored = $theme?->getMeta($key) ?? $fallback;
         $stored = is_string($stored) && in_array(strtolower(trim($stored)), $legacyFooterDefaults, true) ? $fallback : $stored;
 
         return ResolveSafeCssColorTokenAction::run($stored, $fallback);
     };
     $logos = filled($shellClass ?? null)
         ? SiteLogos::onThemePaper($site, (bool) ($shellIsDark ?? false))
-        : SiteLogos::on($site, $resolveFooterColor('footer_background_color', '#f5f5f4'), $resolveFooterColor('footer_dark_background_color', '#1c1a19'));
+        : SiteLogos::on($site, $resolveFooterColor('footer_background_color', $footerColors->mutedBackground), $resolveFooterColor('footer_dark_background_color', $footerColors->darkSurfaceBackground));
 @endphp
 
 <style>
     :root {
-        --color-footer: {{ $resolveFooterColor('footer_color', '#44403c') }};
-        --color-footer-heading: color-mix(in srgb, var(--color-footer), #0c0a09 18%);
+        --color-footer: {{ $resolveFooterColor('footer_color', $footerColors->bodyTextColor ?? '#44403c') }};
+        --color-footer-heading: var(--color-footer);
         --color-footer-muted: color-mix(in srgb, var(--color-footer), var(--bg-color-footer) 14%);
-        --color-footer-link: color-mix(in srgb, var(--color-footer), #0c0a09 8%);
-        --bg-color-footer: {{ $resolveFooterColor('footer_background_color', '#f5f5f4') }};
-        --bg-color-footer-panel: color-mix(in srgb, var(--bg-color-footer), #0c0a09 3%);
-        --bg-color-footer-muted: color-mix(in srgb, var(--bg-color-footer), #0c0a09 6%);
-        --border-color-footer: {{ $resolveFooterColor('footer_border_color', '#e7e5e4') }};
+        --color-footer-link: var(--color-footer);
+        --bg-color-footer: {{ $resolveFooterColor('footer_background_color', $footerColors->mutedBackground) }};
+        --bg-color-footer-panel: color-mix(in srgb, var(--bg-color-footer), var(--color-footer) 4%);
+        --bg-color-footer-muted: color-mix(in srgb, var(--bg-color-footer), var(--color-footer) 7%);
+        --border-color-footer: {{ $resolveFooterColor('footer_border_color', $footerColors->borderColor) }};
     }
 
     .dark:root {
-        --color-footer: {{ $resolveFooterColor('footer_dark_color', '#d6d3d1') }};
+        --color-footer: {{ $resolveFooterColor('footer_dark_color', $footerColors->darkBodyTextColor ?? '#d6d3d1') }};
         --color-footer-heading: color-mix(in srgb, var(--color-footer), #ffffff 10%);
         --color-footer-muted: color-mix(in srgb, var(--color-footer), var(--bg-color-footer) 24%);
         --color-footer-link: color-mix(in srgb, var(--color-footer), #ffffff 6%);
-        --bg-color-footer: {{ $resolveFooterColor('footer_dark_background_color', '#1c1a19') }};
+        --bg-color-footer: {{ $resolveFooterColor('footer_dark_background_color', $footerColors->darkSurfaceBackground) }};
         --bg-color-footer-panel: color-mix(in srgb, var(--bg-color-footer), #ffffff 5%);
         --bg-color-footer-muted: color-mix(in srgb, var(--bg-color-footer), #ffffff 8%);
-        --border-color-footer: {{ $resolveFooterColor('footer_dark_border_color', '#2e2b29') }};
+        --border-color-footer: {{ $resolveFooterColor('footer_dark_border_color', $footerColors->darkBorderColor) }};
     }
 
     {!! SiteLogos::plateRules() !!}
@@ -85,7 +85,7 @@
 
     <div
         @class([
-        'capell-product-footer__inner @container flex-wrap px-6 sm:px-8',
+        'capell-product-footer__inner @container flex-wrap',
         'py-6 lg:py-7' => $footerSpacing === 'compact',
         'py-8 lg:py-10' => $footerSpacing === 'default' && ! $hasFooterPrimaryContent,
         'py-10 lg:py-12' => $footerSpacing === 'default' && $hasFooterPrimaryContent,
@@ -143,7 +143,7 @@
     @if ($relatedSites->isNotEmpty())
         <div
             @class([
-            '@container px-8 pb-8 lg:pb-10',
+            '@container pb-8 lg:pb-10',
             $containerWidth->getContainerClass(),
         ])
         >

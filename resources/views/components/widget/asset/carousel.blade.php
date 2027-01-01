@@ -1,5 +1,6 @@
 {{-- @blaze-standard-compiler: class-backed views also render directly through Laravel. --}}
 @php
+    use Capell\Core\Support\Content\PageHeading;
     use Capell\Frontend\Facades\Frontend;
     use Capell\LayoutBuilder\Actions\ResolvePageContentStructureAction;
 
@@ -65,6 +66,7 @@
                     :color="$color"
                     :muted="in_array($containerKey, $theme->secondary_containers)"
                     :title="$widget->translation->title ?? ($showPageTitle ? $page->translation->title : null)"
+                    :heading="$showPageTitle && ! isset($widget->translation->title) ? PageHeading::ofTitle($page->translation)->ifFormatted() : null"
                     :text-align="$widget->getMeta('align')"
                     :heading-size="$widget->getMeta('heading_size')"
                     :heading-style="$widget->getMeta('heading_style')"

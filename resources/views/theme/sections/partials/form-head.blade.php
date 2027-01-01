@@ -1,18 +1,7 @@
-{{-- The section's heading and words. A form made with the same ones says them itself, so they are not said twice. --}}
+{{-- The block's own heading and words. Where it has none, the form below says its name and its description. --}}
 @php
-    use Capell\FoundationTheme\Actions\ResolveThemeFormEmbedDataAction;
-
-    $formIsDrawn = ResolveThemeFormEmbedDataAction::run($formHandle)->available;
     $heading = $section->heading ?? null;
     $summary = $section->summary ?? null;
-
-    if ($formIsDrawn && $heading === ($section->form_name ?? null)) {
-        $heading = null;
-    }
-
-    if ($formIsDrawn && $summary === ($section->form_description ?? null)) {
-        $summary = null;
-    }
 @endphp
 @if (filled($heading) || filled($summary))
     <div class="mb-8">

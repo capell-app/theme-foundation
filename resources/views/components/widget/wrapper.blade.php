@@ -46,13 +46,14 @@
         $containerWidth = GetWidgetContainerWidthAction::run($widget);
     }
 
-    $backgroundImageUrl = $backgroundImage?->getAvailableUrl(['large'])
+    $backgroundImageUrl = $backgroundImage?->getAvailableFullUrl(['large'])
         ?? ResolveWidgetBackgroundImageUrlAction::run($widget);
 
     // Per-widget values travel as custom properties; the classes below read them.
     $widgetBackgroundStyle = implode(' ', array_filter([
         $safeBackgroundColor ? '--widget-background-color: ' . $safeBackgroundColor . ';' : null,
-        $backgroundImageUrl ? '--widget-background-image: url(' . $backgroundImageUrl . ');' : null,
+        // A file name may hold what ends an address in CSS.
+        $backgroundImageUrl ? '--widget-background-image: url(' . strtr($backgroundImageUrl, [' ' => '%20', '(' => '%28', ')' => '%29', '"' => '%22', "'" => '%27', ';' => '%3B']) . ');' : null,
     ]));
 @endphp
 
@@ -64,8 +65,8 @@
     id="widget-{{ substr(hash('sha256', $containerKey . '-' . $widget->key . "-{$index}"), 0, 16) }}"
     {{
         $attributes->class([
-            '@container widget widget-' . $widget->key,
-            $class => $class !== 'widget-' . $widget->key,
+            '@container widget widget-' . $widget->designKey(),
+            $class => $class !== 'widget-' . $widget->designKey(),
             $containerClass => $containerWidth === ContainerWidthEnum::Full,
             'w-full' => $containerColspan === 12,
             'py-4' => in_array('sm', $padding, true),

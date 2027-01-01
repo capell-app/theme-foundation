@@ -135,6 +135,18 @@ describe('carousel runtime', () => {
         expect(options.grabCursor).toBe(true)
     })
 
+    // Outcome: a visitor who drags a banner sees the next slide, not the page the banner links to.
+    it('keeps a drag from opening the link it starts on', () => {
+        document.body.innerHTML = createCarouselMarkup(
+            'data-carousel-touch="1" data-carousel-id="linked-carousel"',
+        )
+
+        const swiper = initCarousel(document.querySelector('.swiper'))
+
+        expect(swiper.settings.allowTouchMove).toBe(true)
+        expect(swiper.settings.preventClicks).toBe(true)
+    })
+
     it('does not enable autoplay when the visitor prefers reduced motion', () => {
         const originalMatchMedia = window.matchMedia
         window.matchMedia = vi.fn(() => ({ matches: true }))

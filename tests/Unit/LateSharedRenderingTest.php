@@ -10,6 +10,7 @@ use Capell\FoundationTheme\Console\Commands\GenerateTailwindAssetsCommand;
 use Capell\FoundationTheme\Http\Controllers\FoundationDynamicFormFragmentController;
 use Capell\FoundationTheme\Providers\FoundationThemeServiceProvider;
 use Capell\Frontend\Console\Commands\GenerateTailwindAssetsCommand as FrontendGenerateTailwindAssetsCommand;
+use Capell\LayoutBuilder\Http\Middleware\ThrottlePublicLayoutRequests;
 use Capell\LayoutBuilder\LayoutBuilderServiceProvider;
 use Capell\Tests\Support\InstalledRuntimeParity;
 use Capell\Tests\Support\InstalledRuntimeState;
@@ -60,7 +61,7 @@ it('isolates shared fragment registration during Layout Builder installation and
                 expect($routes)->toHaveCount(1)
                     ->and($routes[0]->getName())->toBe('capell-theme-foundation.dynamic-form-fragments.show')
                     ->and($routes[0]->uri())->toBe('_capell/foundation-dynamic-form/{reference}')
-                    ->and($routes[0]->middleware())->toBe(['web']);
+                    ->and($routes[0]->middleware())->toBe(['web', ThrottlePublicLayoutRequests::class]);
 
                 for ($refresh = 0; $refresh < 2; $refresh++) {
                     RefreshInstalledPackageRuntimeAction::run($package);

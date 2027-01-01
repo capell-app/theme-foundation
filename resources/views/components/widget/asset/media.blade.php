@@ -1,9 +1,14 @@
 @php
     use Capell\Core\Enums\ContainerWidthEnum;
     use Capell\Frontend\Facades\Frontend;
+    use Capell\LayoutBuilder\Actions\GetWidgetContainerWidthAction;
     use Illuminate\Support\Str;
 
     $theme = Frontend::theme();
+    // The widget's own width decides, as it does in the wrapper: at full width only these classes keep it off the edge.
+    $ownWidth = $widget->getMeta('container') === null && ($containerWidth ?? null) instanceof ContainerWidthEnum
+        ? $containerWidth
+        : GetWidgetContainerWidthAction::run($widget);
 @endphp
 
 @props([
@@ -21,18 +26,19 @@
     'widget',
     'widget_theme' => $widget->getMeta('widget_theme'),
 ])
+
 @if ($assets->isNotEmpty() || ! config('capell-layout-builder.widget.skip_render_empty', true))
     <x-capell-theme-foundation::widget.wrapper
-        :class="'capell-asset-media widget-media-gallery' . ($containerWidth === ContainerWidthEnum::Full ? ' px-4' : '')"
+        :class="'capell-asset-media widget-media-gallery' . ($ownWidth === ContainerWidthEnum::Full ? ' px-4' : '')"
         :$container
         :$containerKey
-        :$containerWidth
+        :container-width="$ownWidth"
         :index="$loop->index"
         :$widget
     >
         @if ($widget->translation)
             <x-capell::content
-                :class="'mb-5' . ($containerWidth === ContainerWidthEnum::Full ? ' container' : '')"
+                :class="'mb-5' . ($ownWidth === ContainerWidthEnum::Full ? ' container' : '')"
                 :compact="true"
                 align="center"
                 :content="$widget->translation->content"

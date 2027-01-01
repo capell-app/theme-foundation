@@ -136,6 +136,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `SeedStarterHomepageAction`
 - `SetupFoundationThemePackageAction`
 - `ApplyFoundationThemeSiteSpecAction`
+- `SplitPageBlocksAction`
 - `ValidateThemeCatalogueEntryAction`
 - `WidgetIsSlotAction`
 - `WidgetOpensPageAction`
@@ -175,6 +176,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `FoundationThemeTokensData`
 - `LayoutNeighborLinksData`
 - `NewsletterFormData`
+- `PageContentPartData`
 - `PageContentRenderData`
 - `ResultsListingData`
 - `ResultsPaginationData`
@@ -326,6 +328,7 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `packages/theme-foundation/resources/views/theme/chrome/navigation.blade.php`
 - `packages/theme-foundation/resources/views/theme/page.blade.php`
 - `packages/theme-foundation/resources/views/theme/partials/desktop-submenu.blade.php`
+- `packages/theme-foundation/resources/views/theme/partials/header-fit.blade.php`
 - `packages/theme-foundation/resources/views/theme/partials/mobile-navigation.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/changelog-stream--grid.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/changelog-stream.blade.php`
@@ -372,6 +375,10 @@ Foundation Theme is an **Available** Capell theme in the **Capell Themes** produ
 - `packages/theme-foundation/resources/views/theme/sections/search.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/stats-display-band--light.blade.php`
 - `packages/theme-foundation/resources/views/theme/sections/stats-display-band.blade.php`
+- `packages/theme-foundation/resources/views/visitor-page.blade.php`
+- `packages/theme-foundation/resources/views/visitor-page/plain.blade.php`
+- `packages/theme-foundation/resources/views/visitor-page/styles.blade.php`
+- `packages/theme-foundation/resources/views/visitor-page/themed.blade.php`
 - `packages/theme-foundation/resources/views/widget/kitchen-sink/reference.blade.php`
 - `packages/theme-foundation/resources/views/widgets/auth-menu.blade.php`
 

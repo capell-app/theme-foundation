@@ -9,6 +9,7 @@ use Capell\Admin\Contracts\Themes\ThemeEditorExtension;
 use Capell\Admin\Data\Extensions\ExtensionManagementSurfaceData;
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\Core\Actions\RegisterBlazeOptimizedViewsAction;
+use Capell\Core\Contracts\Pageable;
 use Capell\Core\Contracts\ProjectBuild\ProjectBuildArtifactHandler;
 use Capell\Core\Contracts\Rendering\FrontendResourceContributor;
 use Capell\Core\Contracts\SiteSpec\SiteSpecApplier;
@@ -91,6 +92,7 @@ use Capell\FoundationTheme\Support\Themes\ActivePresetSectionVariants;
 use Capell\FoundationTheme\Support\Themes\FoundationPresetLooks;
 use Capell\FoundationTheme\Support\Upgrade\MoveHeroEyebrowToKickerUpgradeStep;
 use Capell\FoundationTheme\Support\View\FoundationThemePublicUrlViewComposer;
+use Capell\FoundationTheme\Support\View\VisitorPageFrame;
 use Capell\FoundationTheme\View\Components\Actions as ActionsComponent;
 use Capell\FoundationTheme\View\Components\App\Body as AppBodyComponent;
 use Capell\FoundationTheme\View\Components\Footer\Index as FooterIndexComponent;
@@ -109,6 +111,7 @@ use Capell\FoundationTheme\View\Components\Widget\Page\Breadcrumbs as PageBreadc
 use Capell\FoundationTheme\View\Components\Widget\Page\Children as PageChildrenComponent;
 use Capell\FoundationTheme\View\Components\Widget\Page\Content as PageContentComponent;
 use Capell\FoundationTheme\View\Components\Widget\Page\Latest as PageLatestComponent;
+use Capell\FoundationTheme\View\Components\Widget\Page\Pages as PagesComponent;
 use Capell\FoundationTheme\View\Components\Widget\Page\Siblings as PageSiblingsComponent;
 use Capell\FoundationTheme\View\Components\Widget\Slot as SlotComponent;
 use Capell\FoundationTheme\View\Composers\HeroHeadingLevelViewComposer;
@@ -137,6 +140,7 @@ use Capell\LayoutBuilder\Contracts\ThemePreviewCssContributor;
 use Capell\LayoutBuilder\Data\WidgetExtensions\WidgetExtensionCapabilitiesData;
 use Capell\LayoutBuilder\Data\WidgetExtensions\WidgetExtensionDefinitionData;
 use Capell\LayoutBuilder\Enums\FrontendComponentKeyEnum;
+use Capell\LayoutBuilder\Enums\WidgetGeneralFieldEnum;
 use Capell\LayoutBuilder\LayoutBuilderServiceProvider;
 use Capell\LayoutBuilder\Support\LayoutAreas\LayoutAreaRegistry;
 use Capell\LayoutBuilder\Support\WidgetExtensions\WidgetExtensionRegistrar;
@@ -144,6 +148,7 @@ use Capell\LayoutBuilder\Support\Widgets\WidgetPickerCopyRegistry;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Contracts\Console\Kernel as KernelContract;
 use Illuminate\Contracts\View\Factory as ViewFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Console\Kernel;
 use Illuminate\Foundation\Events\LocaleUpdated;
@@ -153,6 +158,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\View as ViewFacade;
 use Illuminate\View\FileViewFinder;
+use Illuminate\View\View;
 use Livewire\Livewire;
 use Override;
 use ReflectionProperty;
@@ -216,6 +222,7 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
             assets: ['css' => 'vendor/capell-theme-foundation/theme-foundation.css'],
             runtime: FrontendRuntime::Blade,
             frontend: [
+                'colourUses' => ['primaryColor' => 'capell-theme-foundation::theme.primary_colour_use'],
                 'sectionVariants' => [
                     'hero' => ['default', 'page', 'split', 'stacked', 'full-bleed'],
                     'features' => ['default', 'strip', 'people', 'questions'],
@@ -588,6 +595,9 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
             'capell-theme-foundation::components.widget.modern.hero-banner',
         ], FoundationThemePublicUrlViewComposer::class);
         HeroHeadingLevelViewComposer::register();
+        ViewFacade::composer('capell::visitor-page', static function (View $view): void {
+            $view->with('visitorPageFrame', resolve(VisitorPageFrame::class));
+        });
     }
 
     private function registerSettingsSchemas(): void
@@ -635,7 +645,7 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         $layout = $event->renderContext->layout;
         $page = $event->renderContext->page;
 
-        if (! $site instanceof Site || ! $language instanceof Language || ! $layout instanceof Layout || ! $page instanceof Page) {
+        if (! $site instanceof Site || ! $language instanceof Language || ! $layout instanceof Layout || ! $page instanceof Pageable || ! $page instanceof Model) {
             return;
         }
 
@@ -646,6 +656,10 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
             page: $page,
             setFrontendData: fn (string $key, mixed $value): FrontendContextReader => $event->context->setFrontendData($key, $value),
         );
+
+        if (! $page instanceof Page) {
+            return;
+        }
 
         // An article brings its own links to the articles before and after it.
         if ((bool) $page->getMeta('with_next_prev') && $event->context->getFrontendData('blog.article.render_data') === null) {
@@ -765,7 +779,8 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         );
         $setFrontendData(
             'foundation.footer.site_languages',
-            SiteLoader::pageLanguages($site, $language, $page),
+            // A page made for one request, such as a booking form, has no address in another language.
+            $page->exists ? SiteLoader::pageLanguages($site, $language, $page) : [],
         );
         $setFrontendData(
             'foundation.footer.latest_pages',
@@ -824,6 +839,9 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
     {
         $this->callAfterResolving(WidgetPickerCopyRegistry::class, static function (WidgetPickerCopyRegistry $registry): void {
             foreach (FoundationSectionWidgetComponentEnum::cases() as $component) {
+                // A section keeps its own words and buttons, and only the hero has a place for the general picture.
+                $registry->registerDrawn($component->value, ...$component === FoundationSectionWidgetComponentEnum::Hero ? [WidgetGeneralFieldEnum::Picture] : []);
+
                 if (! Lang::has('capell-theme-foundation::widget_picker.' . $component->name . '.name')) {
                     continue;
                 }
@@ -834,6 +852,7 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
                     $component->icon(),
                     // FoundationDemoContent names each widget "Foundation Hero (homepage)" or "Foundation Content-listing (directory)".
                     static fn (string $stored): bool => preg_match('/^Foundation [A-Za-z-]+ \([^()]+\)$/', $stored) === 1,
+                    'written',
                 );
             }
         });
@@ -1142,6 +1161,7 @@ final class FoundationThemeServiceProvider extends AbstractPackageServiceProvide
         Blade::component(PageChildrenComponent::class, 'capell::widget.page.children');
         Blade::component(PageLatestComponent::class, 'capell::widget.page.latest');
         Blade::component(PageSiblingsComponent::class, 'capell::widget.page.siblings');
+        Blade::component(PagesComponent::class, 'capell::widget.asset.pages');
     }
 
     private function registerFoundationSectionWidgetRenderables(): void

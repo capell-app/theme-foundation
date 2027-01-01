@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Capell\FoundationTheme\Actions;
 
+use Capell\Core\Contracts\Media\MediaContract;
 use Capell\Core\Contracts\Pageable;
 use Capell\Core\Data\ImageSourceData;
 use Capell\Core\Enums\ContentStructure;
 use Capell\Core\Models\Layout;
 use Capell\Core\Models\Media;
+use Capell\Core\Support\Content\PageHeading;
 use Capell\FoundationTheme\Data\PageContentRenderData;
 use Capell\Frontend\Facades\Frontend;
 use Capell\LayoutBuilder\Actions\ResolvePageContentStructureAction;
@@ -21,6 +23,21 @@ final class BuildPageContentRenderDataAction
 {
     use AsFake;
     use AsObject;
+
+    /**
+     * The blocks a page still holds after it was switched to HTML, which the model gives as the stored text. A visitor
+     * would read them as code.
+     *
+     * @return list<mixed>|null
+     */
+    public static function storedBlocks(mixed $content): ?array
+    {
+        $blocks = is_string($content) && preg_match('/^\s*\[\s*[{\]]/', $content) === 1 ? json_decode($content, true) : null;
+
+        return is_array($blocks) && array_all($blocks, static fn (mixed $block): bool => is_array($block) && is_string($block['type'] ?? null))
+            ? array_values($blocks)
+            : null;
+    }
 
     /**
      * @param  array<int, string>  $pageContents
@@ -38,8 +55,21 @@ final class BuildPageContentRenderDataAction
         $imageAlt = data_get($imageTranslation, 'meta.alt');
         $content = data_get($translation, 'content');
         $title = data_get($translation, 'title');
-        $displayTitle = data_get($translation, 'meta.hero_title');
-        $contentStructure = ResolvePageContentStructureAction::run($page) ?? ContentStructure::Html;
+        $heading = PageHeading::of($translation);
+        // "Edit with blocks" and "Edit as HTML" leave what is stored as it is until the page is saved, so what is
+        // stored says how to draw it.
+        $content = self::storedBlocks($content) ?? $content;
+        $contentStructure = match (true) {
+            is_string($content) => ContentStructure::Html,
+            is_array($content) => ContentStructure::Blocks,
+            default => ResolvePageContentStructureAction::run($page) ?? ContentStructure::Html,
+        };
+        $blocks = is_array($content) ? $content : [];
+
+        // A picture from a package's own library keeps its words on its own row.
+        if ($image instanceof MediaContract && ! $image instanceof Media) {
+            $imageAlt = $image->getCustomProperty('alt');
+        }
 
         // An uploaded file or web address has no alt text of its own, and the title may not be drawn.
         if ($image instanceof ImageSourceData) {
@@ -49,20 +79,20 @@ final class BuildPageContentRenderDataAction
         $hasTitle = in_array('title', $pageContents, true) && $showPageTitle;
 
         return new PageContentRenderData(
-            image: $image instanceof Media || $image instanceof ImageSourceData ? $image : null,
+            image: $image,
             imageAlt: is_string($imageAlt) && $imageAlt !== '' ? $imageAlt : null,
             content: is_string($content) ? $content : null,
             contentStructure: $contentStructure,
             hasContent: in_array('content', $pageContents, true) && (
                 (is_string($content) && $content !== '')
-                || ($contentStructure === ContentStructure::Blocks && is_array($content) && $content !== [])
+                || $blocks !== []
             ),
             hasTitle: $hasTitle,
-            title: is_string($displayTitle) && $displayTitle !== ''
-                ? $displayTitle
-                : (is_string($title) ? $title : null),
-            blocks: $contentStructure === ContentStructure::Blocks && is_array($content) ? $content : [],
+            title: $heading->words ?? (is_string($title) ? $title : null),
+            blocks: $blocks,
             heroText: $hasTitle ? $this->heroText($page, $translation, $content, $layout) : null,
+            parts: SplitPageBlocksAction::run($blocks),
+            heading: $heading,
         );
     }
 

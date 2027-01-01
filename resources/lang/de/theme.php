@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'primary_colour_use' => 'Färbt den Schieberegler in einer Preistabelle. Schaltflächen und Links nehmen die Akzentfarbe.',
     // The one line on the Themes screen: which kind of site it is for and what a visitor sees. At most 90 characters.
     'description' => 'Für Vereine, Büchereien und Treffpunkte, mit Öffnungszeiten, Terminen und Hinweisen.',
 

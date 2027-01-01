@@ -8,6 +8,7 @@ use Capell\Core\Support\Security\PublicUrlSanitizer;
 use Capell\FoundationTheme\Actions\ResolveFoundationImageLoadingAction;
 use Capell\FoundationTheme\Actions\ResolveFoundationSectionAnchorAction;
 use Capell\FoundationTheme\Data\FoundationImageLoadingData;
+use Capell\FoundationTheme\Support\SectionPicture;
 use Capell\Frontend\Data\PublicPageRenderData;
 use Capell\Frontend\Facades\Frontend;
 use Capell\Frontend\Support\Render\PublicRenderDataScope;
@@ -80,7 +81,18 @@ final class FoundationSection extends AbstractWidget
     protected function viewData(): array
     {
         $sectionMeta = is_array($this->widget->meta) ? $this->widget->meta : [];
+        // A picture that was uploaded for a card goes before the address the card came with.
+        foreach (['items', 'features', 'pictures'] as $list) {
+            if (is_array($sectionMeta[$list] ?? null)) {
+                $sectionMeta[$list] = array_map(static fn (mixed $row): mixed => SectionPicture::of($row), $sectionMeta[$list]);
+            }
+        }
+
         $sectionType = is_string($sectionMeta['type'] ?? null) ? $sectionMeta['type'] : '';
+
+        if ($sectionType === 'hero') {
+            $sectionMeta = SectionPicture::inHero($this->widget, $sectionMeta);
+        }
 
         if ($sectionType === 'features' && is_array($sectionMeta['items'] ?? null)) {
             $sectionMeta['features'] = $sectionMeta['items'];

@@ -24,6 +24,7 @@
     $themeChrome = app(ThemeChrome::class);
     $headerFile = $themeChrome->header($themeMeta['header_file'] ?? null, $theme?->key);
     $footerFile = $themeChrome->footer($themeMeta['footer_file'] ?? null, $theme?->key);
+    $shellClass = $themeChrome->shellClass($theme?->key);
 @endphp
 
 <div
@@ -42,7 +43,7 @@
         @if ($headerFile !== null)
             <x-dynamic-component :component="$headerFile" />
         @else
-            <x-capell::header.index />
+            <x-capell::header.index :shell-class="$shellClass" />
         @endif
     @endif
 
@@ -62,7 +63,7 @@
         {{ $footer }}
     @elseif ($footer !== false && (! array_key_exists('footer', $themeMeta) || $themeMeta['footer'] !== false))
         @if (($footerFile ?? 'capell::footer') === 'capell::footer')
-            <x-capell::footer.index />
+            <x-capell::footer.index :shell-class="$shellClass" />
         @else
             <x-dynamic-component :component="$footerFile" />
         @endif

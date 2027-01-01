@@ -147,16 +147,20 @@
                             @if (! $loop->first) hidden @endif
                         >
                             @if (! empty($item['image']))
-                                <x-capell::image-source
-                                    :image="$item['image']"
-                                    alt=""
-                                    width="1200"
-                                    height="675"
-                                    loading="{{ $secondaryImageLoading ?? 'lazy' }}"
-                                    decoding="async"
-                                    sizes="(min-width: 1024px) 48vw, 92vw"
-                                    class="aspect-[16/9] w-full object-cover"
-                                />
+                                <x-capell-block-library::picture-link
+                                    :url="$item['url'] ?? null"
+                                >
+                                    <x-capell::image-source
+                                        :image="$item['image']"
+                                        alt=""
+                                        width="1200"
+                                        height="675"
+                                        loading="{{ $secondaryImageLoading ?? 'lazy' }}"
+                                        decoding="async"
+                                        sizes="(min-width: 1024px) 48vw, 92vw"
+                                        class="aspect-[16/9] w-full object-cover"
+                                    />
+                                </x-capell-block-library::picture-link>
                             @endif
 
                             <div class="grid gap-4 p-6 sm:p-8">

@@ -62,7 +62,7 @@ function foundationThemeFinalView(mixed $view): View
 it('builds enabled layout neighbor links from adjacent published pages', function (): void {
     [$language, $site, $type] = foundationThemeFinalPageSurface();
 
-    Page::factory()
+    $previousPage = Page::factory()
         ->site($site)
         ->type($type)
         ->published(CarbonImmutable::parse('2026-04-01 10:00:00'))
@@ -78,7 +78,7 @@ it('builds enabled layout neighbor links from adjacent published pages', functio
         ->withTranslations($language, ['title' => 'Current'], slug: 'current-page')
         ->create(['meta' => ['with_next_prev' => true]]);
 
-    Page::factory()
+    $nextPage = Page::factory()
         ->site($site)
         ->type($type)
         ->published(CarbonImmutable::parse('2026-04-03 10:00:00'))
@@ -89,8 +89,8 @@ it('builds enabled layout neighbor links from adjacent published pages', functio
     $neighbors = BuildLayoutNeighborLinksDataAction::run($currentPage, $site, $language);
 
     expect($neighbors->shouldRender())->toBeTrue()
-        ->and($neighbors->previousPage)->toBeInstanceOf(Page::class)
-        ->and($neighbors->nextPage)->toBeInstanceOf(Page::class);
+        ->and($neighbors->previousPage?->getKey())->toBe($previousPage->getKey())
+        ->and($neighbors->nextPage?->getKey())->toBe($nextPage->getKey());
 });
 
 it('mounts successful child and sibling page widgets with hydrated frontend context', function (): void {
@@ -275,7 +275,7 @@ it('lists only the pages chosen for the page a visitor is on, and none of its dr
     }
 });
 
-it('covers page asset table query branches and selected record submission', function (): void {
+it('offers every page for a section except those already in it', function (): void {
     $language = Language::factory()->english()->create();
     $excludedPage = Page::factory()->withTranslations($language)->create();
     $eligiblePage = Page::factory()->withTranslations($language)->create();
@@ -303,9 +303,6 @@ it('covers page asset table query branches and selected record submission', func
     expect($query->pluck('id')->all())->toContain($eligiblePage->getKey())
         ->not->toContain($excludedPage->getKey())
         ->and($component->getTableRecordKey($uuidModel))->toBe('8fd9d7f7-e9a3-44b5-a9d8-88e5fb308c92');
-
-    $component->isDisabled = true;
-    $component->selectRecords();
 });
 
 it('rewrites media urls for local overrides paths query strings and active domains', function (): void {
@@ -474,7 +471,7 @@ it('renders navigation and breadcrumbs with frontend context data', function ():
         ->and(foundationThemeFinalView($breadcrumbs->render())->name())->toBe('capell-theme-foundation::components.widget.page.breadcrumbs');
 });
 
-it('covers content neighbor links and small frontend context helper branches', function (): void {
+it('finds the pages before and after the current one, the slot widgets and the loaded background picture', function (): void {
     [$language, $site, $type] = foundationThemeFinalPageSurface();
     $theme = Theme::factory()->defaultMeta()->create();
     $layout = Layout::factory()->site($site)->create(['admin' => []]);
@@ -524,8 +521,8 @@ it('covers content neighbor links and small frontend context helper branches', f
 
     $content = new Content([], 'main', 0, new stdClass, $widget);
 
-    expect($content->previousPage)->toBeInstanceOf(Page::class)
-        ->and($content->nextPage)->toBeInstanceOf(Page::class)
+    expect($content->previousPage?->translation?->title)->toBe('Previous')
+        ->and($content->nextPage?->translation?->title)->toBe('Next')
         ->and(WidgetIsSlotAction::run($slotWidget))->toBeTrue()
         ->and(ResolveLoadedWidgetBackgroundImageAction::run($backgroundWidget))->toBe($media);
 });

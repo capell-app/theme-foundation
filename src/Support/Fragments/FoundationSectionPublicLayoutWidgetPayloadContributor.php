@@ -10,6 +10,7 @@ use Capell\FoundationTheme\Enums\FoundationSectionWidgetComponentEnum;
 use Capell\FoundationTheme\View\Components\Widget\FoundationSection;
 use Capell\LayoutBuilder\Contracts\PublicLayoutWidgetPayloadContributor;
 use Capell\LayoutBuilder\Models\Widget;
+use Capell\LayoutBuilder\Support\Words\WordsByLanguage;
 use Illuminate\Support\Fluent;
 
 /**
@@ -80,7 +81,7 @@ final class FoundationSectionPublicLayoutWidgetPayloadContributor implements Pub
             return null;
         }
 
-        $sectionMeta = $this->sourceSectionMeta($widget);
+        $sectionMeta = $this->sourceSectionMeta($widget, $language);
 
         if ($sectionMeta === null) {
             return null;
@@ -102,7 +103,7 @@ final class FoundationSectionPublicLayoutWidgetPayloadContributor implements Pub
      *
      * @return array<string, mixed>|null
      */
-    private function sourceSectionMeta(Widget $widget): ?array
+    private function sourceSectionMeta(Widget $widget, Language $language): ?array
     {
         $widgetId = $widget->getKey();
 
@@ -116,7 +117,7 @@ final class FoundationSectionPublicLayoutWidgetPayloadContributor implements Pub
             return null;
         }
 
-        return is_array($sourceWidget->meta) ? $sourceWidget->meta : [];
+        return WordsByLanguage::in(is_array($sourceWidget->meta) ? $sourceWidget->meta : [], $language->code);
     }
 
     private function isSafeRoute(): bool

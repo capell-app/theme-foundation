@@ -22,7 +22,7 @@
     data-form-encouraging
 >
     <div class="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:py-16">
-        @include('capell-theme-foundation::theme.sections.partials.form-head', ['section' => $section, 'formHandle' => $formHandle])
+        @include('capell-theme-foundation::theme.sections.partials.form-head', ['section' => $section])
 
         @if (is_int($formHandle) || (is_string($formHandle) && $formHandle !== ''))
             <x-capell::form-embed
@@ -31,6 +31,8 @@
                 :fallback-message="$fallbackMessage"
                 :fallback-label="$fallbackLabel"
                 :fallback-url="$fallbackUrl"
+                :without-name="filled($section->heading ?? null)"
+                :without-description="filled($section->summary ?? null)"
                 class="grid gap-5"
             />
         @elseif ($formDeliveryFragmentUrl)

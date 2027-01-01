@@ -30,6 +30,8 @@ final class ResolveThemeFormEmbedDataAction
         string $fallbackMessage = '',
         string $fallbackLabel = '',
         string $fallbackUrl = '',
+        bool $withoutName = false,
+        bool $withoutDescription = false,
     ): ThemeFormEmbedData {
         $handle = $this->normalizeHandle($handle);
         $instanceId = Str::slug($instanceId);
@@ -44,6 +46,8 @@ final class ResolveThemeFormEmbedDataAction
                 'fallback_message' => trim($fallbackMessage),
                 'fallback_label' => trim($fallbackLabel),
                 'fallback_url' => PublicUrlSanitizer::sanitize($fallbackUrl),
+                'without_name' => $withoutName ?: null,
+                'without_description' => $withoutDescription ?: null,
             ], static fn (mixed $value): bool => $value !== null && $value !== ''),
             available: $handle !== null
                 && $this->availability->livewireComponentAvailable(

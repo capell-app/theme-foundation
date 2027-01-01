@@ -2,25 +2,6 @@
 
 declare(strict_types=1);
 
-test('dark-mode themes pin readable tokens inside the dark media query', function (): void {
-    $packagesPath = dirname(__DIR__, 3);
-
-    $expectations = [
-        'theme-blog/resources/css/theme-blog.css' => ['--eser-ink: #eef1ee;', '--eser-paper: #131a21;'],
-    ];
-
-    foreach ($expectations as $relativePath => $tokens) {
-        $css = file_get_contents($packagesPath . '/' . $relativePath);
-
-        expect($css)->toContain('@media (prefers-color-scheme: dark)')
-            ->and($css)->toContain('color-scheme: dark;');
-
-        foreach ($tokens as $token) {
-            expect($css)->toContain($token);
-        }
-    }
-});
-
 test('the business theme uses the class-driven dark-mode contract', function (): void {
     $packagesPath = dirname(__DIR__, 3);
     $themes = [

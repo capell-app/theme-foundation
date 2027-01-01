@@ -37,7 +37,8 @@ it('attaches the translated heading scale helper to the live settings field', fu
     Assert::assertInstanceOf(Component::class, $headingScale);
 
     expect(foundationThemeHelperText($headingScale))
-        ->toBe('Controls the relative sizes and line heights of h1, h2 and h3 headings in the Foundation theme.');
+        ->toBe(__('capell-theme-foundation::form.heading_scale_helper'))
+        ->toContain('headings');
 });
 
 it('offers the body font, reading width, elevation and heading tracking with every catalogue choice in plain words', function (): void {

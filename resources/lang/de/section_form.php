@@ -32,6 +32,7 @@ return [
     'small_line' => 'Kleine Zeile über der Überschrift',
     'buttons' => 'Schaltflächen',
     'trail' => 'Weg zurück: Links über der Überschrift',
+    'picture' => 'Bild',
     'picture_alt' => 'Was auf dem Bild zu sehen ist',
     'picture_url' => 'Adresse des Bildes',
     'credit' => 'Wer das Bild gemacht hat',

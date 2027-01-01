@@ -4,6 +4,7 @@
     use Capell\Core\Enums\AssetComponentEnum;
     use Capell\Core\Enums\RenderableTypeEnum;
     use Capell\Core\Facades\CapellCore;
+    use Capell\Core\Support\Content\PageHeading;
     use Capell\Core\Support\Security\PublicHtmlSanitizer;
     use Capell\FoundationTheme\Actions\BuildArticleListItemsAction;
     use Capell\FoundationTheme\Actions\ResolveListedTextAction;
@@ -40,7 +41,7 @@
         ->map(fn (object $widgetAsset): ?object => method_exists($widgetAsset, 'getRelations') ? ($widgetAsset->getRelations()['asset'] ?? null) : null)
         ->filter()
         ->values();
-    $isArticleListWidget = in_array($widget->key, ['latest-articles', 'popular-articles'], true);
+    $isArticleListWidget = in_array($widget->designKey(), ['latest-articles', 'popular-articles'], true);
     $isArticlePod = $isArticleListWidget && $containerKey === 'sidebar' && $pages->isNotEmpty();
     $articleItems = $isArticleListWidget
         ? BuildArticleListItemsAction::run($pages, withImage: $withImage, withDate: $withDate, withSummary: $withSummary)
@@ -84,6 +85,7 @@
                     :muted="in_array($containerKey, $theme->secondary_containers)"
                     :text-align="$widget->getMeta('align')"
                     :title="$showTitle ? ($widget->translation?->title ?: ($showPageTitle ? $currentPageTranslation?->title : null)) : null"
+                    :heading="$showPageTitle && ! $widget->translation?->title ? PageHeading::ofTitle($currentPageTranslation)->ifFormatted() : null"
                     :heading-style="$widget->getMeta('heading_style')"
                     :heading-tag="$showPageTitle ? 'h1' : $widget->getMeta('heading_tag', 'h2')"
                 />
@@ -134,11 +136,10 @@
                             ])
                             >
                                 @if ($articleItem->image)
-                                    <a
-                                        href="{{ $articleItem->url }}"
-                                        title="{{ $articleItem->title }}"
-                                        class="block aspect-[16/8] min-w-0 overflow-hidden rounded-md bg-[var(--foundation-muted-bg)] after:!hidden after:!content-none"
-                                        @wireNavigate
+                                    <x-capell-block-library::picture-link
+                                        :url="$articleItem->url"
+                                        navigate
+                                        class="aspect-[16/8] min-w-0 overflow-hidden rounded-md bg-[var(--foundation-muted-bg)]"
                                     >
                                         <x-capell::image-source
                                             :image="$articleItem->image"
@@ -149,7 +150,7 @@
                                             sizes="(min-width: 1024px) 18rem, 92vw"
                                             class="h-full w-full object-cover object-center transition duration-500 group-hover/latest:scale-[1.04]"
                                         />
-                                    </a>
+                                    </x-capell-block-library::picture-link>
                                 @endif
 
                                 <div class="flex min-w-0 flex-col gap-2">

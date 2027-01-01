@@ -4,6 +4,56 @@ All notable changes to `capell-app/theme-foundation` will be documented in this 
 
 ## Unreleased
 
+- The picture of a page no longer covers the start of its text on a wide screen. It did on pages with Foundation's own sections, such as the visit page of the sample site.
+- **Form** shows one heading and one text: those of the block, and the form's own only where the block has none. Visitors read both, one above the other. Needs the Form Builder of this release.
+- A picture is asked for only where the section shows one. The **Opening hours**, the contact section and others took a picture, said visitors see it now, and never showed it. A picture that was already chosen stays in the form.
+- A picture chosen for the **Hero** section is the one visitors see. Before, the hero went on showing the picture of the design.
+- **Call to action**, **Proof**, **Search** and **Form** ask for the heading and text they show. What was typed there before went nowhere.
+- **Features** shows its own picture when pages are listed in it.
+- The pictures on cards, and those beside a list, can be changed in the visual editor. An Editor can do it too, on their own copy of a page.
+- The cards and the opening of a page can be written in each language of the site. Needs the Layout Builder of this release.
+- The file name of a picture is no longer read out or shown under it.
+- The heading and the pictures of a **Gallery** stand clear of the edge of the window.
+- **Page siblings** shows its pages. On a live site the widget was missing without a word, because its view asked the database.
+- **Page cards** shows the pages somebody added, in the order they were added. It drew nothing.
+- The Foundation view of a **Hero** widget draws the widget’s picture, which the form now asks for.
+- An own copy of a widget keeps the look of the widget it came from. Needs the Layout Builder of this release.
+- Every level of a menu can be reached. On a wide window all levels open in one list that stays inside the window and scrolls when it is long; the third level lay outside the window or closed again. On a phone each level stands further in than the one above it.
+- The name of a menu item with others under it is a link to its page, and the arrow beside it opens the list, with the mouse, on a phone and with the keyboard.
+- With Privacy Centre, the **Cookie settings** link stands with the legal links at the foot of the page.
+- Applying a changed site spec keeps the main colour somebody chose in the theme settings.
+- The words and the picture of a page use the whole width of the page. The picture stood above the words, or left a fifth of a wide window empty beside it. On an upright tablet they stand side by side too.
+- A search section searches the site it stands on, also when that site is below a path. With Search installed it needs Search 1.0.64 or later.
+- A long breadcrumb goes on beside the house on a phone. The house stood alone on its line.
+- The footer and the language button take their colours from the colour set of the site, light and dark. They were grey under every set. Footer colours you chose stay.
+- The header, the opening, the text and the footer of a page start on one line, and the space between the breadcrumb and the text is smaller.
+- A theme without a header of its own can name the class that Foundation's header and footer wear.
+- A click on the picture of a card opens the page its title or button leads to: in banners, features, team members and the spotlight list. A card is one link for the keyboard and a screen reader; article lists, accordions and banners had two. Needs Layout Builder 1.0.68 or later.
+- Dragging a carousel with the mouse moves its slides. In banners and the gallery, letting go opened the page of the card under the mouse. A click still opens it.
+- A banner that is only a picture with a linked page can be reached with the keyboard, and a screen reader names the link.
+- The menu on a phone or tablet starts with the search box, and all its words begin on one line. The page one is on is told by its colour and weight, without a filled box, and the close button no longer covers the first entry.
+- A site without a menu has the switch between light and dark too.
+- Requires Navigation 1.0.66 or later, whose menu can stand behind its button on a wide window.
+- The search button stands at the end of the header, beside the switch between light and dark, wherever the menu shows. It stood against the last word of the menu.
+- The header stays on one line at every width. What does not fit goes into the menu, the last part first: the menu itself, then what you added to the header. It wrapped onto a second row or ran off the page. A header without a menu gets a button for what does not fit.
+- What you add to the header takes the colour of the header, so it can be read on a dark one.
+- The first link of an open menu can be read on a dark menu. It took the main colour of the theme while it had the focus.
+- The picture of a page stands beside its title only when both have room, and above it otherwise. In a narrow column the title was squeezed until a word broke.
+- The picture that a theme's sample page shows beside its text has alternative text. The page editor and Media health warned about it on a new site.
+- A live widget keeps the reference it was drawn with.
+- The form section shares the request limit of the other parts of a page.
+- A logo chosen from the library shows in the header and footer, and its colours are read as those of an uploaded one, so it can be read in light and dark mode. The background of a widget and the pictures in banners may come from the library too. Needs the Core release that reads library pictures.
+- The background of a widget shows when the name of its file has a space or a bracket in it.
+- A page picture chosen from the library shows in the page, in result lists and on cards, with its own alternative text. Needs the Core release that reads library pictures.
+- A page looks the same to visitors after **Edit with blocks**. Its list bullets and the picture beside its text were gone, and until the first save its text was too. **Edit as HTML** no longer shows the stored blocks as code before the page is saved.
+- A new site opens with a picture of a desk by a window. It showed a library, whatever the business. Sites that exist keep the picture they have.
+- A page an extension gives a visitor at an address of its own, such as a booking form or a confirmation from an email, stands inside the site's theme, with its header, footer, fonts, fields and buttons, in light and dark mode. An extension extends `capell::visitor-page`. The page is never stored and stays out of search engines, and code that other extensions add to every page, such as visitor counting, is left out, because the address can belong to one person. Requires Capell Frontend 1.0.81 or later.
+- The title of a page of blocks is always one of the known heading levels.
+- The caption of a picture in the text of a page is darker in light mode, so it can be read.
+- **Page content** leaves out the heading of the page when a Hero above it already shows it.
+- On a section with a colour of its own, table headings, table cells, quotes and short pieces of code are readable in light and dark mode. The colour stays as chosen.
+- The colours window of the visual editor says what **Primary colour** is for: the slider in a price table. Buttons and links take the accent colour.
+- The big heading of a page shows the formatting it was given with **Edit as HTML**, in every theme, and the two classes `accent` and `muted` have a colour there. A theme of your own prints it with `Capell\Core\Support\Content\PageHeading`; without it, the plain title is shown as before.
 - `capell:install --demo` adds the theme's sample pages again. Before, the site had only a home page that says it is being prepared.
 - A preview of another theme shows that theme's own header and footer in its own style. Before, the page kept those of the site's theme, without their styles. The site's words, menus and contact details stay, and so does a header or footer of your own that no theme brought.
 - On a phone and a tablet the logo starts on one line with the page below it. It stood up to 10 pixels further left.
@@ -103,22 +153,15 @@ All notable changes to `capell-app/theme-foundation` will be documented in this 
 - A container hidden in Layout Builder no longer loads the sign-in menu script for the page.
 - Footer blocks share the width and sit side by side, with one to five blocks. Footer tags are outlined instead of filled.
 - Removed `capell:theme-migrate`, its rollback reports and the retired-theme doctor check. The 23 themes it moved sites off have been deleted, and no site used them.
-
 - Eight new Theme Studio presets for Foundation: Newsprint, Zine, Gallery, Terminal, Edition, Night stage, Studio and Supper. Each sets the light and dark colours, display font, corner radius and density, and every text colour meets WCAG AA in both schemes. A preset fills in only the settings left at their defaults, so colours and fonts a site chose stay. The display font setting also offers Sora, Playfair Display, IBM Plex Mono and JetBrains Mono, which Foundation already ships.
 - Foundation has a new default look: warm neutral greys in place of the teal palette, Schibsted Grotesk headings over Inter, one quiet button style with a tonal partner, crisp 1px borders and calmer type and spacing. Dark mode has its own warm near-black palette. Articles read in a centred column, an image that opens an article becomes a full-width lead image, and the header no longer breaks a one-word site name across two lines.
 - Five Brand settings rebrand a site: light and dark accent colours (buttons, links, focus and highlights, with a readable label and a lighter dark-mode shade worked out for you), display font, corner radius and density (button and control height). Colours still on the old teal defaults move to the neutral palette when the settings migrate; colours a site chose stay.
-
 - An upgrade from a release without the widgets table no longer stops before its migrations have run.
 - A SiteSpec that chooses the Foundation theme now sets the primary action colour from its primary brand colour, when that colour keeps white button text and surface text readable.
-
 - Moved the hard-coded English in the Foundation demo contact page, modern CTA section and kitchen-sink reference views into `capell-theme-foundation::demo` translation keys, with a guard test.
-
 - Added the Foundation consent-embed component (`<x-capell-theme-foundation::consent-embed>`). It renders a third-party embed only when the active theme declares the source origin for that widget in `frontend['embedOrigins']`, and inserts the iframe only after the visitor presses a keyboard-operable load button. Visitors who never consent keep a fallback link.
-
 - Hide stored container keys behind deterministic public presentation identifiers.
-
 - Pass the Widget media owner through nested builder content rendering.
-
 - **Important upgrade behaviour — footer containers become public:** the Foundation fallback footer, the affected legacy theme footer sections, and the Grounds and Switchboard custom footers now render the shared Layout Builder `footer` area. Editors who previously assigned a container to that area on any of the 23 affected themes will see its content become live immediately after upgrading. This is deliberate: existing containers are not hidden, unpublished, or gated behind a new setting.
 - Added the closed, typed DesignSpec v1 contract with bounded validation, canonical JSON, and explicit compatibility readers.
 - Added deterministic Foundation theme artifact compilation and validation without model-selected paths, dependencies, commands, or network access.

@@ -10,7 +10,7 @@ The dark version is a near-black page with peach buttons. It appears when a visi
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/theme-foundation).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.96`, `capell-app/core ^1.0.100`, `capell-app/frontend ^1.0.79`, `capell-app/layout-builder ^1.0.67`, `capell-app/navigation ^1.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.0`, `spatie/laravel-package-tools ^1.0`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.96`, `capell-app/core ^1.0.101`, `capell-app/frontend ^1.0.81`, `capell-app/layout-builder ^1.0.68`, `capell-app/navigation ^1.0.66`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.0`, `spatie/laravel-package-tools ^1.0`.
 - **Install:** `composer require capell-app/theme-foundation`.
 
 ## Quick Start
@@ -32,7 +32,7 @@ The package centralizes theme registration, token resolution, layout defaults, a
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.96`, `capell-app/core ^1.0.100`, `capell-app/frontend ^1.0.79`, `capell-app/layout-builder ^1.0.67`, `capell-app/navigation ^1.0`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.96`, `capell-app/core ^1.0.101`, `capell-app/frontend ^1.0.81`, `capell-app/layout-builder ^1.0.68`, `capell-app/navigation ^1.0.66`.
 - Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
 - Custom write integrations must preserve invalidation for `theme-foundation` cache tags.
 

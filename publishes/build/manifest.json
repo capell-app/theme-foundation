@@ -1,6 +1,6 @@
 {
     "resources/js/capell-frontend.js": {
-        "file": "assets/capell-frontend-6Y2BPLJZ.js",
+        "file": "assets/capell-frontend-DN5727UL.js",
         "name": "capell-frontend",
         "src": "resources/js/capell-frontend.js",
         "isEntry": true,
@@ -41,7 +41,7 @@
         "isDynamicEntry": true
     },
     "resources/js/widgets/widget/carousel.js": {
-        "file": "assets/carousel-VIJC4FXX.js",
+        "file": "assets/carousel-AQ75H5WZ.js",
         "name": "carousel",
         "src": "resources/js/widgets/widget/carousel.js",
         "isDynamicEntry": true

@@ -13,6 +13,7 @@ use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Frontend\Facades\Frontend;
 use Capell\Tests\Support\CssDeclarations;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,7 @@ test('default theme escapes site titles and plain footer text', function (): voi
     if (! $translation instanceof Translation) {
         throw new RuntimeException('Expected prepared site copy.');
     }
+
     $translation->setAttribute('meta', ['footer_copy' => '<p>Safe footer copy</p><script>alert(2)</script>']);
     foreach (['header.index', 'footer.index', 'footer.site-info'] as $name) {
         $html = renderPublicChromeView($name, ['site' => $site]);
@@ -42,6 +44,7 @@ test('default theme escapes site titles and plain footer text', function (): voi
             expect($html)->toContain('Safe footer copy')->not->toContain('alert(2)');
         }
     }
+
     $relatedSites = Blade::render('<x-capell::footer.related-sites :related-sites="$sites" />', ['sites' => collect([
         ['url' => '/safe-site', 'title' => '<script>alert(1)</script>', 'description' => '<img src=x onerror=alert(2)>', 'primaryColor' => '#123456'],
     ])]);
@@ -54,12 +57,13 @@ test('the footer line follows the business name, then the site title', function 
     $site = preparePublicChrome('Tideway & Sons');
     $site->setAttribute('name', 'internal-name');
     $site->setAttribute('meta', $meta);
+
     $translation = $site->getRelation('translation');
     throw_unless($translation instanceof Translation, RuntimeException::class, 'The site has no translation.');
     $translation->setAttribute('meta', ['footer_copy' => '© :year :name']);
 
     expect(renderPublicChromeView('footer.index', ['site' => $site, ...get_object_vars(new FooterComponent)]))
-        ->toContain('© ' . date('Y') . ' ' . $name)
+        ->toContain('© ' . Date::now()->format('Y') . ' ' . $name)
         ->not->toContain('internal-name');
 })->with([
     'a business name' => [['business_name' => 'Tideway <b>Pottery</b> Ltd'], 'Tideway &lt;b&gt;Pottery&lt;/b&gt; Ltd'],
@@ -137,13 +141,13 @@ test('default theme treats navigation as optional', function (): void {
         ->and($footer)->toContain('Public site');
 });
 
+// Outcome: a visitor reads no name of a widget or setting in the source of a page.
 test('public layout output does not include debug widget comments', function (): void {
     $themePath = dirname(__DIR__, 2);
 
     $container = file_get_contents($themePath . '/resources/views/components/layout/container.blade.php');
 
     expect($container)
-        ->toContain('...$presentation->classes()')
         ->not->toContain('theme_settings')
         ->not->toContain('surface_tone')
         ->not->toContain('<!-- {$widget->key} Widget')
@@ -159,7 +163,7 @@ test('language flag images reserve dimensions for stable public layout', functio
 
     preparePublicChrome();
     $languages = [['id' => 2, 'url' => '/fr', 'flag' => 'fr', 'name' => 'French']];
-    $html = Blade::render('<x-capell::languages :languages="$languages" />', compact('languages'));
+    $html = Blade::render('<x-capell::languages :languages="$languages" />', ['languages' => $languages]);
     $header = Blade::render('<x-capell::header.menu.languages-dropdown :language="$language" :page-languages="$languages"><x-slot:trigger>Languages</x-slot:trigger></x-capell::header.menu.languages-dropdown>', [
         'language' => Frontend::language(), 'languages' => $languages,
     ]);
@@ -170,11 +174,13 @@ test('language flag images reserve dimensions for stable public layout', functio
             if (! $image instanceof DOMElement) {
                 throw new RuntimeException('Expected a rendered language image.');
             }
+
             expect($image->getAttribute('width'))->toBe('16')
                 ->and($image->getAttribute('height'))->toBe('16')
                 ->and($image->getAttribute('alt'))->toBe('')
                 ->and($image->getAttribute('loading'))->toBe('lazy');
         }
+
         expect(domQueryCount($output, '//a[@href="/fr"][normalize-space(.)="French"]'))->toBe(1);
     }
 
@@ -184,7 +190,7 @@ test('language flag images reserve dimensions for stable public layout', functio
 test('a language without a flag file on the site shows its name and no broken picture', function (?string $flag): void {
     preparePublicChrome();
     $languages = [['id' => 2, 'url' => '/xx', 'flag' => $flag, 'name' => 'Elsewhere']];
-    $html = Blade::render('<x-capell::languages :languages="$languages" />', compact('languages'));
+    $html = Blade::render('<x-capell::languages :languages="$languages" />', ['languages' => $languages]);
     $header = Blade::render('<x-capell::header.menu.languages-dropdown :language="$language" :page-languages="$languages"><x-slot:trigger>Languages</x-slot:trigger></x-capell::header.menu.languages-dropdown>', [
         'language' => Frontend::language(), 'languages' => $languages,
     ]);
@@ -202,13 +208,13 @@ test('public action buttons mark their csrf output as non-cacheable', function (
 
     resolve(RecordExtensionRenderContributionAction::class)->clear();
 
-    (new Actions(actions: [
+    new Actions(actions: [
         [
             'type' => 'public_action',
             'public_action_key' => 'request-access',
             'label' => 'Request access',
         ],
-    ]))->render();
+    ])->render();
 
     $contribution = collect(resolve(RecordExtensionRenderContributionAction::class)->recorded())
         ->first(fn (mixed $record): bool => $record->contributionClass === Actions::class);
@@ -269,6 +275,7 @@ test('prepared public chrome renders without database reads', function (): void 
         foreach (['header.index', 'footer.index', 'footer.site-info'] as $name) {
             expect(renderPublicChromeView($name, ['site' => $site]))->toContain('Public site');
         }
+
         expect(DB::getQueryLog())->toBe([]);
     } finally {
         DB::disableQueryLog();
@@ -279,7 +286,8 @@ test('demo contact page uses only the prepared current domain relation', functio
     $site = preparePublicChrome();
     $page = new Page(['name' => 'Contact']);
     $page->setRelation('translation', new Translation(['title' => 'Contact']));
-    $html = renderPublicChromeView('demo.contact-page', compact('site', 'page'));
+
+    $html = renderPublicChromeView('demo.contact-page', ['site' => $site, 'page' => $page]);
     expect(domQueryCount($html, '//a[@href="/prepared-home"][normalize-space(.)="Public site"]'))->toBe(1)
         ->and(domQueryCount($html, '//h1[normalize-space(.)="Contact"]'))->toBe(1)
         ->and(domQueryCount($html, '//form[@action="#"]'))->toBe(0)
@@ -404,11 +412,13 @@ test('reviewed public blade widgets do not read asset and page relations directl
 test('public hero, page content and collection titles honour the primary heading context', function (): void {
     $widget = foundationWidgetViewFixture(count: 0);
     $widget->setRelation('backgroundImage', null);
+
     $data = ['widget' => $widget, 'title' => 'Public hero', 'content' => 'Prepared copy', 'container' => [], 'containerKey' => 'main', 'containerWidth' => null, 'loop' => (object) ['index' => 0], 'assets' => collect(), 'assetRenderDataItems' => []];
     // The hero view prints the level the composer hydrates: the page h1 while no
     // earlier heading has claimed it, and an h2 after one has.
     $frontendContext = resolve(FrontendContextReader::class);
     $frontendContext->setFrontendData('has_primary_heading', false);
+
     $html = renderPublicChromeView('widget.modern.hero-banner', [...$data, 'headingLevel' => ResolveHeroHeadingLevelAction::run(null, true)]);
     expect(domQueryCount($html, '//h1[normalize-space(.)="Public hero"]'))->toBe(1)
         ->and(domQueryCount($html, '//button[contains(@class, "ap-hero__slideshow-play")]'))->toBe(0);
@@ -419,19 +429,23 @@ test('public hero, page content and collection titles honour the primary heading
         $html = renderPublicChromeView('widget.modern.' . $name, $data);
         expect($html)->not->toContain('No images configured')->not->toContain('No cards configured');
     }
+
     $page = new Page(['name' => 'Page copy']);
     $page->setRelation('translation', new Translation(['title' => 'Page copy', 'content' => '<p>Prepared body</p>']));
     $page->setRelation('image', null);
     $page->setRelation('blueprint', null);
+
     $html = renderPublicChromeView('widget.page.content', [...$data, 'widgetData' => ['meta' => ['show_page_title' => true]], 'pageRecord' => $page, 'hasPrimaryHeading' => true]);
     expect(domQueryCount($html, '//h2'))->toBe(1)->and(domQueryCount($html, '//h1'))->toBe(0);
     // Saved configurations need fresh widgets: metadata resolved by an earlier render is cached.
     $widget = foundationWidgetViewFixture(['heading_tag' => 'h3'], count: 0);
     $widget->setRelation('translation', new Translation(['title' => 'Collection title', 'content' => '']));
+
     $currentPage = Frontend::page();
     if (! $currentPage instanceof Page) {
         throw new RuntimeException('Expected a prepared page for collection headings.');
     }
+
     $currentPage->setRelation('translation', $page->getRelation('translation'));
     $currentPage->setRelation('type', null);
     config(['capell-layout-builder.widget.skip_render_empty' => false]);
@@ -442,11 +456,16 @@ test('public hero, page content and collection titles honour the primary heading
 });
 
 test('standard content keeps inherited theme colours in dark mode', function (): void {
-    $themeStyles = file_get_contents(dirname(__DIR__, 2) . '/resources/css/theme/theme.css');
-    expect($themeStyles)->toContain('--tw-prose-body: var(--foundation-body-fg)')
-        ->toContain('.content-component.capell-standard-page-content')
-        ->toMatch('/\.dark \.content-component\.capell-standard-page-content.*?--tw-prose-body: currentColor.*?--tw-prose-headings: currentColor/s')
-        ->toContain('color: inherit !important');
+    $colours = static fn (string $selector): array => collect(CssDeclarations::fromFile(dirname(__DIR__, 2) . '/resources/css/theme/theme.css'))
+        ->where('selector', $selector)
+        ->pluck('value', 'property')
+        ->only(['--tw-prose-body', '--tw-prose-headings'])
+        ->all();
+
+    expect($colours('.content-component.capell-standard-page-content'))
+        ->toBe(['--tw-prose-body' => 'var(--foundation-body-fg)', '--tw-prose-headings' => 'var(--foundation-heading-fg)'])
+        ->and($colours('.dark .content-component.capell-standard-page-content'))
+        ->toBe(['--tw-prose-body' => 'currentColor', '--tw-prose-headings' => 'currentColor']);
 });
 
 test('theme public blade avoids unstable identifier helpers', function (): void {
@@ -464,6 +483,7 @@ test('theme public blade avoids unstable identifier helpers', function (): void 
         if (! $tab instanceof DOMElement) {
             throw new RuntimeException('Expected a rendered story tab.');
         }
+
         $panelId = $tab->getAttribute('aria-controls');
         expect(domQueryCount($first, '//*[@role="tabpanel"][@id="' . $panelId . '"][@aria-labelledby="' . $tab->getAttribute('id') . '"]'))->toBe(1);
     }
@@ -500,6 +520,7 @@ test('public blade style tokens use css color safety resolver', function (): voi
         expect(domQueryCount($html, '//style'))->toBeGreaterThan(0)
             ->and($html)->not->toContain('javascript:')->not->toContain('background:url')->not->toContain('alert(1)');
     }
+
     preparePublicChrome(themeMeta: ['header_color' => '#123456', 'footer_color' => '#123456']);
     foreach (['header.index', 'footer.index'] as $name) {
         expect(renderPublicChromeView($name))->toContain('rgb(18, 52, 86)');

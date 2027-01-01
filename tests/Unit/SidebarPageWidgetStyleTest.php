@@ -60,7 +60,7 @@ function sidebarPageWidgetStyleSite(Language $language): Site
         ->create(['language_id' => $language->getKey()]);
 }
 
-test('sidebar page widgets expose stable styling and current page hooks', function (): void {
+test('sidebar page widgets hand the pages they list to their view', function (): void {
     $component = new class(container: [], containerKey: 'sidebar', widgetIndex: 0, loop: (object) ['index' => 0], widget: new Widget(['key' => 'pages', 'name' => 'Pages', 'meta' => ['view_file' => 'capell::components.no-results']])) extends AbstractPagesWidget
     {
         protected function mountWidget(): void
@@ -690,7 +690,12 @@ test('breadcrumbs render data does not lazy-load optional page and site relation
             widget: $widget,
         );
 
-        expect($component->render())->toBeInstanceOf(View::class);
+        $component->render();
+
+        // Laravel reports no lazy load on a model that was read alone, so look at what was read.
+        expect($page->relationLoaded('ancestors'))->toBeFalse()
+            ->and($page->relationLoaded('pageUrl'))->toBeFalse()
+            ->and($site->relationLoaded('siteDomain'))->toBeFalse();
     } finally {
         EloquentModel::preventLazyLoading($previous);
     }

@@ -550,7 +550,8 @@ export function buildSwiperSettings(swiperNode, options, controls, signal) {
         loop: options.rows > 1 ? false : options.loop,
         observeParents: true,
         observer: true,
-        preventClicks: false,
+        // A drag that starts on a link moves the slides; it does not open the link.
+        preventClicks: options.interactionEnabled,
         preventClicksPropagation: false,
         rewind: options.loop ? false : options.rewind,
         slidesPerView: options.fadeEnabled ? 1 : options.perView,

@@ -348,25 +348,24 @@ function foundationFormEntryRequest(PackagesTestCase $test, string $entryPoint, 
 }
 
 it('falls back through HTTP when a parent site reference cannot be decrypted', function (): void {
-    $snapshotData = json_decode($this->formRequestParent, true, flags: JSON_THROW_ON_ERROR);
-    Assert::assertIsArray($snapshotData);
-    $data = $snapshotData['data'] ?? null;
-    Assert::assertIsArray($data);
-    $data['siteReference'] = 'invalid-encrypted-reference';
-    $snapshotData['data'] = $data;
-    unset($snapshotData['checksum']);
-    $snapshotData['checksum'] = Checksum::generate($snapshotData);
-    $snapshot = json_encode($snapshotData, JSON_THROW_ON_ERROR);
+    $snapshot = foundationFormSnapshotWith($this->formRequestParent, 'siteReference', 'invalid-encrypted-reference');
     $response = foundationFormRequestUpdate($this, $snapshot, 'http://localhost', 'loadForm');
     expect($response->json('components.0.effects.html'))->toContain('role="status"')->not->toContain('<form');
     expect(Submission::query()->count())->toBe(0);
 });
 
 it('falls back through HTTP when a child form reference cannot be decrypted', function (): void {
-    $response = foundationFormRequestUpdate($this, $this->formRequestChild, 'http://localhost', 'submit', [
-        ...foundationFormRequestInput(), 'formReference' => 'invalid-encrypted-reference',
-    ]);
+    $snapshot = foundationFormSnapshotWith($this->formRequestChild, 'formReference', 'invalid-encrypted-reference');
+    $response = foundationFormRequestUpdate($this, $snapshot, 'http://localhost', 'submit', foundationFormRequestInput());
     expect($response->json('components.0.effects.html'))->toContain(__('capell-form-builder::message.form_unavailable'))->not->toContain('<form');
+    expect(Submission::query()->count())->toBe(0);
+});
+
+it('takes the form of a page from its snapshot only', function (): void {
+    // The page never sends this value by itself.
+    foundationFormRequestUpdate($this, $this->formRequestChild, 'http://localhost', 'submit', [
+        ...foundationFormRequestInput(), 'formReference' => 'another-reference',
+    ], 419);
     expect(Submission::query()->count())->toBe(0);
 });
 
@@ -569,6 +568,19 @@ function foundationFormRequestSnapshot(string $html, string $name): string
     }
 
     throw new RuntimeException('Expected public form snapshot.');
+}
+
+/** The snapshot as the server would sign it with another value. */
+function foundationFormSnapshotWith(string $snapshot, string $name, string $value): string
+{
+    $snapshotData = json_decode($snapshot, true, flags: JSON_THROW_ON_ERROR);
+    Assert::assertIsArray($snapshotData);
+    Assert::assertIsArray($snapshotData['data'] ?? null);
+    $snapshotData['data'][$name] = $value;
+    unset($snapshotData['checksum']);
+    $snapshotData['checksum'] = Checksum::generate($snapshotData);
+
+    return json_encode($snapshotData, JSON_THROW_ON_ERROR);
 }
 
 /**

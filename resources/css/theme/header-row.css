@@ -1,0 +1,636 @@
+/*
+ * A header is one line, whatever an owner puts in it. `theme/partials/header-fit.blade.php` measures the row and sets
+ * `data-header-folded` when its parts do not fit; then the menu stands behind its button at any width of the screen.
+ */
+
+/* The row as wide as its parts would like to be, for as long as the script measures it. */
+[data-header-measuring] {
+    inline-size: max-content !important;
+    max-inline-size: none !important;
+}
+
+[data-header-measuring] :is(.capell-product-header__logo-text, a, button) {
+    white-space: nowrap;
+}
+
+[data-header-fitting],
+[data-header-fitting] * {
+    transition: none !important;
+}
+
+[data-header-hidden] {
+    display: none !important;
+}
+
+[data-header-row] {
+    flex-wrap: nowrap;
+}
+
+/* ---------- The parts an owner adds to the header ---------- */
+
+[data-header-parts],
+[data-header-parts] :has(.layout-container) {
+    display: contents;
+}
+
+/* A container's own alignment must not pull it to the top or bottom edge of the row. */
+[data-header-parts] .layout-container {
+    align-self: center;
+    flex: none;
+    inline-size: auto;
+    white-space: nowrap;
+}
+
+[data-header-parts]
+    .layout-container
+    > :not([class*='hidden'], script, style, template) {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* A widget takes the whole width of a page and measures itself; in the header it is as wide as its words. */
+[data-header-row]
+    :is([data-header-parts], .capell-header-folded-parts)
+    .layout-container
+    :is(.widget, .widget > div) {
+    container-type: normal;
+    inline-size: auto;
+    margin: 0;
+    max-inline-size: none;
+    padding-block: 0;
+    padding-inline: 0;
+}
+
+:is([data-header-parts], .capell-header-folded-parts)
+    .layout-container
+    :is(.content-component, p, ul, ol) {
+    margin: 0;
+    max-inline-size: none;
+}
+
+/* The header of a theme can be dark on a pale page, so the words take the colour of the header, not of the page. */
+[data-header-parts]
+    .layout-container
+    :is(.content-component, p, li, a:not([class])) {
+    color: var(--color-header);
+}
+
+/* In the menu they stand on its own sheet, where white words for a dark header could not be read. */
+.capell-header-folded-parts
+    .layout-container
+    :is(.content-component, p, li, a:not([class])) {
+    color: var(--foundation-body-fg);
+}
+
+.capell-header-folded-parts {
+    border-block-start: 1px solid
+        color-mix(in srgb, currentColor 18%, transparent);
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem;
+}
+
+.capell-header-folded-parts > * {
+    inline-size: 100%;
+    margin-inline: 0;
+}
+
+/* ---------- The site's own header ---------- */
+
+.capell-product-header__inner[data-header-row] {
+    align-self: flex-start;
+    min-height: var(--header-height);
+}
+
+/* Beside two buttons on a phone a long name takes three smaller lines, so that it is there in full. */
+@media (max-width: 30rem) {
+    [data-header-folded] .capell-product-header__logo-text {
+        -webkit-line-clamp: 3;
+        font-size: 0.9375rem;
+        line-clamp: 3;
+        line-height: 1.2;
+    }
+
+    [data-header-row] {
+        column-gap: 0.75rem;
+    }
+
+    [data-header-folded] > .capell-product-header__brand {
+        padding-block: 0.5rem;
+    }
+}
+
+@media (max-width: 22rem) {
+    [data-header-folded] .capell-product-header__logo-text {
+        font-size: 0.8125rem;
+    }
+}
+
+/* What is left beside the menu button stands together at the end of the line. */
+[data-header-folded] > .capell-product-header__brand {
+    margin-inline-end: auto;
+}
+
+/* The button stands on the line of the name, also while the open menu makes the header as tall as the screen. */
+[data-header-row] div:has(> .capell-product-menu-toggle) {
+    inset-block-start: calc((var(--header-height) - 2.75rem) / 2);
+}
+
+/* A header without a menu gets a button for the parts that do not fit, and only then. */
+.capell-header-more {
+    display: none;
+    order: 9999;
+    position: relative;
+}
+
+[data-header-folded] > .capell-header-more {
+    display: block;
+}
+
+.capell-header-more > summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.capell-header-more > summary::-webkit-details-marker {
+    display: none;
+}
+
+.capell-header-more > div {
+    background: var(--foundation-surface-bg);
+    border: 1px solid var(--foundation-border);
+    border-radius: var(--foundation-radius);
+    inset-block-start: calc(100% + 0.75rem);
+    inset-inline-end: 0;
+    max-block-size: 70dvh;
+    min-inline-size: min(19rem, calc(100vw - 2rem));
+    overflow-y: auto;
+    position: absolute;
+    z-index: 50;
+}
+
+.capell-header-more .capell-header-folded-parts {
+    border-block-start: 0;
+}
+
+@media (max-width: 1279px) {
+    .capell-product-header__inner[data-header-row]:has(> .capell-header-more) {
+        padding-inline-end: 6%;
+    }
+
+    .capell-product-header__inner[data-header-row]:has(#main-menu) {
+        padding-inline-end: 4.5rem !important;
+    }
+}
+
+/* Below this width the menu always stands behind its button, through the classes of its own view. Above it the same
+   panel is drawn here, for the header whose menu does not fit. */
+@media (min-width: 1280px) {
+    .capell-product-header.h-screen:has(> [data-header-folded]) {
+        block-size: 100vh;
+    }
+
+    [data-header-folded]:has(#main-menu) {
+        padding-inline-end: 4.5rem !important;
+    }
+
+    [data-header-folded] :has(> .capell-product-menu-toggle) {
+        display: flex;
+    }
+
+    [data-header-folded] #menu {
+        block-size: 100dvh;
+        inline-size: 100vw;
+        inset: 0;
+        justify-content: flex-start;
+        position: fixed;
+        z-index: 40;
+    }
+
+    [data-header-folded] #menu:not(.visible) {
+        visibility: hidden;
+    }
+
+    [data-header-folded] #menu > .menu-backdrop {
+        display: block;
+    }
+
+    [data-header-folded] #main-menu {
+        align-items: stretch;
+        background: var(--foundation-surface-bg);
+        block-size: 100dvh;
+        flex-direction: column;
+        inline-size: 100%;
+        inset-block: 0;
+        inset-inline-start: 0;
+        max-inline-size: 22rem;
+        overflow: hidden auto;
+        position: fixed;
+        transition:
+            translate 300ms ease,
+            visibility 300ms ease;
+        translate: -100% 0;
+        visibility: hidden;
+    }
+
+    [dir='rtl'] [data-header-folded] #main-menu {
+        translate: 100% 0;
+    }
+
+    body.menu-open [data-header-folded] #main-menu {
+        translate: none;
+        visibility: visible;
+    }
+
+    [data-header-folded] #main-menu .nav-items {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 0.125rem;
+        inline-size: 100%;
+        justify-content: flex-start;
+        padding: 1.5rem 1rem 1rem;
+    }
+
+    /* The way back, which only the narrow menu shows. */
+    [data-header-folded] #main-menu .xl\:hidden {
+        display: revert;
+    }
+
+    [data-header-folded] #main-menu .xl\:rotate-90 {
+        rotate: none;
+    }
+
+    /* An entry that shows only its icon in the row has its word in the menu. */
+    [data-header-folded] #main-menu .xl\:sr-only {
+        block-size: auto;
+        clip-path: none;
+        inline-size: auto;
+        margin: 0;
+        overflow: visible;
+        position: static;
+        white-space: normal;
+    }
+
+    [data-header-folded]
+        #main-menu
+        :is(
+            [data-capell-interaction-navigation-mega-menu],
+            [data-capell-interaction-navigation-mega-menu] ul
+        ) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-header-folded] #main-menu {
+            transition: none;
+        }
+    }
+}
+
+/* While the menu stands in the row, the search button is the last part before the switch between light and dark, whatever
+   else an owner puts in the header. The boxes around the menu give way, so that its parts stand in the row itself. */
+@media (min-width: 1280px) {
+    [data-header-row]:not([data-header-folded]) :is(#menu, #main-menu) {
+        display: contents;
+    }
+
+    [data-header-row]:not([data-header-folded]) .site-header-search {
+        margin-inline-start: auto;
+        order: 9998;
+    }
+}
+
+/* The switch between light and dark stands beside the menu button, and looks like it. */
+[data-header-row] .capell-header-scheme {
+    background: var(--foundation-surface-bg);
+    block-size: 2.75rem;
+    border-color: var(--foundation-border);
+    border-radius: var(--foundation-radius);
+    color: var(--foundation-body-fg);
+    inline-size: 2.75rem;
+}
+
+[data-header-row] .capell-header-scheme:is(:hover, :focus-visible) {
+    border-color: var(--foundation-focus-ring);
+    outline: 2px solid var(--foundation-focus-ring);
+    outline-offset: 2px;
+}
+
+/* ---------- The open menu ---------- */
+
+/* Every word starts on one line. Icons stand to the left of it, in a gutter that is only there when an entry has one. */
+[data-header-folded] #main-menu {
+    --menu-edge: 1.5rem;
+    --menu-gutter: 0rem;
+    --menu-current: var(
+        --site-chrome-accent,
+        var(--foundation-link, var(--foundation-accent))
+    );
+    border-block-start: 0;
+    padding-block-start: 1rem;
+}
+
+[data-header-folded] #main-menu:has(.nav-item-icon) {
+    --menu-gutter: 2rem;
+}
+
+/* Where the panel reaches under the two buttons of the header, its first row is left to them. */
+@media (max-width: 30rem) {
+    [data-header-folded] #main-menu {
+        padding-block-start: var(--header-height);
+    }
+}
+
+[data-header-folded] #main-menu .nav-items {
+    padding: 0.75rem 0;
+}
+
+[data-header-folded] #main-menu .nav-items :is(a, button, span.nav-item) {
+    border-radius: 0;
+    font-size: 1rem;
+    inline-size: 100%;
+    justify-content: flex-start;
+    min-block-size: 2.75rem;
+    padding-inline: calc(var(--menu-edge) + var(--menu-gutter)) var(--menu-edge);
+    position: relative;
+}
+
+[data-header-folded] #main-menu .nav-item-icon {
+    block-size: 1.25rem;
+    inline-size: 1.25rem;
+    inset-block-start: calc(50% - 0.625rem);
+    inset-inline-start: var(--menu-edge);
+    position: absolute;
+}
+
+/* A header over the opening picture has white words, and its menu is a plain sheet. */
+.header-over-hero
+    [data-header-folded]
+    :is(#main-menu, .capell-header-more)
+    .capell-product-nav-item:not(.active) {
+    color: var(--foundation-heading-fg);
+}
+
+.header-over-hero
+    [data-header-folded]
+    #main-menu
+    .capell-product-nav-item.active
+    svg {
+    color: inherit;
+}
+
+/* The page one is on is told by its words alone. */
+[data-header-folded]
+    #main-menu
+    .nav-items
+    :is(a, button, span.nav-item):is(.active, :focus) {
+    background: none;
+    box-shadow: none;
+}
+
+[data-header-folded] #main-menu .nav-items .active {
+    color: var(--menu-current);
+    font-weight: 700;
+}
+
+[data-header-folded]
+    #main-menu
+    .nav-items
+    :is(a, button, span.nav-item):focus-visible {
+    outline: 2px solid var(--foundation-focus-ring);
+    outline-offset: -4px;
+}
+
+/* The pages under an entry open below it, in the same column. Its own arrow closes them again. */
+[data-header-folded] #main-menu .nav-items li:has(> [role='menu']) {
+    display: block;
+    inline-size: 100%;
+    position: static;
+}
+
+[data-header-folded] #main-menu .nav-items li > [role='menu'] {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    inline-size: 100%;
+    margin: 0;
+    max-inline-size: none;
+    min-inline-size: 0;
+    padding: 0;
+    position: static;
+    translate: none;
+}
+
+[data-header-folded]
+    #main-menu
+    .nav-items
+    li
+    > [role='menu']:is([aria-hidden='true'], [x-cloak]) {
+    display: none;
+}
+
+[data-header-folded] #main-menu .nav-item-dropdown-header {
+    display: none;
+}
+
+[data-header-folded] #main-menu .capell-product-dropdown-item {
+    color: var(--foundation-muted-fg);
+    font-weight: 500;
+}
+
+[data-header-folded] #main-menu button[aria-expanded='true'] > svg:last-child {
+    rotate: 90deg;
+}
+
+[data-header-folded] #main-menu .capell-header-folded-parts {
+    padding: 1rem var(--menu-edge) 1rem
+        calc(var(--menu-edge) + var(--menu-gutter));
+}
+
+[data-header-folded] #main-menu .capell-header-folded-parts .layout-container {
+    padding-inline: 0;
+}
+
+[data-header-folded] #main-menu [data-menu-search] {
+    display: block;
+    flex: none;
+    inline-size: auto;
+    margin-inline: var(--menu-edge);
+}
+
+[data-header-folded] #main-menu [data-menu-search] > button {
+    align-items: center;
+    color: var(--foundation-body-fg);
+    display: flex;
+    inline-size: 2.75rem;
+    inset-block: 0;
+    inset-inline-end: 0;
+    justify-content: center;
+    position: absolute;
+}
+
+[data-header-folded] #main-menu [data-menu-search] input {
+    border: 1px solid var(--foundation-muted-fg);
+    border-radius: var(--foundation-radius);
+    color: var(--foundation-body-fg);
+    padding-inline: 1rem 3rem;
+}
+
+[data-header-folded] #main-menu [data-menu-search] input::placeholder {
+    color: var(--foundation-muted-fg);
+    opacity: 1;
+}
+
+[data-header-folded] #main-menu [data-menu-search] input:focus-visible {
+    outline: 2px solid var(--foundation-focus-ring);
+    outline-offset: 1px;
+}
+
+[data-header-folded]
+    #main-menu:has([data-menu-search])
+    [data-site-search-trigger] {
+    display: none;
+}
+
+/* ---------- An entry with pages under it ---------- */
+
+/* Its name is a link and the arrow beside it opens the list. In the row the two read as one word, as before. */
+.capell-menu-parent {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.capell-menu-parent > .capell-menu-name {
+    border-end-end-radius: 0;
+    border-start-end-radius: 0;
+    flex: 1 1 0;
+    inline-size: auto;
+    padding-inline-end: 0.25rem;
+    white-space: nowrap;
+}
+
+.capell-menu-parent > .capell-menu-arrow {
+    align-self: stretch;
+    border-end-start-radius: 0;
+    border-start-start-radius: 0;
+    flex: none;
+    inline-size: auto;
+    justify-content: center;
+    min-inline-size: 1.5rem;
+    padding-inline: 0.25rem;
+}
+
+.capell-menu-parent > .capell-menu-arrow > svg {
+    margin: 0;
+}
+
+/* The one panel in the row holds every level. It is never taller than the screen, and a long list scrolls in it. */
+#main-menu .nav-items > .capell-menu-parent > [role='menu'] {
+    max-block-size: calc(100dvh - var(--header-height, 5rem) - 1rem);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+
+/* A list inside a list opens in place, below its entry and further in, so nothing can cut it off. */
+#main-menu .capell-menu-parent-inside {
+    inline-size: 100%;
+    position: static;
+}
+
+#main-menu .capell-menu-parent-inside > [role='menu'] {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    flex: 0 0 100%;
+    inline-size: 100%;
+    margin: 0;
+    max-inline-size: none;
+    min-inline-size: 0;
+    overflow: visible;
+    padding: 0;
+    padding-inline-start: 1rem;
+    position: static;
+    translate: none;
+}
+
+#main-menu
+    .capell-menu-parent-inside
+    > [role='menu']:is([aria-hidden='true'], [x-cloak]) {
+    display: none;
+}
+
+#main-menu
+    .capell-menu-parent-inside
+    > button[aria-expanded='true']
+    > svg:last-child {
+    transform: rotate(180deg);
+}
+
+/* Behind the menu button: a wide arrow for a thumb, and every level a step further in. */
+[data-header-folded] #main-menu .nav-items li.capell-menu-parent {
+    display: flex;
+}
+
+[data-header-folded] #main-menu .nav-items a.capell-menu-name {
+    inline-size: auto;
+    white-space: normal;
+}
+
+[data-header-folded] #main-menu .nav-items button.capell-menu-arrow {
+    inline-size: 3.5rem;
+    justify-content: center;
+    padding-inline: 0;
+}
+
+[data-header-folded] #main-menu .nav-items li > [role='menu'] {
+    flex: 0 0 100%;
+    max-block-size: none;
+    overflow: visible;
+    padding-inline-start: 1.25rem;
+}
+
+[data-header-folded]
+    #main-menu
+    .capell-menu-parent-inside
+    > button[aria-expanded='true']
+    > svg:last-child {
+    transform: none;
+}
+
+/* ---------- The headers that the themes draw themselves ---------- */
+
+[data-header-folded]
+    :is(
+        .capell-desktop-nav,
+        .capell-desktop-nav-action,
+        .theme-chrome-nav__links,
+        .eser-masthead-nav
+    ),
+[data-header-folded] > .theme-chrome-nav__cta {
+    display: none !important;
+}
+
+[data-header-folded]
+    :is(.capell-mobile-nav, .theme-chrome-nav__mobile, .eser-masthead-menu) {
+    display: block !important;
+}
+
+/* What has moved into the menu fills its width, like the links above it. */
+.capell-header-folded-parts > :is(a, button) {
+    justify-content: center;
+}
+
+@media (max-width: 30rem) {
+    [data-header-folded]
+        :is(
+            .rco-header-brand,
+            .rr-navbar-wordmark,
+            .dps-navbar-wordmark,
+            .eser-masthead-wordmark
+        ) {
+        font-size: 1.125rem;
+        overflow-wrap: break-word;
+    }
+}

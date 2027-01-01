@@ -32,6 +32,7 @@ return [
     'small_line' => 'Small line above the heading',
     'buttons' => 'Buttons',
     'trail' => 'Way back: links above the heading',
+    'picture' => 'Picture',
     'picture_alt' => 'What the picture shows',
     'picture_url' => 'Address of the picture',
     'credit' => 'Who made the picture',

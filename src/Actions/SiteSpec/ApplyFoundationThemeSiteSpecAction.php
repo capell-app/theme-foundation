@@ -8,6 +8,7 @@ use Capell\Core\Contracts\SiteSpec\SiteSpecApplier;
 use Capell\Core\Data\SiteSpec\CapellSiteSpecData;
 use Capell\Core\Models\Page;
 use Capell\Core\Models\Site;
+use Capell\Core\Support\SiteSpec\SiteSpecWrites;
 use Capell\Core\ThemeStudio\Assets\ThemeTokenValidator;
 use Capell\FoundationTheme\Providers\FoundationThemeServiceProvider;
 use Capell\FoundationTheme\Settings\FoundationThemeSettings;
@@ -20,10 +21,10 @@ use Override;
  * spec chooses the Foundation theme. The primary colour becomes the primary
  * action colour only if it stays readable both ways Foundation uses it, under
  * white button text and as text on the light surface (4.5:1 each); otherwise
- * the current colour is kept. The logo is not handled here: Core
+ * the current colour is kept, as is one somebody chose. The logo is not handled here: Core
  * attaches it to the site, and Foundation's header renders the site logo.
  *
- * @method static bool run(CapellSiteSpecData $spec)
+ * @method static bool run(CapellSiteSpecData $spec, ?Site $site = null)
  */
 final class ApplyFoundationThemeSiteSpecAction implements SiteSpecApplier
 {
@@ -31,6 +32,8 @@ final class ApplyFoundationThemeSiteSpecAction implements SiteSpecApplier
     use AsObject;
 
     private const string BUTTON_TEXT_COLOUR = '#ffffff';
+
+    private const string PLACE = 'theme-foundation:primary_action_color';
 
     public function __construct(private readonly ThemeTokenValidator $validator) {}
 
@@ -44,10 +47,10 @@ final class ApplyFoundationThemeSiteSpecAction implements SiteSpecApplier
     #[Override]
     public function apply(CapellSiteSpecData $spec, Site $site, array $pagesBySlug): void
     {
-        $this->handle($spec);
+        $this->handle($spec, $site);
     }
 
-    public function handle(CapellSiteSpecData $spec): bool
+    public function handle(CapellSiteSpecData $spec, ?Site $site = null): bool
     {
         if ($spec->theme->key !== FoundationThemeServiceProvider::THEME_KEY) {
             return false;
@@ -68,8 +71,19 @@ final class ApplyFoundationThemeSiteSpecAction implements SiteSpecApplier
             return false;
         }
 
+        $current = $settings->primary_action_color;
+        $isUntouched = $current === (get_class_vars(FoundationThemeSettings::class)['primary_action_color'] ?? null);
+
+        if ($site instanceof Site && ! $isUntouched && ! SiteSpecWrites::mayWrite($site, self::PLACE, $current)) {
+            return false;
+        }
+
         $settings->primary_action_color = strtolower($primary);
         $settings->save();
+
+        if ($site instanceof Site) {
+            SiteSpecWrites::remember($site, self::PLACE, $settings->primary_action_color);
+        }
 
         return true;
     }

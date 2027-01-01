@@ -25,7 +25,12 @@ function foundationDemoLinksToNowhere(RenderedDocument $document): array
 {
     $nowhere = [];
 
-    foreach ($document->elements('//a[starts-with(@href, "#") and string-length(@href) > 1]') as $link) {
+    // The consent reopen link names no place: it arrives hidden, and the Insights script that reveals it
+    // also opens the choice for its address. Only that hidden link is left out.
+    $links = '//a[starts-with(@href, "#") and string-length(@href) > 1]'
+        . '[not(@href="#cookie-choices" and ancestor::*[@data-capell-insights-consent-link and @hidden])]';
+
+    foreach ($document->elements($links) as $link) {
         $place = substr($link->getAttribute('href'), 1);
 
         if ($document->elements('//*[@id="' . $place . '"]') === []) {

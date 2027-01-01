@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 return [
-    'foundation_help' => 'Verwenden Sie --site=Disposable, um ein geprüftes Demo-Ziel auszuwählen, --language=en für jede gewünschte Sprache und --base-url=https://demo.test für die zugehörige Domain. Die vorhandene Site-Konfiguration bleibt erhalten, sofern nicht --force angegeben wird. Bei einem expliziten Ziel wählt --force Foundation aus, aktiviert die Site und ersetzt die angeforderten Domains. Die Texte der Site bleiben erhalten. Eine Wiederholung erneuert die Demo-Seiten, Abschnitte und Layouts, die niemand geändert hat, und lässt die übrigen unverändert.',
+    'foundation_help' => 'Verwenden Sie --site=Disposable, um ein geprüftes Demo-Ziel auszuwählen, --language=en für jede gewünschte Sprache und --base-url=https://demo.test für die zugehörige Domain. Die vorhandene Website-Konfiguration bleibt erhalten, sofern nicht --force angegeben wird. Bei einem expliziten Ziel wählt --force Foundation aus, aktiviert die Website und ersetzt die angeforderten Domains. Die Texte der Website bleiben erhalten. Eine Wiederholung erneuert die Demo-Seiten, Abschnitte und Layouts, die niemand geändert hat, und lässt die übrigen unverändert.',
     'kept_layouts' => ':count Demo-Layout blieb unverändert, weil es geändert wurde oder aus einer älteren Demo stammt.|:count Demo-Layouts blieben unverändert, weil sie geändert wurden oder aus einer älteren Demo stammen.',
     'kept_pages' => ':count Demo-Seite blieb unverändert, weil sie bearbeitet wurde oder aus einer älteren Demo stammt.|:count Demo-Seiten blieben unverändert, weil sie bearbeitet wurden oder aus einer älteren Demo stammen.',
     'kept_sections' => ':count Demo-Abschnitt blieb unverändert, weil er bearbeitet wurde oder aus einer älteren Demo stammt.|:count Demo-Abschnitte blieben unverändert, weil sie bearbeitet wurden oder aus einer älteren Demo stammen.',
     'own_page' => 'Eine eigene Seite heißt schon „:page“, darum wurde die der Demo nicht angelegt.',
-    'target_required' => 'Die Demo-Einrichtung benötigt ein explizites Ziel, wenn bereits Sites vorhanden sind: --sites (Foundation verwendet --site). Verwenden Sie die private Theme-Vorschau für vorhandene Inhalte oder benennen Sie eine Wegwerf-Demo-Site. Die vorhandene Site-Konfiguration bleibt erhalten, sofern Sie nicht bewusst ein explizites Ziel mit --force kombinieren.',
+    'target_required' => 'Die Demo-Einrichtung benötigt ein explizites Ziel, wenn bereits Websites vorhanden sind: --sites (Foundation verwendet --site). Verwenden Sie die private Theme-Vorschau für vorhandene Inhalte oder benennen Sie eine Wegwerf-Demo-Website. Die vorhandene Website-Konfiguration bleibt erhalten, sofern Sie nicht bewusst ein explizites Ziel mit --force kombinieren.',
     'contact_label' => 'Kontakt',
     'contact_heading' => 'Das richtige Gespräch beginnen',
     'contact_lede' => 'Erzählen Sie uns, was Sie planen, beheben, umziehen oder gemeinsam mit Partnern umsetzen möchten. Eine Kontaktseite leitet Projektplanung, technischen Support, Migrationen und Partnerschaften an das richtige Capell-Team weiter.',
@@ -18,7 +18,7 @@ return [
     'contact_routing_scoping_title' => 'Neue Implementierungen',
     'contact_routing_scoping_copy' => 'Planen Sie Inhaltsmodelle, Paketgrenzen, Layouts und Launch-Prüfungen, bevor die Umsetzung beginnt.',
     'contact_routing_support_label' => 'Support',
-    'contact_routing_support_title' => 'Hilfe für bestehende Sites',
+    'contact_routing_support_title' => 'Hilfe für bestehende Websites',
     'contact_routing_support_copy' => 'Leiten Sie Produktionsprobleme, Fragen zum Redaktions-Workflow und Paket-Fehlerbehebung an die richtige Ansprechperson weiter.',
     'contact_routing_migration_label' => 'Migrationsplanung',
     'contact_routing_migration_title' => 'Umzug von Legacy-CMS',

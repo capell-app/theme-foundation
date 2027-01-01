@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\FoundationTheme\Actions;
 
+use Capell\Core\Contracts\Media\MediaContract;
 use Capell\Core\Enums\MediaCollectionEnum;
 use Capell\Core\Models\Media;
 use Capell\FoundationTheme\Data\BannerImageRenderData;
@@ -20,7 +21,9 @@ final class BuildBannerImageRenderDataAction
 
     public function handle(Widget $widget, mixed $content, mixed $title, bool $rounded, mixed $reverseOrder): BannerImageRenderData
     {
-        $backgroundImage = $this->firstLoadedWidgetMedia($widget, MediaCollectionEnum::BackgroundImage->value)
+        $backgroundImage = $this->loadedPicture($widget, 'backgroundImage')
+            ?? $this->firstLoadedWidgetMedia($widget, MediaCollectionEnum::BackgroundImage->value)
+            ?? $this->loadedPicture($widget, 'image')
             ?? $this->firstLoadedWidgetMedia($widget, MediaCollectionEnum::Image->value)
             ?? $this->firstAssetMedia($widget);
 
@@ -34,6 +37,14 @@ final class BuildBannerImageRenderDataAction
             hasContent: $hasContent,
             imageRoundedClass: $this->imageRoundedClass($rounded, $hasContent, (bool) $reverseOrder),
         );
+    }
+
+    /** The widget answers itself which picture it has: it may come from the library and not from an upload. */
+    private function loadedPicture(Widget $widget, string $relation): ?MediaContract
+    {
+        $picture = $widget->relationLoaded($relation) ? $widget->getRelation($relation) : null;
+
+        return $picture instanceof MediaContract ? $picture : null;
     }
 
     private function firstLoadedWidgetMedia(Widget $widget, string $collectionName): ?Media

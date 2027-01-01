@@ -37,7 +37,7 @@ return [
     'main_navigation' => 'Hauptnavigation',
     'menu' => 'Menü',
     'mobile_navigation' => 'Mobile Navigation',
-    'submenu_overview' => 'Übersicht :label',
+    'submenu_more' => 'Mehr unter :label',
     'next' => 'Weiter',
     'next_articles' => 'Nächste Artikel',
     'next_slide' => 'Nächste Folie',

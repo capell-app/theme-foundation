@@ -2,12 +2,14 @@
 @php
     use Capell\Core\Actions\ResolveRenderableComponentAction;
     use Capell\Core\Enums\AssetComponentEnum;
+    use Capell\Core\Enums\ContainerWidthEnum;
     use Capell\Core\Enums\RenderableTypeEnum;
     use Capell\Core\Facades\CapellCore;
     use Capell\FoundationTheme\Data\FoundationThemeTokensData;
     use Capell\FoundationTheme\Support\ResponsiveAssetLayoutOptions;
     use Capell\Frontend\Contracts\AssetsRegistryInterface;
     use Capell\Frontend\Facades\Frontend;
+    use Capell\LayoutBuilder\Actions\GetWidgetContainerWidthAction;
     use Capell\LayoutBuilder\Enums\ResponsiveLayoutPattern;
 
     $theme = Frontend::theme();
@@ -40,6 +42,8 @@
 ])
 @php
     $total ??= $assets->count();
+    // At full width nothing else keeps the words and the cards off the edge of the window.
+    $ownWidth = GetWidgetContainerWidthAction::run($widget);
     $responsiveLayoutOptions ??= ResponsiveAssetLayoutOptions::fromWidget(
         $widget,
         $total,
@@ -61,7 +65,7 @@
 
 @if ($assets->isNotEmpty() || ! config('capell-layout-builder.widget.skip_render_empty', true))
     <x-capell-theme-foundation::widget.wrapper
-        class="site-widget-asset widget-assets widget-assets-grid"
+        :class="'site-widget-asset widget-assets widget-assets-grid' . ($ownWidth === ContainerWidthEnum::Full ? ' px-4' : '')"
         :$container
         :$containerKey
         :$containerWidth
@@ -83,6 +87,8 @@
                 :heading-style="$widget->getMeta('heading_style')"
             />
         @endif
+
+        <x-capell-layout-builder::layout-widgets.own-picture :$widget />
 
         @if ($assets->isNotEmpty())
             @if ($responsiveLayoutPattern->usesMobileCarousel())

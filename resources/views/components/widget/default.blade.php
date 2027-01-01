@@ -66,6 +66,7 @@ $isFirstPicture = static fn (string|int $containerKey, int $widgetIndex): bool =
                 :muted="in_array($containerKey, $theme->secondary_containers)"
                 :heading-style="$widget->getMeta('heading_style')"
                 :title="$title"
+                :heading="$title === $renderData->title ? $renderData->heading?->ifFormatted() : null"
                 :text-align="$align"
             />
         @endif

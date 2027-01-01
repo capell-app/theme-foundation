@@ -58,6 +58,13 @@
     $logos = filled($shellClass)
         ? SiteLogos::onThemePaper($site, (bool) $shellIsDark)
         : SiteLogos::on($site, $headerBackgroundColor ?? $headerTokens->headerBackground, $headerDarkBackgroundColor ?? $headerTokens->darkHeaderBackground);
+
+    $navigation = trim(app(RenderHookRegistry::class)->renderAll(
+        RenderHookLocation::HeaderAfter,
+        ['menuItemClass' => $menuItemClass],
+        scenario: 'theme-foundation-primary-navigation',
+        target: 'capell::header.index',
+    ));
 @endphp
 
 <style>
@@ -165,6 +172,7 @@
         'capell-product-header__inner relative isolate w-full',
         $containerWidth->getContainerClass(),
     ])
+        data-header-row
     >
         <div
             @class([
@@ -198,15 +206,33 @@
                 </a>
             </div>
         </div>
-        {!!
-            app(RenderHookRegistry::class)->renderAll(
-                RenderHookLocation::HeaderAfter,
-                ['menuItemClass' => $menuItemClass],
-                scenario: 'theme-foundation-primary-navigation',
-                target: 'capell::header.index',
-            )
-        !!}
+        {!! $navigation !!}
 
-        <x-capell::layout.area area="header" />
+        <div data-header-parts>
+            <x-capell::layout.area area="header" />
+        </div>
+
+        {{-- A site without a menu has the switch too. --}}
+        @if ($theme->getMeta('dark_mode_toggle') && ! str_contains($navigation, 'capell-header-scheme'))
+            {{-- By name, so that view:cache can compile this view while Navigation is not installed yet. --}}
+            <x-dynamic-component
+                component="capell-navigation::header.scheme-switch"
+                :uses-alpine="$usesAlpine"
+            />
+        @endif
+
+        @if (! str_contains($navigation, 'data-header-menu'))
+            <details class="capell-header-more">
+                <summary
+                    class="capell-product-menu-toggle"
+                    aria-label="{{ __('capell-theme-foundation::generic.menu') }}"
+                >
+                    @svg('heroicon-m-bars-3', 'h-6 w-6')
+                </summary>
+                <div data-header-menu></div>
+            </details>
+        @endif
     </div>
 </header>
+
+@include('capell-theme-foundation::theme.partials.header-fit')

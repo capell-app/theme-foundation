@@ -9,6 +9,7 @@ use Capell\Core\Models\Theme;
 use Capell\Frontend\Enums\RenderHookLocation;
 use Capell\Frontend\Support\Render\RenderHookRegistry;
 use Capell\Frontend\Support\State\FrontendState;
+use Capell\Tests\Support\CssDeclarations;
 use Illuminate\Support\Facades\Blade;
 use Livewire\Blaze\Blaze;
 
@@ -47,6 +48,7 @@ it('puts every footer block in one grid that shares the width', function (): voi
     expect($blocks)->toHaveCount(2);
 });
 
+// Outcome: each block of the footer fills its own column.
 it('leaves the width of a footer block to the grid', function (string $view): void {
     $contents = file_get_contents(__DIR__ . '/../../resources/views/components/footer/' . $view . '.blade.php');
 
@@ -55,9 +57,10 @@ it('leaves the width of a footer block to the grid', function (string $view): vo
 })->with(['index', 'latest-pages', 'menu']);
 
 it('outlines footer tags instead of filling them', function (): void {
-    $css = (string) file_get_contents(__DIR__ . '/../../resources/css/theme/theme.css');
+    $rule = collect(CssDeclarations::fromFile(__DIR__ . '/../../resources/css/theme/theme.css'))
+        ->where('selector', '.capell-product-footer .tag-item:not(:hover, :focus)')
+        ->pluck('value', 'property');
 
-    expect(preg_match('/\.capell-product-footer \.tag-item:not\(:hover, :focus\) \{([^}]*)\}/', $css, $rule))->toBe(1)
-        ->and($rule[1] ?? '')->toContain('background: none')
-        ->and($rule[1] ?? '')->toContain('var(--border-color-footer)');
+    expect($rule->get('background'))->toBe('none')
+        ->and($rule->implode(' '))->toContain('var(--border-color-footer)');
 });

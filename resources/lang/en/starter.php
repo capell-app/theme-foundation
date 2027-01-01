@@ -5,6 +5,7 @@ declare(strict_types=1);
 // The home page a new brochure site opens on, until guided setup or its owner writes their own.
 return [
     'hero_name' => 'Homepage hero',
+    'hero_image' => 'A desk by a window',
     'hero_title' => 'Welcome to :site',
     'hero_content' => '<p>This website is being prepared.</p>',
     'content' => '<p>Please come back another time.</p>',

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Capell\FoundationTheme\Support;
 
+use Capell\Core\Contracts\Media\MediaContract;
 use Capell\Core\Data\Rendering\RenderHookContext;
-use Capell\Core\Models\Media;
 use Capell\Core\Models\Site;
 use Capell\FoundationTheme\Data\FoundationThemeTokensData;
 use Capell\Frontend\Enums\RenderHookLocation;
@@ -39,7 +39,7 @@ final class SiteLogos
      * The logos inside a child theme's own header and footer. Its paper is the page colour of the chosen preset, and
      * dark in dark mode. A theme whose header and footer are dark under every preset says so.
      *
-     * @return list<array{media: Media, class: string}>
+     * @return list<array{media: MediaContract, class: string}>
      */
     public static function onThemePaper(Site $site, bool $alwaysDark = false): array
     {
@@ -49,7 +49,7 @@ final class SiteLogos
     /**
      * The logos on a header or footer in Foundation's own colours.
      *
-     * @return list<array{media: Media, class: string}>
+     * @return list<array{media: MediaContract, class: string}>
      */
     public static function on(Site $site, ?string $lightModePaper = null, ?string $darkModePaper = null): array
     {
@@ -60,7 +60,7 @@ final class SiteLogos
         return self::choose($site, $darkInLightMode, self::isDark($darkModePaper, true), ! $darkInLightMode);
     }
 
-    /** @return list<array{media: Media, class: string}> */
+    /** @return list<array{media: MediaContract, class: string}> */
     private static function choose(Site $site, bool $darkInLightMode, bool $darkInDarkMode, bool $plateOnDark): array
     {
         $logos = [];
@@ -70,7 +70,7 @@ final class SiteLogos
             $fitting = $isDark ? $site->logoInverted : $site->logo;
             $logo = $fitting ?? $site->logo ?? $site->logoInverted;
 
-            if (! $logo instanceof Media) {
+            if (! $logo instanceof MediaContract) {
                 return [];
             }
 

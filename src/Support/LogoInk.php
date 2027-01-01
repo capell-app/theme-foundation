@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Capell\FoundationTheme\Support;
 
+use Capell\Core\Contracts\Media\MediaContract;
 use Capell\Core\Models\Media;
 use Capell\FoundationTheme\Data\FoundationThemeTokensData;
+use DateTimeInterface;
 use DOMDocument;
 use DOMElement;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -40,9 +43,17 @@ final class LogoInk
     private const int LOST_POINTS = 20;
 
     /** True for a light logo, false for a dark one, null when it is both or its file cannot be read. */
-    public static function isLight(Media $logo): ?bool
+    public static function isLight(MediaContract $logo): ?bool
     {
-        $key = sprintf('capell-theme-foundation.logo-ink.%d.%d', $logo->id, $logo->updated_at?->getTimestamp() ?? 0);
+        if (! $logo instanceof Model) {
+            return null;
+        }
+
+        $changedAt = $logo->getAttribute('updated_at');
+        // A library numbers its pictures on its own, so its first picture is not the first upload.
+        $library = $logo instanceof Media ? '' : $logo->getTable() . '.';
+        $id = $logo->getKey();
+        $key = sprintf('capell-theme-foundation.logo-ink.%s%d.%d', $library, is_numeric($id) ? (int) $id : 0, $changedAt instanceof DateTimeInterface ? $changedAt->getTimestamp() : 0);
         $known = Cache::get($key);
 
         if (! is_string($known)) {
@@ -58,17 +69,22 @@ final class LogoInk
         };
     }
 
-    private static function read(Media $logo): string
+    private static function read(MediaContract&Model $logo): string
     {
         try {
-            if ($logo->size > self::MAX_BYTES || ! self::hasRoomFor($logo->size * 2)) {
+            $size = $logo->getAttribute('size');
+            $size = is_numeric($size) ? (int) $size : 0;
+            $disk = $logo->getAttribute('disk');
+            $path = $logo instanceof Media ? $logo->getPathRelativeToRoot() : $logo->getPath();
+
+            if ($size > self::MAX_BYTES || ! self::hasRoomFor($size * 2)) {
                 return 'unread';
             }
 
-            $contents = Storage::disk($logo->disk)->get($logo->getPathRelativeToRoot());
+            $contents = Storage::disk(is_string($disk) ? $disk : null)->get($path);
             $luminances = match (true) {
                 ! is_string($contents) => [],
-                strtolower(pathinfo($logo->file_name, PATHINFO_EXTENSION)) === 'svg' => self::luminancesOfDrawing($contents),
+                strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'svg' => self::luminancesOfDrawing($contents),
                 default => self::luminancesOfPicture($contents),
             };
         } catch (Throwable) {
@@ -95,7 +111,7 @@ final class LogoInk
     /** Running out of memory ends the page and cannot be caught, so the room is counted first. */
     private static function hasRoomFor(int $bytes): bool
     {
-        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+        $limit = ini_parse_quantity(ini_get('memory_limit'));
 
         // Memory that PHP holds but no longer uses is in pieces too small for a picture, so it counts as taken.
         return $limit <= 0 || $bytes < $limit - memory_get_usage(true);

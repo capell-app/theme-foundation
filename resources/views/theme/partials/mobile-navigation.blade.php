@@ -41,33 +41,40 @@
         <nav
             id="{{ $mobileMenuId }}"
             class="capell-mobile-nav__panel"
+            data-header-menu
             aria-label="{{ __('capell-theme-foundation::generic.mobile_navigation') }}"
         >
             @foreach ($mobileLinks as $link)
                 @if ($link['children']->isNotEmpty())
-                    <details class="capell-mobile-nav__group">
-                        <summary class="capell-mobile-nav__group-toggle">
-                            {{ $link['label'] }}
-                        </summary>
-
+                    <div class="capell-mobile-nav__item">
                         @if (filled($link['url']))
                             <a
+                                class="capell-mobile-nav__name"
                                 href="{{ $link['url'] }}"
                                 @if ($link['active']) aria-current="page" @endif
                             >
-                                {{ __('capell-theme-foundation::generic.submenu_overview', ['label' => $link['label']]) }}
+                                {{ $link['label'] }}
                             </a>
                         @endif
 
-                        @foreach ($link['children'] as $child)
-                            <a
-                                href="{{ $child['url'] }}"
-                                @if ($child['active']) aria-current="page" @endif
+                        <details class="capell-mobile-nav__group">
+                            <summary
+                                class="capell-mobile-nav__group-toggle"
+                                @if (filled($link['url'])) aria-label="{{ __('capell-theme-foundation::generic.submenu_more', ['label' => $link['label']]) }}" @endif
                             >
-                                {{ $child['label'] }}
-                            </a>
-                        @endforeach
-                    </details>
+                                {{ filled($link['url']) ? '' : $link['label'] }}
+                            </summary>
+
+                            @foreach ($link['children'] as $child)
+                                <a
+                                    href="{{ $child['url'] }}"
+                                    @if ($child['active']) aria-current="page" @endif
+                                >
+                                    {{ $child['label'] }}
+                                </a>
+                            @endforeach
+                        </details>
+                    </div>
                 @else
                     <a
                         href="{{ $link['url'] }}"

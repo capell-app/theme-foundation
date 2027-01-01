@@ -220,7 +220,7 @@ function foundationStillHolds(mixed $saved, mixed $stored): bool
 
 it('lets an owner change a section without losing what it held', function (string $type, array $meta, string $field): void {
     $component = FoundationSectionWidgetComponentEnum::fromSectionType($type);
-    throw_if($component === null, RuntimeException::class, 'No such section.');
+    throw_if(! $component instanceof FoundationSectionWidgetComponentEnum, RuntimeException::class, 'No such section.');
     $meta = ['type' => $type, 'anchor' => 'here', ...$meta];
 
     [$editor, $widget] = foundationOpenedSection($component, $meta);
@@ -284,13 +284,29 @@ it('links a picture credit to its source and its licence', function (?string $va
         ->toContain('<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>');
 })->with([null, 'page']);
 
-it('says the heading and words of a form once', function (string $view): void {
-    $meta = ['heading' => 'Send us a message', 'summary' => 'We answer soon.', 'form_handle' => 'foundation-enquiry', 'form_name' => 'Send us a message', 'form_description' => 'We answer soon.'];
-    $head = static fn (array $section, bool $formIsDrawn): string => view('capell-theme-foundation::theme.sections.partials.form-head', ['section' => new Fluent($section), 'formHandle' => $formIsDrawn ? 'foundation-enquiry' : null])->render();
+it('says one heading and one text with a form: those of the block, and the ones of the form only where the block has none', function (?string $variant, array $words): void {
     CapellCore::forcePackageInstalled('capell-app/form-builder');
+    $html = foundationSectionHtml(['type' => 'form', 'variant' => $variant, 'form_handle' => 'foundation-enquiry', 'form_name' => 'Send us a message', 'form_description' => 'We answer soon.', ...$words]);
 
-    expect(trim($head($meta, true)))->toBe('')
-        ->and($head($meta, false))->toContain('Send us a message')->toContain('We answer soon.')
-        ->and($head(array_replace($meta, ['heading' => 'Write to us']), true))->toContain('Write to us')->not->toContain('We answer soon.')
-        ->and((string) file_get_contents(dirname(__DIR__, 2) . "/resources/views/theme/sections/{$view}.blade.php"))->toContain('partials.form-head');
-})->with(['form', 'form--encouraging']);
+    // Bug caught: a heading somebody typed stood above the name of the form, so visitors read two.
+    foreach (['heading' => 'withoutName', 'summary' => 'withoutDescription'] as $word => $leftOut) {
+        $isSaid = filled($words[$word] ?? null);
+        expect($html)->toContain('"' . $leftOut . '":' . ($isSaid ? 'true' : 'false'));
+
+        if ($isSaid) {
+            expect(substr_count($html, '>' . PHP_EOL . '                ' . $words[$word]))->toBe(1);
+        }
+    }
+})->with([null, 'encouraging'])->with([
+    'nothing of its own' => [[]],
+    'a new heading' => [['heading' => 'Write to us']],
+    'a new text' => [['summary' => 'Ask us anything.']],
+    'both' => [['heading' => 'Write to us', 'summary' => 'Ask us anything.']],
+    'the words of the form' => [['heading' => 'Send us a message', 'summary' => 'We answer soon.']],
+    'boxes emptied again' => [['heading' => '', 'summary' => '']],
+]);
+
+it('says the words of a block when there is no form to draw', function (): void {
+    expect(foundationSectionHtml(['type' => 'form', 'heading' => 'Write to us', 'summary' => 'Ask us anything.']))
+        ->toContain('Write to us')->toContain('Ask us anything.');
+});

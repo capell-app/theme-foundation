@@ -31,7 +31,7 @@
             @unless ($searchBlocked)
                 <form
                     method="get"
-                    action="{{ $safeAction }}"
+                    action="{{ $searchSwitch->onThisSite($safeAction) }}"
                     class="flex flex-col gap-3 sm:flex-row"
                     role="search"
                 >

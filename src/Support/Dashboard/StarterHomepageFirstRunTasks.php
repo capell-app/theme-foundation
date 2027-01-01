@@ -11,6 +11,7 @@ use Capell\Admin\Data\Dashboard\FirstRunTaskData;
 use Capell\Admin\Filament\Resources\Pages\PageResource;
 use Capell\Admin\Support\Pages\PageLayoutEditAccess;
 use Capell\Core\Actions\FirstRun\BuildGuidedSetupSpecAction;
+use Capell\Core\Actions\GetEditPageResourceUrlAction;
 use Capell\Core\Actions\ResolveImageSourceDataAction;
 use Capell\Core\Data\ImageSourceData;
 use Capell\Core\Models\Page;
@@ -48,7 +49,8 @@ final class StarterHomepageFirstRunTasks implements FirstRunTaskContributor
             return [];
         }
 
-        $url = ResolvePageEditorProviderAction::run($home)['url'];
+        // A task goes to the words it asks for: into the visual editor where there is one.
+        $url = resolve(ResolvePageEditorProviderAction::class)->editorUrl($home) ?? GetEditPageResourceUrlAction::run($home);
         $headline = $this->headline($home, $hero);
         $tasks = [$this->task('headline', $headline !== null && ! in_array($headline, $setupHeadlines, true), $url)];
 
@@ -104,7 +106,7 @@ final class StarterHomepageFirstRunTasks implements FirstRunTaskContributor
     {
         // A source of its own is kept, empty, after its picture is taken away, so only one that gives a picture counts.
         return ResolveImageSourceDataAction::run($hero->getMeta('image_source')) instanceof ImageSourceData
-            || $hero->getMedia('image')->contains(static fn (Media $media): bool => $media->file_name !== SeedStarterHomepageAction::HERO_IMAGE);
+            || $hero->getMedia('image')->contains(static fn (Media $media): bool => ! in_array($media->file_name, SeedStarterHomepageAction::HERO_FILE_NAMES, true));
     }
 
     private function words(mixed $text): ?string

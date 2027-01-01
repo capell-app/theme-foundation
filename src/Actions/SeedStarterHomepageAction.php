@@ -40,7 +40,11 @@ final class SeedStarterHomepageAction
 
     public const string HERO_KEY = 'starter-hero';
 
-    public const string HERO_IMAGE = 'first-screen.webp';
+    /** A desk by a window: it suits any business, where the picture that opens this theme's own sample shows a library. */
+    public const string HERO_IMAGE = 'default/proof-1.webp';
+
+    /** What the starter picture is called in the media library: the one of today first, then the one older sites have. */
+    public const array HERO_FILE_NAMES = ['desk-by-a-window.webp', 'first-screen.webp'];
 
     /** Where the site keeps the headline this action wrote, so the first steps can tell it from the owner's. */
     public const string HEADLINE_META_KEY = 'starter_headline';
@@ -216,6 +220,8 @@ final class SeedStarterHomepageAction
 
         $widget->addMedia($path)
             ->preservingOriginal()
+            ->usingName(__('capell-theme-foundation::starter.hero_image'))
+            ->usingFileName(self::HERO_FILE_NAMES[0])
             ->withCustomProperties(array_filter(['width' => $width, 'height' => $height]))
             ->toMediaCollection('image');
     }

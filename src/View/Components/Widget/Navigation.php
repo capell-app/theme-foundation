@@ -8,6 +8,7 @@ use Capell\Core\Contracts\Pageable;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\SiteDomain;
+use Capell\Core\Support\Content\PageHeading;
 use Capell\FoundationTheme\Support\NavigationAvailability;
 use Capell\Frontend\Facades\Frontend;
 use Capell\Navigation\Actions\BuildNavigationRenderModelAction;
@@ -34,6 +35,9 @@ class Navigation extends AbstractWidget
     public mixed $headingContentStructure = null;
 
     public ?string $headingTitle = null;
+
+    /** The page's heading where the title is the page's own, with the formatting it may have. */
+    public ?PageHeading $pageHeading = null;
 
     public string $listComponent = 'capell::list';
 
@@ -137,8 +141,9 @@ class Navigation extends AbstractWidget
         $showPageContent = (bool) data_get($this->widgetData, 'meta.show_page_content', false);
 
         if ($this->widget->getMeta(sprintf('container_options.%s.hide_title', $this->containerKey)) !== true) {
-            $this->headingTitle = data_get($widgetTranslation, 'title')
-                ?: ($showPageTitle ? data_get($pageTranslation, 'title') : null);
+            $ownTitle = data_get($widgetTranslation, 'title');
+            $this->headingTitle = $ownTitle ?: ($showPageTitle ? data_get($pageTranslation, 'title') : null);
+            $this->pageHeading = $showPageTitle && ! $ownTitle ? PageHeading::ofTitle($pageTranslation) : null;
         }
 
         if ($this->widget->getMeta(sprintf('container_options.%s.hide_content', $this->containerKey)) !== true) {

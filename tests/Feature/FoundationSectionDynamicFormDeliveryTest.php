@@ -52,6 +52,7 @@ use Capell\Frontend\Support\State\FrontendState;
 use Capell\LayoutBuilder\Actions\Fragments\BuildLayoutBuilderFragmentReferenceAction;
 use Capell\LayoutBuilder\Models\Widget;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * @param  array<string, mixed>  $sectionMeta
@@ -292,6 +293,17 @@ it('serves the real, CSRF-protected form when the base form section fragment URL
 
     expect($csrfToken)->toBeString()->not->toBe('')
         ->and($csrfToken)->toBe(csrf_token());
+});
+
+it('shares the allowance of the other page parts with the form section', function (): void {
+    // Every part of a page shares one allowance.
+    config(['capell-layout-builder.public_endpoints.requests_per_minute' => 2]);
+    RateLimiter::clear('capell-layout-builder-public:' . hash('sha256', '127.0.0.1'));
+    $url = route('capell-theme-foundation.dynamic-form-fragments.show', ['reference' => 'not-a-reference']);
+
+    $this->get($url)->assertNotFound();
+    $this->get(route('capell-layout-builder.fragments.show', ['reference' => 'not-a-reference']))->assertNotFound();
+    $this->get($url)->assertTooManyRequests()->assertHeader('Retry-After');
 });
 
 it('serves the real, CSRF-protected form when the contact-split section fragment URL is fetched', function (): void {

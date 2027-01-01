@@ -19,6 +19,8 @@ final class ThemeFormEmbed extends Component
         ?string $fallbackMessage = null,
         ?string $fallbackLabel = null,
         ?string $fallbackUrl = null,
+        bool $withoutName = false,
+        bool $withoutDescription = false,
     ) {
         $this->formEmbed = ResolveThemeFormEmbedDataAction::run(
             handle: $handle,
@@ -26,6 +28,8 @@ final class ThemeFormEmbed extends Component
             fallbackMessage: (string) $fallbackMessage,
             fallbackLabel: (string) $fallbackLabel,
             fallbackUrl: (string) $fallbackUrl,
+            withoutName: $withoutName,
+            withoutDescription: $withoutDescription,
         );
     }
 

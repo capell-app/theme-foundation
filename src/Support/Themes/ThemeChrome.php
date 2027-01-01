@@ -37,13 +37,22 @@ final readonly class ThemeChrome
         return $this->inUse($stored, $siteThemeKey, array_keys($this->chrome->footerOptions()));
     }
 
+    /** The class Foundation's own header and footer wear, so they take the colours of a theme that brings none. */
+    public function shellClass(?string $siteThemeKey): ?string
+    {
+        $theme = $this->preview->previewing && filled($this->preview->themeKey) ? $this->preview->themeKey : $siteThemeKey;
+        $shell = $theme !== null && $this->themes->has($theme) ? ($this->themes->definition($theme)->frontend['siteShell'] ?? null) : null;
+
+        return is_string($shell) && $shell !== '' ? $shell : null;
+    }
+
     /** @param  list<string>  $registered */
     private function inUse(mixed $stored, ?string $siteThemeKey, array $registered): ?string
     {
         $stored = is_string($stored) && $stored !== '' ? $stored : null;
         $previewed = $this->preview->previewing ? $this->preview->themeKey : null;
 
-        if ($previewed === null || $previewed === '' || $previewed === $siteThemeKey || ! $this->isMadeByTheme($stored)) {
+        if (in_array($previewed, [null, '', $siteThemeKey], true) || ! $this->isMadeByTheme($stored)) {
             return $stored;
         }
 

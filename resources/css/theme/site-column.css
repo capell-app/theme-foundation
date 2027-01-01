@@ -1,0 +1,39 @@
+/*
+ * One column for a whole page of a child theme. Its sections have a width and side space of their own, and the site's
+ * header and footer, the opening of a page, the breadcrumb and Foundation's widgets start and end on the same lines.
+ * A theme names both as --site-column and --site-gutter. A width that an owner chose has another class and stays.
+ */
+:is(
+        .capell-product-header__inner,
+        .capell-product-footer > div,
+        .capell-footer-sub-footer > div,
+        .widget > div,
+        .hero-item div,
+        .search-main
+    ).px-\[6\%\].xl\:container {
+    margin-inline: auto;
+    max-width: var(--site-column);
+    padding-inline: var(--site-gutter);
+    width: 100%;
+}
+
+/* Under a breadcrumb the page's text follows at once, without the space it needs under a header. */
+.capell-widget-runtime:has(.capell-page-breadcrumbs)
+    + .capell-widget-runtime
+    .capell-page-content
+    > div {
+    padding-block-start: 0;
+}
+
+/* The big opening of a page takes these when nobody chose colours for it. */
+body:has(.rco-shell, .rr-shell, .dps-shell, .eser-shell) {
+    --site-opening-paper: var(--foundation-page-bg);
+    --site-opening-accent: var(--foundation-primary-action);
+    --site-opening-ink: var(--foundation-heading-fg);
+}
+
+/* Knowledge's column; the other themes name theirs in their own stylesheet. */
+body:has(.rr-shell) {
+    --site-column: 90rem;
+    --site-gutter: clamp(1.25rem, 4.45vw, 4rem);
+}

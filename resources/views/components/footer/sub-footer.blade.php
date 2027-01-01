@@ -15,12 +15,13 @@
 >
     <div
         @class([
-        'grid grid-cols-1 items-center gap-x-6 gap-y-4 px-6 py-4 sm:px-8 md:grid-cols-2 lg:grid-cols-3 lg:py-5 xl:grid-cols-5',
+        'grid grid-cols-1 items-center gap-x-6 gap-y-4 py-4 md:grid-cols-2 lg:grid-cols-3 lg:py-5 xl:grid-cols-5',
         $containerWidth->getContainerClass(),
     ])
     >
         <nav
             id="sub-footer-menu"
+            data-privacy-consent-place
             class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:justify-start lg:order-1 xl:col-span-2"
             aria-label="{{ __('capell-theme-foundation::generic.sub_footer_navigation') }}"
         >

@@ -32,6 +32,16 @@
             />
         @endif
 
+        @if ($widget->image)
+            <x-capell::media
+                :media="$widget->image"
+                format="webp"
+                size="xl"
+                loading="eager"
+                class="w-full rounded-lg object-cover"
+            />
+        @endif
+
         @php
             $callToActionLabel = $widget->getMeta('call_to_action_label');
             $callToActionUrl = \Capell\Core\Support\Security\PublicUrlSanitizer::sanitize(

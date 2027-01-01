@@ -6,6 +6,7 @@ use Capell\Core\Actions\InstallPackageAction;
 use Capell\Core\Facades\CapellCore;
 use Capell\FoundationTheme\Http\Controllers\FoundationDynamicFormFragmentController;
 use Capell\FoundationTheme\Providers\FoundationThemeServiceProvider;
+use Capell\LayoutBuilder\Http\Middleware\ThrottlePublicLayoutRequests;
 use Capell\LayoutBuilder\LayoutBuilderServiceProvider;
 use Capell\Tests\Support\InstalledRuntimeParity;
 use Capell\Tests\Support\InstalledRuntimeState;
@@ -29,12 +30,13 @@ it('makes shared Foundation fragments available before an installed Layout Build
             'capell-theme-foundation.dynamic-form-fragments.show',
             '_capell/foundation-dynamic-form/{reference}',
             ['GET', 'HEAD'],
-            ['web'],
+            ['web', ThrottlePublicLayoutRequests::class],
             FoundationDynamicFormFragmentController::class,
         ];
         /** @var list<array<int, mixed>> $dependentRoutes */
         $dependentRoutes = $app->make('installed-runtime.dependent-routes');
         $dependentRoutes = array_map(static fn (array $route): array => array_slice($route, 0, 5), $dependentRoutes);
+
         expect($dependentRoutes)->toContain($expected);
 
         $router = $app->make(Router::class);
@@ -92,7 +94,7 @@ it('registers shared fragments when Foundation is loaded after Layout Builder ha
         $registered = $routes();
         expect($registered)->toHaveCount(1)
             ->and($registered[0][0])->toBe('capell-theme-foundation.dynamic-form-fragments.show')
-            ->and($registered[0][3])->toBe(['web']);
+            ->and($registered[0][3])->toBe(['web', ThrottlePublicLayoutRequests::class]);
         $app->register(FoundationThemeServiceProvider::class, force: true);
         expect($routes())->toBe($registered);
     });

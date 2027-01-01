@@ -112,23 +112,11 @@
                                     @endif
 
                                     @if ($media)
-                                        @if ($linkedPageUrl)
-                                            <a
-                                                href="{{ $linkedPageUrl }}"
-                                                @wireNavigate
-                                                class="shrink-0"
-                                            >
-                                                <x-capell::media
-                                                    :media="$media"
-                                                    :width="120"
-                                                    :height="120"
-                                                    :alt="$assetRenderData->title"
-                                                    fit="crop"
-                                                    class="h-10 w-10 rounded-full object-cover object-center"
-                                                    loading="lazy"
-                                                />
-                                            </a>
-                                        @else
+                                        <x-capell-block-library::picture-link
+                                            :url="$linkedPageUrl"
+                                            navigate
+                                            class="h-10 w-10 shrink-0"
+                                        >
                                             <x-capell::media
                                                 :media="$media"
                                                 :width="120"
@@ -138,7 +126,7 @@
                                                 class="h-10 w-10 rounded-full object-cover object-center"
                                                 loading="lazy"
                                             />
-                                        @endif
+                                        </x-capell-block-library::picture-link>
                                     @endif
                                 </div>
 

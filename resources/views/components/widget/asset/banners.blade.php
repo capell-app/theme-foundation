@@ -79,11 +79,19 @@
                                     class="absolute inset-0 z-10 bg-black/40 shadow-[inset_0_0_8rem_4rem_rgba(0,0,0,0.7)]"
                                 ></div>
                             @endif
+
+                            @if ($bannerItem->title || $bannerItem->linkText)
+                                <x-capell-block-library::picture-link
+                                    :url="$safeBannerUrl"
+                                    :label="$bannerItem->title || $bannerItem->content ? null : $bannerItem->linkText"
+                                    class="z-10"
+                                />
+                            @endif
                         @endif
 
                         @if ($bannerItem->title || $bannerItem->content)
                             <div
-                                class="relative z-20 flex flex-col items-center justify-center space-y-6 px-4 py-20 text-center"
+                                class="pointer-events-none relative z-20 flex flex-col items-center justify-center space-y-6 px-4 py-20 text-center *:pointer-events-auto"
                             >
                                 @if ($bannerItem->title)
                                     <h4
@@ -118,11 +126,14 @@
                                     </div>
                                 @endif
 
+                                {{-- The title is the link a screen reader hears and the keyboard reaches. --}}
                                 @if ($bannerItem->url && $bannerItem->linkText)
                                     <x-capell::button
                                         :url="$bannerItem->url"
                                         color="primary"
                                         icon="heroicon-o-chevron-right"
+                                        :tabindex="$bannerItem->title ? -1 : null"
+                                        :aria-hidden="$bannerItem->title ? 'true' : null"
                                     >
                                         {{ $bannerItem->linkText }}
                                     </x-capell::button>

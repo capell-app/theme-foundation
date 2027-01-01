@@ -161,3 +161,59 @@ it('keeps the words beside a price when an older copy of the view carries none',
     toggle.click()
     expect(words()).toBe('€49/month')
 })
+
+it('shows only the questions of the chosen category, and all of them again', () => {
+    document.body.innerHTML = `
+        <section class="capell-modern-faq-section">
+            <button data-faq-category-tab data-category="all" aria-pressed="true"></button>
+            <button data-faq-category-tab data-category="Delivery" aria-pressed="false"></button>
+            <div class="faq-item" data-category="Delivery">When do you deliver?</div>
+            <div class="faq-item" data-category="Payment">How can I pay?</div>
+        </section>`
+    const [all, delivery] = document.querySelectorAll('[data-faq-category-tab]')
+    const shown = () =>
+        [...document.querySelectorAll('.faq-item')]
+            .filter((item) => !item.hidden)
+            .map((item) => item.textContent)
+
+    delivery.click()
+    expect(shown()).toEqual(['When do you deliver?'])
+    expect(delivery.getAttribute('aria-pressed')).toBe('true')
+    expect(all.getAttribute('aria-pressed')).toBe('false')
+
+    all.click()
+    expect(shown()).toEqual(['When do you deliver?', 'How can I pay?'])
+})
+
+it('moves the testimonials by arrow and dot, and round from the last to the first', () => {
+    document.body.innerHTML = `
+        <div class="layout-builder-testimonials-carousel">
+            <div class="carousel-container">
+                <div class="carousel-slide"></div>
+                <div class="carousel-slide"></div>
+                <div class="carousel-slide"></div>
+            </div>
+            <button data-carousel-direction="-1"></button>
+            <button data-carousel-direction="1"></button>
+            <button class="carousel-dot is-active" data-carousel-slide="0"></button>
+            <button class="carousel-dot" data-carousel-slide="1"></button>
+            <button class="carousel-dot" data-carousel-slide="2"></button>
+        </div>`
+    const next = document.querySelector('[data-carousel-direction="1"]')
+    const dots = [...document.querySelectorAll('.carousel-dot')]
+    const active = () =>
+        dots.findIndex((dot) => dot.classList.contains('is-active'))
+    const offset = () =>
+        document.querySelector('.carousel-container').style.transform
+
+    next.click()
+    expect(active()).toBe(1)
+    expect(offset()).toBe('translateX(-100%)')
+
+    dots[2].click()
+    expect(active()).toBe(2)
+
+    next.click()
+    expect(active()).toBe(0)
+    expect(offset()).toMatch(/^translateX\(-?0%\)$/)
+})

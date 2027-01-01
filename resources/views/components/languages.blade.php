@@ -1,6 +1,5 @@
 <?php
 
-use Capell\FoundationTheme\Support\LanguageFlag;
 use Capell\Frontend\Facades\Frontend;
 
 $page = Frontend::page();
@@ -30,10 +29,10 @@ $theme = Frontend::theme();
     <x-slot:trigger
         @class([
         'hover:text-primary focus:text-primary focus:ring-primary/50 dark:focus:ring-primary cursor-pointer gap-2 rounded-md border border-white/10 px-4 py-1.5 focus:outline-none focus:ring-2',
-        'dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800' => $darkMode && $theme->withDarkMode,
+        'border-current/20 hover:bg-current/10' => $darkMode && $theme->withDarkMode,
     ])
     >
-        @if ($flagUrl = LanguageFlag::url($language->flag))
+        @if ($flagUrl = \Capell\FoundationTheme\Support\LanguageFlag::url($language->flag))
             <img
                 class="h-4 w-4"
                 src="{{ $flagUrl }}"
@@ -64,7 +63,7 @@ $theme = Frontend::theme();
                 class="{{ $linkClass }}"
                 @wireNavigate
             >
-                @if ($flagUrl = LanguageFlag::url($siteLanguage['flag'] ?? null))
+                @if ($flagUrl = \Capell\FoundationTheme\Support\LanguageFlag::url($siteLanguage['flag'] ?? null))
                     <img
                         class="me-2 inline-block h-4 w-4 align-top"
                         src="{{ $flagUrl }}"

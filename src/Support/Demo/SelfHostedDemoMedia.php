@@ -120,6 +120,20 @@ final class SelfHostedDemoMedia
         return $files;
     }
 
+    /** What a photograph that a package ships shows, in the words recorded beside it, or null for any other file. */
+    public static function description(string $packageDirectory, string $file): ?string
+    {
+        foreach (self::assets($packageDirectory) as $asset) {
+            $subject = data_get($asset, 'provenance.subject');
+
+            if (data_get($asset, 'file') === $file && is_string($subject) && trim($subject) !== '') {
+                return trim($subject);
+            }
+        }
+
+        return null;
+    }
+
     public static function foundationDirectory(): string
     {
         return (self::$packagesDirectory ?? dirname(__DIR__, 4)) . '/theme-foundation';
@@ -176,17 +190,24 @@ final class SelfHostedDemoMedia
      */
     private static function read(string $packageDirectory): array
     {
-        $path = $packageDirectory . '/demo-assets.json';
-        $json = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
         $files = [];
 
-        foreach (is_array($json) && is_array($json['assets'] ?? null) ? $json['assets'] : [] as $asset) {
+        foreach (self::assets($packageDirectory) as $asset) {
             if (is_array($asset) && is_string($asset['id'] ?? null) && is_string($asset['file'] ?? null)) {
                 $files[$asset['id']] = $asset['file'];
             }
         }
 
         return $files;
+    }
+
+    /** @return array<array-key, mixed> the pictures a package records, as written */
+    private static function assets(string $packageDirectory): array
+    {
+        $path = $packageDirectory . '/demo-assets.json';
+        $json = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+
+        return is_array($json) && is_array($json['assets'] ?? null) ? $json['assets'] : [];
     }
 
     /**

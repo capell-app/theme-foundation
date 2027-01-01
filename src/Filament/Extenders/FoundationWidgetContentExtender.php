@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace Capell\FoundationTheme\Filament\Extenders;
 
 use Capell\FoundationTheme\Enums\FoundationSectionWidgetComponentEnum;
+use Capell\FoundationTheme\Support\SectionPicture;
 use Capell\LayoutBuilder\Contracts\Extenders\WidgetContentExtender;
 use Capell\LayoutBuilder\Filament\Components\Forms\Widget\WidgetPart;
+use Capell\LayoutBuilder\Filament\Components\Forms\Widget\WidgetPicture;
+use Capell\LayoutBuilder\Filament\Components\Forms\Widget\WordsInOtherLanguages;
+use Capell\LayoutBuilder\Filament\Components\Forms\WidgetFileUpload;
 use Capell\LayoutBuilder\Models\Widget;
+use Capell\LayoutBuilder\Support\Words\WordsByLanguage;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
@@ -37,8 +42,21 @@ final class FoundationWidgetContentExtender implements WidgetContentExtender
             FoundationSectionWidgetComponentEnum::ContactSplit => $this->contactSplit(),
             FoundationSectionWidgetComponentEnum::OpeningHours => $this->openingHours(),
             FoundationSectionWidgetComponentEnum::Footer => $this->footer(),
+            FoundationSectionWidgetComponentEnum::Cta => [...$this->words(), $this->links('meta.actions', 'buttons')],
+            FoundationSectionWidgetComponentEnum::Proof,
+            FoundationSectionWidgetComponentEnum::Search,
+            FoundationSectionWidgetComponentEnum::Form => $this->words(),
             default => [],
         };
+    }
+
+    /** @return list<Component> */
+    private function words(): array
+    {
+        return [
+            $this->line('meta.heading', 'heading'),
+            $this->paragraph('meta.summary', 'summary'),
+        ];
     }
 
     /** @return list<Component> */
@@ -69,6 +87,7 @@ final class FoundationWidgetContentExtender implements WidgetContentExtender
             $this->paragraph('meta.summary', 'summary'),
             $this->links('meta.actions', 'buttons'),
             $this->links('meta.trail', 'trail'),
+            WidgetPart::drawsGeneralPicture('mediaUrl'),
             WidgetPart::group($this->word('picture_part'), [
                 $this->line('meta.mediaAlt', 'picture_alt'),
                 $this->line('meta.credit', 'credit'),
@@ -99,7 +118,7 @@ final class FoundationWidgetContentExtender implements WidgetContentExtender
                 $this->paragraph($words, 'summary'),
                 $this->line('link_label', 'link_label'),
                 $this->link('url', 'link_url'),
-                $this->line('image_alt', 'picture_alt'),
+                $this->picture('image_alt'),
             ]),
         ];
     }
@@ -118,8 +137,7 @@ final class FoundationWidgetContentExtender implements WidgetContentExtender
             $this->line('meta.moreLabel', 'more_label'),
             $this->link('meta.moreUrl', 'more_url'),
             $this->rows('meta.pictures', 'pictures', 'alt', [
-                $this->link('image', 'picture_url'),
-                $this->line('alt', 'picture_alt'),
+                $this->picture('alt'),
             ]),
         ];
     }
@@ -193,6 +211,22 @@ final class FoundationWidgetContentExtender implements WidgetContentExtender
         ]);
     }
 
+    /** The picture of a row, with what it shows. Its address stands behind "More". */
+    private function picture(string $words): WidgetPicture
+    {
+        return WidgetPicture::make(
+            WidgetFileUpload::make(SectionPicture::UPLOAD)
+                ->label($this->word('picture'))
+                ->disk(SectionPicture::DISK)
+                ->directory('theme-foundation')
+                ->visibility('public')
+                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif']),
+            description: [$this->line($words, 'picture_alt')],
+            more: [$this->link('image', 'picture_url')],
+            address: 'image',
+        );
+    }
+
     private function link(string $path, string $word): TextInput
     {
         return $this->line($path, $word)
@@ -211,10 +245,10 @@ final class FoundationWidgetContentExtender implements WidgetContentExtender
         return Textarea::make($path)->label($this->word($word))->rows(3)->maxLength(1000);
     }
 
-    /** @param  list<Field>  $fields */
+    /** @param  list<Component>  $fields */
     private function rows(string $path, string $word, string $titleField, array $fields): Repeater
     {
-        $names = array_map(static fn (Field $field): string => $field->getName(), $fields);
+        $names = array_map(static fn (Field $field): string => $field->getName(), WidgetPart::fields($fields));
 
         return Repeater::make($path)
             ->label($this->word($word))
@@ -226,9 +260,9 @@ final class FoundationWidgetContentExtender implements WidgetContentExtender
                     $stored += is_array($row) ? $row : [];
                 }
 
-                $kept = array_filter(array_diff(array_keys($stored), $names), is_string(...));
+                $kept = array_filter(array_diff(array_keys($stored), $names, [WordsByLanguage::KEY]), is_string(...));
 
-                return [...$fields, ...array_map(static fn (string $key): Hidden => Hidden::make($key), array_values($kept))];
+                return [...WordsInOtherLanguages::offer($fields), ...array_map(static fn (string $key): Hidden => Hidden::make($key), array_values($kept))];
             })
             ->defaultItems(0)
             ->reorderable()

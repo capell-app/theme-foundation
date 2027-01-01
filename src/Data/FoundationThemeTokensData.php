@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Capell\FoundationTheme\Data;
 
+use Capell\FoundationTheme\Actions\ResolveSafeCssColorTokenAction;
+
 final readonly class FoundationThemeTokensData
 {
+    public const string PAGE_BACKGROUND = '#fafaf9';
+
+    public const string DARK_PAGE_BACKGROUND = '#141312';
+
     /**
      * @param  array<int, array{name: string, value: string}>  $paletteColors
      */
@@ -176,6 +182,17 @@ final readonly class FoundationThemeTokensData
             : $matches[1];
 
         return implode(' ', array_map(static fn (string $pair): string => (string) hexdec($pair), str_split($hex, 2)));
+    }
+
+    /** Whether somebody chose the page colour. A theme with a ground of its own gives way to it, and only to it. */
+    public function hasChosenPageBackground(): bool
+    {
+        return $this->pageBackground !== ResolveSafeCssColorTokenAction::run(self::PAGE_BACKGROUND, self::PAGE_BACKGROUND);
+    }
+
+    public function hasChosenDarkPageBackground(): bool
+    {
+        return $this->darkPageBackground !== ResolveSafeCssColorTokenAction::run(self::DARK_PAGE_BACKGROUND, self::DARK_PAGE_BACKGROUND);
     }
 
     /** Light-mode colour for buttons, focus and highlights: the chosen accent, else the palette's primary action. */

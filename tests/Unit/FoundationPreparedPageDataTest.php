@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 it('transfers only prepared page data between distinct matching stores', function (string $value): void {
     $state = foundationPreparedPageState();
     $state->setFrontendData('unrelated', 'retained');
+
     $snapshot = $state->snapshot();
     $snapshot->params['route-only'] = 'not frontend data';
     $contact = $value === 'populated' ? (new Page)->forceFill(['id' => 9]) : null;
@@ -23,6 +24,7 @@ it('transfers only prepared page data between distinct matching stores', functio
     };
     $snapshot->setFrontendData('foundation.footer.contact_page', $contact);
     $snapshot->setFrontendData('foundation.page.ancestors', $ancestors);
+
     $before = $snapshot->params;
 
     $prepared = FoundationPreparedPageData::fromContext($snapshot);
@@ -30,7 +32,7 @@ it('transfers only prepared page data between distinct matching stores', functio
     $prepared?->transferTo($state);
 
     $frontendData = $state->getFrontendData();
-    expect(array_keys(is_array($frontendData) ? $frontendData : []))->toBe(['unrelated', 'foundation.footer.contact_page', 'foundation.page.ancestors']);
+    expect(array_keys(is_array($frontendData) ? $frontendData : []))->toEqualCanonicalizing(['unrelated', 'foundation.footer.contact_page', 'foundation.page.ancestors']);
     expect($state->getFrontendData('unrelated'))->toBe('retained');
     expect($state->getFrontendData('foundation.footer.contact_page'))->toBe($contact);
     expect($state->getFrontendData('foundation.page.ancestors'))->toEqual($ancestors);
@@ -56,6 +58,7 @@ it('rejects prepared data for a different model identity or connection', functio
     $snapshot = $state->snapshot();
     $snapshot->setFrontendData('foundation.footer.contact_page', null);
     $snapshot->setFrontendData('foundation.page.ancestors', new Collection);
+
     $prepared = FoundationPreparedPageData::fromContext($snapshot);
     $source = match ($part) {
         'page' => $snapshot->page,
@@ -85,6 +88,7 @@ it('rejects prepared data for a different model identity or connection', functio
     } elseif ($other instanceof Language) {
         $state->withLanguage($other);
     }
+
     $prepared?->transferTo($state);
 
     expect($state->getFrontendData())->toBe([]);

@@ -2,6 +2,8 @@
 @php
     use Capell\Core\Data\ImageSourceData;
     use Capell\Core\Enums\ContentStructure;
+    use Capell\Core\Support\Content\PageHeading;
+    use Capell\FoundationTheme\Actions\BuildPageContentRenderDataAction;
     use Capell\Frontend\Actions\GetPageVariablesAction;
     use Capell\Frontend\Actions\RenderHtmlContentAction;
     use Capell\Frontend\Facades\Frontend;
@@ -14,6 +16,7 @@
     'compact' => false,
     'content' => '',
     'divider' => null,
+    'heading' => null,
     'headingSize' => null,
     'headingTag' => null,
     'headingStyle' => null,
@@ -129,6 +132,12 @@
         ->map(fn (mixed $value): string => (string) $value)
         ->all();
 
+    // A page keeps its text or its blocks until somebody saves it, also after the way to edit it was changed.
+    if (is_string($content)) {
+        $content = BuildPageContentRenderDataAction::storedBlocks($content) ?? $content;
+        $contentType = is_array($content) ? ContentStructure::Blocks : ContentStructure::Html;
+    }
+
     if (is_string($content)) {
         $content = __($content, $translationVariables);
     }
@@ -171,7 +180,7 @@
             :alt="$imageTitle ?? $title"
             :fetchpriority="$resolvedImageFetchPriority"
             @class([
-                'h-auto object-cover object-center lightbox cursor-pointer md:float-end md:ms-10 md:mt-0 md:max-w-[40%]',
+                'h-auto object-cover object-center lightbox cursor-pointer capell-content-picture',
                 'rounded' => (bool) $theme?->getMeta('rounded_images'),
             ])
             :loading="$resolvedImageLoading"
@@ -192,7 +201,7 @@
                 :alt="$imageTitle ?? $title"
                 :fetchpriority="$resolvedImageFetchPriority"
                 @class([
-                    'h-auto object-cover object-center lightbox cursor-pointer md:float-end md:ms-10 md:mt-0 md:max-w-[40%]',
+                    'h-auto object-cover object-center lightbox cursor-pointer capell-content-picture',
                     'rounded' => (bool) $theme?->getMeta('rounded_images'),
                 ])
                 :loading="$resolvedImageLoading"
@@ -225,7 +234,7 @@
                 'text-balance' => $headingBalance,
             ])
         >
-            {{ $title }}
+            {{ PageHeading::show($heading, $title, $translationVariables) }}
         </{{ $headingTag }}>
         {{-- format-ignore-end --}}
     @endif

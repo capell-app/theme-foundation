@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\FoundationTheme\Actions;
 
 use Capell\Core\Contracts\Pageable;
+use Capell\Core\Support\Content\PageHeading;
 use Capell\FoundationTheme\Data\DefaultWidgetRenderData;
 use Capell\LayoutBuilder\Models\Widget;
 use Illuminate\Database\Eloquent\Model;
@@ -28,12 +29,14 @@ final class BuildDefaultWidgetRenderDataAction
         $translation = $widget->translation;
         $title = data_get($translation, 'title');
         $content = data_get($translation, 'content');
+        $heading = null;
 
         if ((bool) $widget->getMeta('page_copy') && $page instanceof Model) {
             $pageTranslation = $this->translation($page);
 
             if (blank($title)) {
-                $title = data_get($pageTranslation, 'meta.hero_title') ?: data_get($pageTranslation, 'title');
+                $heading = PageHeading::of($pageTranslation);
+                $title = $heading->words;
             }
 
             // The page form hides the hero text once the hero is removed, so it must not stay on show.
@@ -46,6 +49,7 @@ final class BuildDefaultWidgetRenderDataAction
             title: is_string($title) ? $title : null,
             content: $content,
             image: ResolvePublicImageAction::run($widget, $widget->image),
+            heading: $heading,
         );
     }
 

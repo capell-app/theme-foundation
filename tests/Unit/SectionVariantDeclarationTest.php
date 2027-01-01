@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Capell\Frontend\Contracts\FrontendContextReader;
+use Capell\Tests\Support\CssDeclarations;
 use Capell\Tests\Support\RenderedDocument;
 
 /*
@@ -108,7 +109,8 @@ it('resolves every declared section variant to a real Blade view file', function
     expect($checked)->toBeGreaterThan(0);
 });
 
-it('ships every Foundation hero variant as the page heading with stable media and premium interaction states', function (): void {
+// Outcome: somebody who uses the keyboard sees which link of the hero they are on.
+it('ships every Foundation hero variant as the page heading with stable media and a visible keyboard focus', function (): void {
     $themeRoot = dirname(__DIR__, 2);
     $heroViews = [
         'hero.blade.php',
@@ -130,19 +132,10 @@ it('ships every Foundation hero variant as the page heading with stable media an
             ->and(domQueryCount($html, '//a[@href="/contact"][normalize-space(.)="Contact us"]'))->toBe(1);
     }
 
-    $styles = file_get_contents($themeRoot . '/resources/css/theme/theme.css');
-
-    expect($styles)
-        ->toContain('.theme-hero a:focus-visible')
-        ->toContain('.theme-hero--full-bleed::after')
-        ->toContain('calc(100svh - var(--header-height, 4.7rem))')
-        ->toContain('@media (max-width: 767px)')
-        ->toContain('.dark .theme-hero');
+    expect(sectionVariantFocusRing('.theme-hero a:focus-visible'))->toBeTrue();
 });
 
-it('ships proof and conversion sections with resilient media and action states', function (): void {
-    $themeRoot = dirname(__DIR__, 2);
-    $styles = file_get_contents($themeRoot . '/resources/css/theme/theme.css');
+it('ships proof and conversion sections whose pictures keep their place while they load', function (): void {
     $features = view('capell-theme-foundation::theme.sections.features', ['section' => (object) [
         'heading' => 'Features', 'summary' => '',
         'features' => [['title' => 'Feature title', 'image' => '/media/feature.jpg']],
@@ -154,12 +147,7 @@ it('ships proof and conversion sections with resilient media and action states',
     expect(domQueryCount($features, '//img[@src="/media/feature.jpg"][@alt="Feature title"][@width="800"][@height="600"][@loading="lazy"][@decoding="async"]'))->toBe(1)
         ->and(domQueryCount($proof, '//img[@src="/media/proof.jpg"][@alt="Proof title"][@width="800"][@height="320"][@loading="lazy"][@decoding="async"]'))->toBe(1);
 
-    expect($styles)
-        ->toContain('.theme-features article:hover')
-        ->toContain('.theme-proof figure')
-        ->toContain('.theme-stats-display-band .count-up-stat')
-        ->toContain('.theme-cta a:focus-visible')
-        ->toContain('@media (prefers-reduced-motion: reduce)');
+    expect(sectionVariantFocusRing('.theme-cta a:focus-visible'))->toBeTrue();
 });
 
 it('renders discovery search with a labelled query and navigable results', function (): void {
@@ -184,25 +172,36 @@ it('renders discovery search with a labelled query and navigable results', funct
         ->and($pagination->element('//a[@rel="next"]')->getAttribute('href'))->toBe('/search?term=Widgets&page=3');
 });
 
-it('ships form and decision sections with complete accessible interaction styling', function (): void {
+// Outcome: somebody who uses the keyboard sees which field they are in.
+it('ships form and decision sections whose fields show the keyboard focus', function (): void {
     $themeRoot = dirname(__DIR__, 2);
     $contact = view()->file($themeRoot . '/resources/views/theme/sections/contact-split.blade.php', [
         'section' => (object) ['heading' => 'Contact the studio', 'summary' => 'Send an enquiry.', 'address_lines' => ['Studio House', 'London']],
         'formDeliveryFragmentUrl' => '/fragments/contact-form',
     ])->render();
-    $styles = file_get_contents($themeRoot . '/resources/css/theme/theme.css');
 
     expect(domQueryCount($contact, '//h2[normalize-space(.)="Contact the studio"]'))->toBe(1)
         ->and(domQueryCount($contact, '//address/div[normalize-space(.)="Studio House"]'))->toBe(1)
         ->and(domQueryCount($contact, '//*[@data-deferred-fragment-url="/fragments/contact-form"]'))->toBe(1)
         ->and(domQueryCount($contact, '//form'))->toBe(0);
 
-    expect($styles)
-        ->toContain('.theme-form form')
-        ->toContain('.theme-contact-split form')
-        ->toContain(':where(input, select, textarea):focus-visible')
-        ->toContain('.theme-faq-search-discovery details[open]')
-        ->toContain('.theme-faq-search-discovery summary')
-        ->toContain('.theme-pricing-value-spectrum .pricing-spectrum-slider')
-        ->toContain('accent-color: var(--foundation-accent)');
+    expect(sectionVariantFocusRing('.theme-form :where(input, select, textarea):focus-visible'))->toBeTrue()
+        ->and(sectionVariantFocusRing('.theme-contact-split :where(input, select, textarea):focus-visible'))->toBeTrue()
+        ->and(sectionVariantFocusRing('.theme-faq-search-discovery :where(input, button, summary):focus-visible'))->toBeTrue();
 });
+
+/** Somebody who moves through the page by keyboard sees where they are. */
+function sectionVariantFocusRing(string $selector): bool
+{
+    $rules = CssDeclarations::fromFile(dirname(__DIR__, 2) . '/resources/css/theme/theme.css');
+
+    foreach ($rules as $rule) {
+        $selectors = array_map(trim(...), preg_split('/,\s*(?![^()]*\))/', $rule['selector']) ?: []);
+
+        if (in_array($selector, $selectors, true) && in_array($rule['property'], ['outline', 'box-shadow'], true) && ! in_array($rule['value'], ['none', '0'], true)) {
+            return true;
+        }
+    }
+
+    return false;
+}

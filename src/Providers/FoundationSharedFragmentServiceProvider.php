@@ -9,6 +9,7 @@ use Capell\Core\Support\Packages\RegistersInstalledRuntime;
 use Capell\Core\Support\Packages\RouteGroupIsolation;
 use Capell\FoundationTheme\Http\Controllers\FoundationDynamicFormFragmentController;
 use Capell\Frontend\Support\Routing\ReservedFrontendPathRegistry;
+use Capell\LayoutBuilder\Http\Middleware\ThrottlePublicLayoutRequests;
 use Capell\LayoutBuilder\LayoutBuilderServiceProvider;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
@@ -48,7 +49,8 @@ final class FoundationSharedFragmentServiceProvider extends ServiceProvider
      * the same cross-visitor CSRF-token leak one layer down. `web` middleware here (matching
      * registerLazyLayoutWidgetRoute()'s own `_capell/` convention) gives the
      * real session access `@csrf` needs; FoundationDynamicFormFragmentController
-     * answers with `private, no-store` instead.
+     * answers with `private, no-store` instead. It shares the allowance of the
+     * other page parts, one count per network address.
      */
     private function registerDynamicFormFragmentRoute(): void
     {
@@ -57,7 +59,7 @@ final class FoundationSharedFragmentServiceProvider extends ServiceProvider
         }
 
         RouteGroupIsolation::run($this->app->make(Router::class), function (): void {
-            Route::middleware('web')
+            Route::middleware(['web', ThrottlePublicLayoutRequests::class])
                 ->name('capell-theme-foundation.dynamic-form-fragments.')
                 ->group(function (): void {
                     Route::get('/_capell/foundation-dynamic-form/{reference}', FoundationDynamicFormFragmentController::class)

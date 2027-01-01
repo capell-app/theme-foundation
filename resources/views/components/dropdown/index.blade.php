@@ -1,3 +1,6 @@
+{{--
+    `beside` is an optional slot for what stands before the button, such as a link the button opens a list under.
+--}}
 @props([
     'background' => 'bg-white/95',
     'containerClass' => 'relative',
@@ -59,6 +62,8 @@
         x-id="['{{ $dropdownName }}-dropdown-button']"
         class="capell-dropdown"
     >
+        {{ $beside ?? '' }}
+
         <button
             @if ($triggerType === 'button')
                 type="button"
@@ -140,6 +145,8 @@
         {{ $containerAttributes }}
         x-id="['{{ $dropdownName }}-dropdown-button']"
     >
+        {{ $beside ?? '' }}
+
         <button
             @if ($triggerType === 'button')
                 type="button"

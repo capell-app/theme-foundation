@@ -1,0 +1,71 @@
+/*
+ * The title and the picture of a page, and its words.
+ *
+ * Picture and words stand side by side only when the column of the words has room for both.
+ * The column is measured, not the screen: a sidebar, the column of a theme or
+ * the preview of the editor can make it narrow on a wide screen.
+ */
+.capell-standard-page {
+    container: capell-page / inline-size;
+}
+
+.content-component:has(> .capell-content-picture) {
+    container: capell-words / inline-size;
+    inline-size: 100%;
+}
+
+.content-component > .capell-content-picture {
+    margin-block: 0 1.5rem;
+    max-inline-size: 100%;
+}
+
+/* A page with a picture uses its whole width. Without this the words kept their narrow column, the picture had no room
+   beside them, and the other half of a wide window stayed empty. The lines of the words keep their length. */
+.capell-standard-page
+    .capell-standard-page-content:has(> .capell-content-picture) {
+    max-width: none;
+}
+
+@container capell-page (min-width: 60rem) {
+    .capell-standard-page-content > .capell-content-picture {
+        inline-size: 45%;
+    }
+}
+
+/* On a phone the title is as large as its column allows, so that a long word keeps in one piece. */
+@container capell-page (max-width: 24rem) {
+    .capell-standard-page .content-component.capell-standard-page-content > h1 {
+        font-size: min(2.25rem, 11cqi);
+    }
+}
+
+@container capell-words (min-width: 40rem) {
+    .content-component > .capell-content-picture {
+        float: inline-end;
+        margin-inline-start: 2.5rem;
+        max-inline-size: 45%;
+    }
+
+    /* The words start beside the top of the picture. */
+    .content-component > .capell-content-picture + * {
+        margin-block-start: 0;
+    }
+
+    /* A heading with a word too long for the space beside the picture goes below it in one piece. */
+    .content-component > .capell-content-picture ~ :is(h1, h2, h3, h4, h5, h6) {
+        display: flow-root;
+        min-inline-size: min-content;
+        overflow-wrap: break-word;
+    }
+}
+
+/* Beside Foundation's own sections the picture stands to the left of the words, in the room that sections.css leaves
+   for it. The size and margin above made it cover them. As weak as the rules above, so a theme's own rule still wins. */
+@container capell-page (min-width: 60rem) {
+    :where(.foundation-page-shell:has(.fs))
+        .content-component
+        > .capell-content-picture {
+        inline-size: 41.6%;
+        margin: 0;
+    }
+}

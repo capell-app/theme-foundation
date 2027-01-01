@@ -88,6 +88,30 @@ it('renders saved blocks through the foundation blade consumer without editor in
     'page-content layout non-admin' => [true, true],
 ]);
 
+it('gives the title of a page of blocks one of the known heading levels', function (string $saved, string $level): void {
+    [$pageUrl] = layoutNativeThemeCreatePage('default', 'Heading levels');
+    $page = Page::query()->where('meta->theme_demo->surface', 'homepage')->firstOrFail();
+    $page->update(['content_structure_override' => ContentStructure::Blocks->value]);
+
+    $translation = $page->translations()->firstOrFail();
+    $translation->update(['title' => 'Heading words', 'meta' => [...(is_array($translation->meta) ? $translation->meta : []), 'hero_title' => 'Heading words'], 'content' => json_encode([['type' => 'title', 'data' => ['title' => 'First block']]], JSON_THROW_ON_ERROR)]);
+    $page->layout()->firstOrFail()->update(['containers' => ['main' => ['meta' => ['colspan' => 12], 'widgets' => [['widget_key' => 'page-content', 'occurrence' => 1]]]]]);
+    $widget = Widget::query()->where('key', 'page-content')->firstOrFail();
+    $widget->update(['meta' => [...(is_array($widget->meta) ? $widget->meta : []), 'heading_tag' => $saved, 'page_content' => ['title', 'content']]]);
+    CapellLayoutManager::clearContainerWidgets();
+
+    $html = (string) get($pageUrl->full_url)->assertOk()->getContent();
+    $document = new DOMDocument;
+    $document->loadHTML('<body>' . $html . '</body>', LIBXML_NOERROR | LIBXML_NOWARNING);
+
+    $path = '//*[contains(concat(" ", normalize-space(@class), " "), " widget-page-content ")]//' . $level . '[normalize-space(.)="Heading words"]';
+
+    expect(new DOMXPath($document)->query($path))->toHaveCount(1);
+})->with([
+    'a known level' => ['h3', 'h3'],
+    'an unknown level' => ['headline data-level=1', 'h1'],
+]);
+
 it('renders catalogue blocks and translation-owned media through the public HTTP consumer', function (bool $pageContentWidget, bool $signedIn): void {
     Storage::fake('public');
     config(['filesystems.disks.public.visibility' => 'public', 'capell-frontend.public_view_query_guard.enabled' => true, 'capell-frontend.public_view_query_guard.mode' => 'exception']);
